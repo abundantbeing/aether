@@ -4266,6 +4266,9 @@ var CSS = `
   --portal-rail-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 70%, transparent);
   --portal-settings-card: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
   --portal-surface-collection: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
+}
+/* Light keeps the redesign's own agent cards: white under its textured brand rule, never navy. */
+:root.dark[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 78%, transparent);
   --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
 }
