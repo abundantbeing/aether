@@ -4295,24 +4295,35 @@ var CSS = `
     color-mix(in srgb, var(--ui-bg-chrome) var(--aether-tint, 60%), transparent);
   transition: background 400ms ease;
 }
-/* Frosted glass under the side panels: the theme's sidebar colour kept at the strength's share, a
-   matte grain over it and a soft sheen along the top, on a blur of the scene. */
+/* Frosted glass under the side panels: a blur of the scene, lifted in colour, under the theme's
+   sidebar colour kept at the strength's share, a matte grain and a soft sheen along the top. */
 :root[${GLASS_ATTR}] {
   --aether-glass-keep: 58%;
   --aether-glass-blur: 18px;
+  --aether-glass-lift: 1.2;
   --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
   --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
 }
 :root[${GLASS_ATTR}='calm'] { --aether-glass-keep: 72%; }
 :root[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 42%; }
+/* On a light theme the veil under the glass already holds text to the theme's contrast floor, so the
+   glass adds only a breath of colour and a lighter blur: the scene stays in view, softened, its
+   colours lifted, the way a pane of glass shows a garden. */
+:root:not(.dark)[${GLASS_ATTR}] {
+  --aether-glass-keep: 14%;
+  --aether-glass-blur: 6px;
+  --aether-glass-lift: 1.4;
+}
+:root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-glass-keep: 30%; }
+:root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 6%; }
 #${LAYER_ID} > .aether-frost {
   position: absolute; top: 0; bottom: 0; display: none; pointer-events: none;
   background:
     linear-gradient(to bottom, color-mix(in srgb, #fff 4%, transparent), transparent 220px),
     var(--aether-glass-grain),
     var(--aether-glass-tint);
-  -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(1.2);
-  backdrop-filter: blur(var(--aether-glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
+  backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
