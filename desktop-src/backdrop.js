@@ -123,6 +123,7 @@ const CSS = `
    matte grain over it and a soft sheen along the top, on a blur of the scene. */
 :root[${GLASS_ATTR}] {
   --aether-glass-keep: 58%;
+  --aether-glass-blur: 18px;
   --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
   --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
 }
@@ -134,9 +135,10 @@ const CSS = `
     linear-gradient(to bottom, color-mix(in srgb, #fff 4%, transparent), transparent 220px),
     var(--aether-glass-grain),
     var(--aether-glass-tint);
-  -webkit-backdrop-filter: blur(var(--aether-frost-blur, 18px)) saturate(1.2);
-  backdrop-filter: blur(var(--aether-frost-blur, 18px)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--aether-glass-blur)) saturate(1.2);
 }
+#${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
@@ -227,7 +229,7 @@ class Backdrop {
     this.layer.style.setProperty('--aether-tint', `${Math.round(tint * 100)}%`)
     this.layer.style.setProperty('--aether-focus', `${Math.round(focus * 100)}%`)
     // The glass under the side panels: as thick as the strength asks; Battery keeps it unblurred.
-    this.layer.style.setProperty('--aether-frost-blur', settings.quality === 'battery' ? '0px' : '18px')
+    this.layer.toggleAttribute('data-battery', settings.quality === 'battery')
     if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR)
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
