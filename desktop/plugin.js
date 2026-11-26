@@ -4368,10 +4368,22 @@ var CSS = `
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
-   the workspace frame's rounded corners. The rails stay clear canvas. */
+   the workspace frame's rounded corners. The rails stay clear canvas. The glare and the lit edge ride
+   on the panels' grain, pinned to the window and fitted to the chat sidebar's box, so the sticky
+   machine heading inside it carries the same glare without a seam; on a page without the chat
+   sidebar (Settings) the box is empty, so neither lands on that page's nav. */
 :root[${GLASS_ATTR}][data-shell='portal'] {
+  --aether-glass-box: var(--global-nav-width, 0px) var(--titlebar-band-height, 0px) /
+    max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px)))
+    calc(100vh - var(--titlebar-band-height, 0px) - var(--portal-workspace-inset-bottom, 0px));
   --portal-sidebar-panel-background: var(--aether-glass-tint);
-  --artwork-panel-noise: var(--aether-glass-grain);
+  --artwork-panel-noise:
+    var(--aether-glass-edge) calc(var(--workspace-left, 0px) - 1px) var(--titlebar-band-height, 0px) /
+      min(1px, max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px))))
+      calc(100vh - var(--titlebar-band-height, 0px) - var(--portal-workspace-inset-bottom, 0px)) no-repeat fixed,
+    var(--aether-glass-bloom) var(--aether-glass-box) no-repeat fixed,
+    var(--aether-glass-sheen) var(--aether-glass-box) no-repeat fixed,
+    var(--aether-glass-grain);
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost { background: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
