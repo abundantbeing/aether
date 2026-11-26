@@ -4300,6 +4300,23 @@ var CSS = `
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
+/* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
+   side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
+   fitted to its panel: between the destination rail and the main pane, under the title band, with
+   the workspace frame's rounded corners. The rails stay clear canvas. */
+:root[${GLASS_ATTR}][data-shell='portal'] {
+  --portal-sidebar-panel-background: var(--aether-glass-tint);
+  --artwork-panel-noise: var(--aether-glass-grain);
+}
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost { background: none; }
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
+  left: var(--global-nav-width, 0px);
+  top: var(--titlebar-band-height, 0px);
+  bottom: var(--portal-workspace-inset-bottom, 0px);
+  width: max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px)));
+  border-radius: var(--portal-panel-radius, 0px) 0 0 var(--portal-panel-radius, 0px);
+}
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
