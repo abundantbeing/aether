@@ -4295,14 +4295,37 @@ var CSS = `
     color-mix(in srgb, var(--ui-bg-chrome) var(--aether-tint, 60%), transparent);
   transition: background 400ms ease;
 }
-/* Frosted glass under the side panels: a blur of the scene, lifted in colour, under the theme's
-   sidebar colour kept at the strength's share, a matte grain and a soft sheen along the top. */
+/* Glass under the side panels: a blur of the scene, lifted in colour, under the theme's sidebar colour
+   kept at the strength's share and a matte grain. Over it a glare crosses the glass from the top
+   corner, and the edge facing the conversation catches the light, both in a thin-film shimmer drawn
+   from the theme's accent turned a little each way round the colour wheel. */
 :root[${GLASS_ATTR}] {
   --aether-glass-keep: 58%;
   --aether-glass-blur: 18px;
   --aether-glass-lift: 1.2;
+  --aether-glass-shine: 9%;
+  --aether-glass-rim: 38%;
   --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
   --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
+  --aether-film-a: #fff;
+  --aether-film-b: #fff;
+  --aether-film-c: #fff;
+  --aether-glass-bloom: linear-gradient(162deg, color-mix(in oklab, var(--aether-film-b) var(--aether-glass-shine), transparent) 0, transparent 30%);
+  --aether-glass-sheen: linear-gradient(116deg, transparent 30%, color-mix(in oklab, var(--aether-film-a) var(--aether-glass-shine), transparent) 40%,
+      color-mix(in oklab, var(--aether-film-c) calc(var(--aether-glass-shine) * 0.6), transparent) 47%, transparent 55%,
+      transparent 60%, color-mix(in oklab, var(--aether-film-b) calc(var(--aether-glass-shine) * 0.5), transparent) 63%, transparent 66%);
+  --aether-glass-edge: linear-gradient(to bottom,
+    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent),
+    color-mix(in oklab, var(--aether-film-b) var(--aether-glass-rim), transparent) 36%,
+    color-mix(in oklab, var(--aether-film-c) var(--aether-glass-rim), transparent) 72%,
+    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent));
+}
+@supports (color: oklch(from red l c h)) {
+  :root[${GLASS_ATTR}] {
+    --aether-film-a: oklch(from var(--ui-accent, #9db8e0) 0.9 0.12 calc(h + 60));
+    --aether-film-b: oklch(from var(--ui-accent, #9db8e0) 0.92 0.1 h);
+    --aether-film-c: oklch(from var(--ui-accent, #9db8e0) 0.9 0.12 calc(h - 70));
+  }
 }
 :root[${GLASS_ATTR}='calm'] { --aether-glass-keep: 72%; }
 :root[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 42%; }
@@ -4313,15 +4336,14 @@ var CSS = `
   --aether-glass-keep: 14%;
   --aether-glass-blur: 6px;
   --aether-glass-lift: 1.4;
+  --aether-glass-shine: 20%;
+  --aether-glass-rim: 75%;
 }
 :root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-glass-keep: 30%; }
 :root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 6%; }
 #${LAYER_ID} > .aether-frost {
-  position: absolute; top: 0; bottom: 0; display: none; pointer-events: none;
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, #fff 4%, transparent), transparent 220px),
-    var(--aether-glass-grain),
-    var(--aether-glass-tint);
+  position: absolute; top: 0; bottom: 0; display: none; pointer-events: none; overflow: hidden;
+  background: var(--aether-glass-bloom), var(--aether-glass-sheen), var(--aether-glass-grain), var(--aether-glass-tint);
   -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
   backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
 }
@@ -4329,6 +4351,20 @@ var CSS = `
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
+/* The lit edge: a hairline of the shimmer where the glass meets the conversation, and its glow
+   fading back into the pane. */
+#${LAYER_ID} > .aether-frost::after {
+  content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 26px;
+  background: var(--aether-glass-edge) right / 1px 100% no-repeat, var(--aether-glass-edge);
+  -webkit-mask-image: linear-gradient(to left, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
+  mask-image: linear-gradient(to left, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
+}
+#${LAYER_ID} > .aether-frost[data-side='right']::after {
+  right: auto; left: 0;
+  background-position: left, 0 0;
+  -webkit-mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
+  mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
+}
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
