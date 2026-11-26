@@ -207,7 +207,11 @@ const CSS = `
    fitted to its panel: between the destination rail and the main pane, under the title band, with
    the workspace frame's rounded corners. The rails stay clear canvas. The glare and the
    lit edge stay on the frost, under the panel's tint, a little brighter on dark themes to show
-   through it. */
+   through it. The frost is there only while the redesign says its chat sidebar is docked at the
+   window's start and no page covers the chat (the same root gates its own artwork veil follows),
+   and it takes the sidebar's own width token (the user's sash width, else the default): around a
+   page such as Capabilities, which folds the sidebar away, the published main-pane edge lags a
+   change behind. */
 :root[${GLASS_ATTR}][data-shell='portal'] {
   --portal-sidebar-panel-background: var(--aether-glass-tint);
   --artwork-panel-noise: var(--aether-glass-grain);
@@ -217,11 +221,13 @@ const CSS = `
   --aether-glass-rim: 70%;
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom), var(--aether-glass-sheen); }
+:root[data-shell='portal']:not([data-sessions-docked]) #${LAYER_ID} > .aether-frost,
+:root[data-shell='portal'][data-route-covered] #${LAYER_ID} > .aether-frost { display: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
   left: var(--global-nav-width, 0px);
   top: var(--titlebar-band-height, 0px);
   bottom: var(--portal-workspace-inset-bottom, 0px);
-  width: max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px)));
+  width: var(--portal-panel-width, max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px))));
   border-radius: var(--portal-panel-radius, 0px) 0 0 var(--portal-panel-radius, 0px);
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
