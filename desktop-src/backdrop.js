@@ -91,10 +91,23 @@ const CSS = `
   --portal-settings-card: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
   --portal-surface-collection: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
 }
-/* Light keeps the redesign's own agent cards: white under its textured brand rule, never navy. */
+/* Agent cards wear the redesign's light-mode finish on every theme: a hairline of the theme's accent
+   round the open card (a faint one round the others), the card's CRT texture shimmering through its
+   fill, and a soft glow of the accent under it. Light keeps its white cards, tinted by the accent;
+   dark takes the theme's own surfaces, never navy. */
+:root[${ATTR}][data-shell='portal'] {
+  --portal-sidebar-agent-rule: color-mix(in srgb, var(--ui-accent) 24%, transparent);
+  --portal-sidebar-agent-rule-open: var(--ui-accent);
+  --portal-sidebar-agent-shadow: 0 0 18px -6px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+:root[${ATTR}][data-shell='portal']:not(.dark) {
+  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-accent) 8%, color-mix(in srgb, #fff 80%, transparent));
+  --portal-sidebar-agent-fill-open: var(--portal-sidebar-agent-fill);
+}
 :root.dark[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 78%, transparent);
   --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
+  --portal-sidebar-agent-texture-opacity: 0.22;
 }
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
