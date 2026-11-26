@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   pointer: true, // false keeps meaning Off (older saves)
   pointerMode: 'auto', // auto | lens | ripples | well | repel | wind | off: how the scene reacts to the pointer
   strength: 'balanced', // calm | balanced | vivid: how much the glass veil covers the scene
+  sidebarGlass: true, // frosted glass behind the side panels
   quality: 'balanced', // battery | balanced | high
   toast: true
 }

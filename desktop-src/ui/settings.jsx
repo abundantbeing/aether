@@ -100,6 +100,12 @@ export function SettingsPage() {
         title="Scene strength"
       />
       <sdk.ToggleRow
+        checked={settings.sidebarGlass !== false}
+        description="Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid."
+        label="Frosted glass behind the sidebar"
+        onChange={value => updateSettings({ sidebarGlass: value })}
+      />
+      <sdk.ToggleRow
         checked={settings.followReducedMotion}
         description={osReduced
           ? 'Your system asks for reduced motion, so scenes are held still.'

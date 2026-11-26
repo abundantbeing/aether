@@ -174,7 +174,8 @@ class Backdrop {
     this.layer.style.setProperty('--aether-focus', `${Math.round(focus * 100)}%`)
     // The glass under the side panels: as thick as the strength asks; Battery keeps it unblurred.
     this.layer.style.setProperty('--aether-frost-blur', settings.quality === 'battery' ? '0px' : '18px')
-    document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
+    if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR)
+    else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
     this.mode = modeIndex(settings, record.scene.engine)
     // Battery keeps the cheapest path: the pointer reaction stays, click rings do not.

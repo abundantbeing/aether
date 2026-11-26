@@ -4051,6 +4051,8 @@ var DEFAULT_SETTINGS = {
   // auto | lens | ripples | well | repel | wind | off: how the scene reacts to the pointer
   strength: "balanced",
   // calm | balanced | vivid: how much the glass veil covers the scene
+  sidebarGlass: true,
+  // frosted glass behind the side panels
   quality: "balanced",
   // battery | balanced | high
   toast: true
@@ -4338,7 +4340,8 @@ var Backdrop = class {
     this.layer.style.setProperty("--aether-tint", `${Math.round(tint * 100)}%`);
     this.layer.style.setProperty("--aether-focus", `${Math.round(focus * 100)}%`);
     this.layer.style.setProperty("--aether-frost-blur", settings.quality === "battery" ? "0px" : "18px");
-    document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : "balanced");
+    if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR);
+    else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : "balanced");
     if (sceneChanged || !this.scene) this.buildScene(record.scene);
     this.mode = modeIndex(settings, record.scene.engine);
     this.clicksOn = this.mode >= 0 && settings.quality !== "battery";
@@ -5241,6 +5244,15 @@ function SettingsPage() {
         ),
         description: "Balanced keeps every theme's text contrast guarantee. Vivid lets more of the scene through, so text over the brightest spots (a moon, a sun) can be harder to read. Calm suits long reading.",
         title: "Scene strength"
+      }
+    ),
+    /* @__PURE__ */ jsx4(
+      sdk.ToggleRow,
+      {
+        checked: settings.sidebarGlass !== false,
+        description: "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid.",
+        label: "Frosted glass behind the sidebar",
+        onChange: (value) => updateSettings({ sidebarGlass: value })
       }
     ),
     /* @__PURE__ */ jsx4(
