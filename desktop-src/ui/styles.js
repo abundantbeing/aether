@@ -126,6 +126,14 @@ export const CSS = `
 .ae-select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
+/* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
+   caption for section labels) and its squarer corners, from the redesign's own tokens. */
+:root[data-shell='portal'] .ae-title { font-family: var(--portal-font-display); font-size: var(--portal-type-display-xl-size);
+  font-weight: 300; line-height: 1.1; letter-spacing: var(--portal-tracking-display); }
+:root[data-shell='portal'] .ae-h2 { font-family: var(--portal-font-mono); font-size: var(--portal-type-micro-size); font-weight: 400;
+  letter-spacing: var(--portal-tracking-caption); }
+:root[data-shell='portal'] .ae-card { border-radius: var(--portal-radius-tile, 12px); }
+:root[data-shell='portal'] .ae-ask { border-radius: var(--portal-radius-panel, 9px); }
 @keyframes ae-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .ae-chip .ae-dot[data-on] { animation: ae-breathe 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-actions, .ae-rc-sw { transition: none; } .ae-chip .ae-dot[data-on] { animation: none; } }
