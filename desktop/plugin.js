@@ -4256,6 +4256,19 @@ var CSS = `
 :root[${ATTR}][data-shell='portal'] [data-glass-raised] {
   --artwork-veil: color-mix(in srgb, var(--ui-bg-chrome) 94%, transparent);
 }
+/* The redesign's navy family (the composer card, the agent cards, the chrome tiles, settings cards) is
+   Nous's brand blue under black. Under an Aether theme those take the theme's own surfaces, so nothing
+   navy floats over a sunset. The brand accent (selection, badges, primary buttons) stays the one
+   Desktop's Appearance settings give it. */
+:root[${ATTR}][data-shell='portal'] {
+  --portal-composer-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 94%, transparent);
+  --portal-surface-chrome: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 70%, transparent);
+  --portal-rail-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 70%, transparent);
+  --portal-settings-card: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
+  --portal-surface-collection: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 72%, transparent);
+  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 78%, transparent);
+  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
+}
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background: var(--ui-bg-chrome);
