@@ -59,6 +59,27 @@ const CSS = `
   --ui-sidebar-surface-background: color-mix(in srgb, var(--ui-bg-sidebar) 94%, transparent);
   --ui-editor-surface-background: var(--ui-bg-chrome);
 }
+/* Desktop's redesigned shell (html[data-shell='portal']) paints its own artwork on every canvas painter
+   and veils its panels over it. An Aether theme takes the artwork's place: through the redesign's own
+   tokens the art, its ground and its veils go clear, so the scene shows where the artwork was and the
+   panels keep their geometry, type and edges. What must still cover (a sheet, a cover inside a
+   conversation) keeps an opaque fill in the theme's own colours, and a page body keeps a near-opaque
+   one, as Desktop's Glass mode gives raised content. */
+:root[${ATTR}][data-shell='portal'] {
+  --artwork-paint: linear-gradient(transparent);
+  --artwork-stage-noise: linear-gradient(transparent) !important;
+  --artwork-panel-noise: linear-gradient(transparent);
+  --portal-surface-canvas: transparent !important;
+  --portal-surface-stage-veil: transparent !important;
+  --portal-surface-stage-veil-conversation: transparent !important;
+  --portal-sidebar-panel-background: transparent;
+  --portal-page-sidebar-background: transparent;
+  --portal-surface-stage: var(--ui-bg-chrome);
+  --portal-sidebar-background: var(--ui-bg-sidebar, var(--ui-bg-chrome));
+}
+:root[${ATTR}][data-shell='portal'] [data-glass-raised] {
+  --artwork-veil: color-mix(in srgb, var(--ui-bg-chrome) 94%, transparent);
+}
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background: var(--ui-bg-chrome);
