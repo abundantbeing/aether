@@ -10,6 +10,12 @@
 // app-internal markup is named. Raised content
 // (cards, menus, bubbles, the composer) is untouched, so it stays fully opaque over the scene.
 //
+// The side panels sit on frosted glass: the layer's own frost strips blur the scene where the panels
+// are, sized by the edges Desktop publishes for the main pane (`--workspace-left` / `--workspace-right`),
+// so no app markup is named here either. The tint and the matte grain come from the theme's own
+// sidebar colour and follow Scene strength; Battery quality and the system's reduced-transparency
+// setting keep the tint and drop the blur.
+//
 // Motion runs through the SDK's createBudgetedLoop: an fps budget, parked while the window is hidden
 // or minimised, and fully stopped on dispose.
 
@@ -21,6 +27,10 @@ import { effectiveMotion, QUALITY } from './state.js'
 const LAYER_ID = 'aether-backdrop'
 const STYLE_ID = 'aether-backdrop-style'
 const ATTR = 'data-aether-backdrop'
+const GLASS_ATTR = 'data-aether-glass'
+const FROST_SIDES = ['left', 'right']
+// A fine grey grain, laid over the glass tint so the frost reads matte rather than wet.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`
 const STILL_TIME = 23.7 // a composed moment, not the first frame of every field
 const STRENGTH = {
   calm: { tint: 1.18, focus: 1.6 },
@@ -72,6 +82,27 @@ const CSS = `
     color-mix(in srgb, var(--ui-bg-chrome) var(--aether-tint, 60%), transparent);
   transition: background 400ms ease;
 }
+/* Frosted glass under the side panels: the theme's sidebar colour kept at the strength's share, a
+   matte grain over it and a soft sheen along the top, on a blur of the scene. */
+:root[${GLASS_ATTR}] {
+  --aether-glass-keep: 58%;
+  --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
+  --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
+}
+:root[${GLASS_ATTR}='calm'] { --aether-glass-keep: 72%; }
+:root[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 42%; }
+#${LAYER_ID} > .aether-frost {
+  position: absolute; top: 0; bottom: 0; display: none; pointer-events: none;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, #fff 4%, transparent), transparent 220px),
+    var(--aether-glass-grain),
+    var(--aether-glass-tint);
+  -webkit-backdrop-filter: blur(var(--aether-frost-blur, 18px)) saturate(1.2);
+  backdrop-filter: blur(var(--aether-frost-blur, 18px)) saturate(1.2);
+}
+:root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
+#${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
+#${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
@@ -141,6 +172,9 @@ class Backdrop {
     const focus = Math.min(0.9, (glass.focus ?? 0.3) * strength.focus)
     this.layer.style.setProperty('--aether-tint', `${Math.round(tint * 100)}%`)
     this.layer.style.setProperty('--aether-focus', `${Math.round(focus * 100)}%`)
+    // The glass under the side panels: as thick as the strength asks; Battery keeps it unblurred.
+    this.layer.style.setProperty('--aether-frost-blur', settings.quality === 'battery' ? '0px' : '18px')
+    document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
     this.mode = modeIndex(settings, record.scene.engine)
     // Battery keeps the cheapest path: the pointer reaction stays, click rings do not.
@@ -163,6 +197,12 @@ class Backdrop {
       const veil = document.createElement('div')
       veil.className = 'aether-veil'
       this.layer.append(veil)
+      for (const side of FROST_SIDES) {
+        const frost = document.createElement('div')
+        frost.className = 'aether-frost'
+        frost.setAttribute('data-side', side)
+        this.layer.append(frost)
+      }
       document.body.prepend(this.layer)
       this.offResize = this.ctx ? this.ctx.addEventListener(window, 'resize', this.onResize) : null
       this.offPointer = this.ctx ? this.ctx.addEventListener(window, 'pointermove', this.onPointer, { passive: true }) : null
@@ -309,6 +349,7 @@ class Backdrop {
     if (this.offPointer) this.offPointer()
     if (this.offClick) this.offClick()
     document.documentElement.removeAttribute(ATTR)
+    document.documentElement.removeAttribute(GLASS_ATTR)
     this.offResize = null
     this.offPointer = null
     this.offClick = null
