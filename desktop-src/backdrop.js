@@ -264,7 +264,8 @@ const CSS = `
    window's start and no page covers the chat (the same root gates its own artwork veil follows),
    and it takes the sidebar's own width token (the user's sash width, else the default): around a
    page such as Capabilities, which folds the sidebar away, the published main-pane edge lags a
-   change behind. */
+   change behind. Its outer corners follow the workspace frame's radius (the draft named it
+   --portal-panel-radius). */
 :root[${GLASS_ATTR}][data-shell='portal'] {
   --portal-sidebar-panel-background: var(--aether-glass-tint);
   --artwork-panel-noise: var(--aether-glass-grain);
@@ -281,7 +282,7 @@ const CSS = `
   top: var(--titlebar-band-height, 0px);
   bottom: var(--portal-workspace-inset-bottom, 0px);
   width: var(--portal-panel-width, max(0px, calc(var(--workspace-left, 0px) - var(--global-nav-width, 0px))));
-  border-radius: var(--portal-panel-radius, 0px) 0 0 var(--portal-panel-radius, 0px);
+  border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
 @media (prefers-reduced-motion: reduce) {
