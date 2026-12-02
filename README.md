@@ -86,6 +86,14 @@ Already have a theme plugin from another community creator, such as Borealis? Ae
 
 ![Selene at Balanced and at Vivid](docs/screenshots/strength-balanced-vivid.png)
 
+### In the redesigned Desktop
+
+In the redesign the scene takes the place of Desktop's built-in artwork. The sidebar sits on the same glass, the agent cards wear a glowing edge in the theme's accent, the composer and cards take the theme's colours, and the gallery uses the redesign's type. The accent you pick in Desktop's Appearance settings still colours buttons, badges and selections.
+
+![Olympus in the classic Hermes Desktop and in the redesign](docs/screenshots/redesign-side-by-side.png)
+
+![The redesign's sidebar on glass, with the agent card's glowing edge in Olympus and in Hanami](docs/screenshots/redesign-glass-cards.png)
+
 ## Install
 
 You need Hermes 0.23.1 or newer with Hermes Desktop (or the Webapp).
