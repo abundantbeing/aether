@@ -174,7 +174,8 @@ Every scene is a fixed shader that ships with the plugin; the agent only chooses
 
 - Needs Hermes 0.23.1 or newer (session events and plugin RPC). The Desktop half feature-detects newer SDK pieces.
 - Scenes need WebGL. Without it, a theme falls back to a still gradient of its colours.
-- Works in both Hermes Desktop shells, the classic one and the redesign (checked against the redesign's draft, NousResearch/hermes-agent#152168). In the redesign, buttons, badges and selections keep the accent you pick in Desktop's Appearance settings.
+- Works in both Hermes Desktop shells, the classic one and the redesign, and follows whichever you switch to. In the redesign, buttons, badges and selections keep the accent you pick in Desktop's Appearance settings.
+- Themes from other creators paint their own scenes. In the redesigned Desktop a creator's theme shows its scene once its creator has updated it for the redesign; until then Desktop's own artwork shows instead.
 - In Simple mode Desktop hides the status bar, and the status chip with it. The gallery stays one command (`/aether`) or one click (Settings, Plugins, Aether) away.
 - The sidebar glass blurs a moving scene, which costs a little GPU. Battery quality and your system's reduce-transparency setting keep the tint and drop the blur.
 - A plugin theme registers when the Desktop half loads, so the very first frame of a cold start paints your previous palette for a moment.
