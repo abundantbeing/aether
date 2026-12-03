@@ -269,7 +269,7 @@ function Editor({ base }) {
   const changed = coloursChanged || finishChanged || label !== null
   const updating = Boolean(fresh && result.replaces)
   const banner = readOnly
-    ? 'Saving needs the Agent half of Aether on this profile (Capabilities, Plugins, Aether). Turn it on to edit and save.'
+    ? 'Saving needs the Agent half of Aether on this profile (Plugins & skills or Capabilities, then Plugins, Aether). Turn it on to edit and save.'
     : null
 
   return (
