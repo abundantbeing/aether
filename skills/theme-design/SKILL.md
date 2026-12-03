@@ -26,8 +26,8 @@ fonts beyond the listed ones or edit any other app setting.
 ## Prerequisites
 
 The Aether plugin with both halves enabled: the agent half (these tools) and the Desktop half
-(Capabilities, Plugins, Aether, Desktop). Without a Desktop window on this chat the theme is saved
-and applied the next time Hermes Desktop connects.
+(Plugins & skills, Plugins, Aether, Desktop; Capabilities in the classic look). Without a Desktop
+window on this chat the theme is saved and applied the next time Hermes Desktop connects.
 
 ## Quick Reference
 
