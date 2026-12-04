@@ -106,7 +106,7 @@ hermes plugins install aether
 
 Then, in Hermes Desktop:
 
-1. Open **Plugins & skills, Plugins** (**Capabilities, Plugins** in the classic look) and select **Aether**.
+1. Open **Hermes Market, Plugins** (**Capabilities, Plugins** in the classic look and on Hermes 0.23.6 and earlier) and select **Aether**.
 2. Confirm **Agent** is enabled. This gives Hermes the theme tools, the `/aether` command and the design skill.
 3. Enable **Desktop**. This adds the scenes, the gallery, the status chip and the settings page. The Desktop half is opt-in.
 4. Ask Hermes for a theme, or run **Aether: Open theme gallery** from the command palette.
