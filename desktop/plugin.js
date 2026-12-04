@@ -5927,7 +5927,7 @@ function Editor({ base }) {
   const notes = fresh && result.notes || [];
   const changed = coloursChanged || finishChanged || label !== null;
   const updating = Boolean(fresh && result.replaces);
-  const banner = readOnly ? "Saving needs the Agent half of Aether on this profile (Plugins & skills or Capabilities, then Plugins, Aether). Turn it on to edit and save." : null;
+  const banner = readOnly ? "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save." : null;
   return /* @__PURE__ */ jsxs4(sdk.DialogContent, { banner, bannerTone: "warn", fitContent: true, children: [
     /* @__PURE__ */ jsx6(Styles, {}),
     /* @__PURE__ */ jsxs4(sdk.DialogHeader, { children: [
