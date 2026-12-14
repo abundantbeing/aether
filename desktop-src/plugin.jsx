@@ -36,6 +36,7 @@ import { ScenePreview } from './ui/preview.jsx'
 import { RecolourHost } from './ui/recolour.jsx'
 import { MotionControl, SettingsPage } from './ui/settings.jsx'
 import { Styles } from './ui/styles.js'
+import { bindI18n, onLocaleChange, t, useT } from './i18n.js'
 
 const ROUTE = '/aether'
 
@@ -169,6 +170,7 @@ export default {
   id: 'aether',
   name: 'Aether',
   register(ctx) {
+    bindI18n(ctx)
     bindStorage(ctx.storage)
     bindSync(ctx)
     backdrop.attach(ctx)
