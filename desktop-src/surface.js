@@ -600,6 +600,7 @@ class Surface {
     }
     g.globalAlpha = 1
     this.drawIcicles()
+    this.drawGarland()
   }
 
   drawPile(ledge) {
@@ -699,6 +700,42 @@ class Surface {
       g.lineTo(c.x, this.bandTop + c.len)
       g.closePath()
       g.fill()
+    }
+  }
+
+  drawGarland() {
+    if (!this.touches.garland) return
+    const rect = this.frostRect()
+    if (!rect) return
+    const g = this.g
+    const edge = rect.right
+    const top = rect.top + 10
+    const bottom = rect.bottom - 10
+    const step = 26
+    g.strokeStyle = 'rgba(30,60,40,0.95)'
+    g.lineWidth = 1.5
+    g.beginPath()
+    for (let y = top; y < bottom; y += step) {
+      g.moveTo(edge, y)
+      g.quadraticCurveTo(edge + 9, y + step / 2, edge, y + step)
+    }
+    g.stroke()
+    const t = performance.now() / 1000
+    const bulbs = ['#ffcd42', '#ffe9a8', '#e3b24a', '#fff3c4']
+    let i = 0
+    for (let y = top + step / 2; y < bottom; y += step, i++) {
+      const on = hash(i, Math.floor(t * 1.3)) > 0.35
+      g.fillStyle = on ? bulbs[i % 4] : 'rgba(120,100,40,0.6)'
+      g.beginPath()
+      g.arc(edge + 6, y, on ? 3.4 : 2.6, 0, Math.PI * 2)
+      g.fill()
+      if (on) {
+        g.globalAlpha = 0.25
+        g.beginPath()
+        g.arc(edge + 6, y, 9, 0, Math.PI * 2)
+        g.fill()
+        g.globalAlpha = 1
+      }
     }
   }
 
