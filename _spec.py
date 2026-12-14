@@ -72,6 +72,16 @@ FINISHES: Dict[str, str] = {
     "pixel": "chunky mosaic pixels without dithering",
 }
 PATTERNS = ("bayer4", "bayer8", "bayer2", "noise")
+
+WEATHER = ("clear", "snow", "rain", "storm")
+ENGINE_WEATHER: Dict[str, Tuple[str, ...]] = {
+    "planet": WEATHER, "skyline": WEATHER, "clouds": WEATHER,
+    "aurora": ("clear", "snow"), "summit": ("clear", "snow"), "temple": ("clear", "snow"), "wings": ("clear", "snow"),
+    "moonsea": ("clear", "rain", "snow"), "tides": ("clear", "rain", "storm"),
+    "sakura": ("clear", "rain"), "horizon": ("clear", "rain"),
+    "pines": ("clear", "snow"), "lanterns": ("clear", "snow"), "fireworks": ("clear", "snow"), "cabin": ("clear", "snow"),
+    "drift": ("snow",),
+}
 # Each style's default cell size in CSS pixels; a style not listed uses 2.
 FINISH_PIXEL: Dict[str, int] = {"dither": 3, "pixel": 6, "halftone": 7, "ascii": 12, "braille": 12, "scanlines": 3, "crt": 3}
 
@@ -229,6 +239,32 @@ def _scene(raw: Any, appearance: str, colors: Dict[str, str], second: str,
     return scene
 
 
+def _weather(raw: Any, engine: str, notes: List[str]) -> Optional[Dict[str, Any]]:
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        raw = {"default": raw}
+    if not isinstance(raw, dict):
+        raise SpecError("weather must be a kind like \"snow\" or an object like {\"default\": \"snow\", \"allow\": [\"snow\", \"clear\"]}")
+    suits = ENGINE_WEATHER.get(engine, ("clear",))
+    allow_raw = raw.get("allow")
+    allow = [str(k).strip().lower() for k in allow_raw] if isinstance(allow_raw, list) else list(suits)
+    kept = [k for k in allow if k in suits]
+    dropped = [k for k in allow if k not in suits]
+    if dropped:
+        notes.append(f"weather {', '.join(dropped)} dropped: the {engine} engine shows {', '.join(suits)}")
+    if not kept:
+        kept = list(suits)
+    default = str(raw.get("default") or "auto").strip().lower()
+    if default != "auto" and default not in kept:
+        notes.append(f"weather.default {default!r} is not shown by the {engine} engine; it picks a day's weather instead")
+        default = "auto"
+    out: Dict[str, Any] = {"default": default, "allow": kept}
+    if raw.get("density") is not None:
+        out["density"] = round(_num(raw.get("density"), 0.12, 0.02, 0.4, "weather.density", notes), 3)
+    return out
+
+
 def _glass(raw: Any, scene: Dict[str, Any], finish: Dict[str, Any], colors: Dict[str, str],
            notes: List[str]) -> Dict[str, float]:
     if raw is None:
@@ -309,6 +345,9 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     scene = _scene(spec.get("scene"), derived.appearance, colors, secondary or colors["primary"], notes)
     scene["finish"] = finish
     scene["glass"] = _glass(spec.get("glass"), scene, finish, colors, notes)
+    weather = _weather(spec.get("weather"), scene["engine"], notes)
+    if weather:
+        scene["weather"] = weather
 
     slug = slugify(label)
     engine_label = scene["engine"]
@@ -332,7 +371,7 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
 
     stamp = now if now is not None else time.time()
     stored_spec = {k: spec[k] for k in ("name", "description", "background", "accent", "foreground",
-                                        "secondary", "scene", "finish", "glass", "font", "appearance")
+                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather")
                    if k in spec}
     return {
         "slug": slug,
