@@ -839,7 +839,8 @@ float engine(vec2 p, float t) {
   float l = land(q, t, glow);
   float r = l >= 0.0 ? l * 0.75 : sky(q, t);
   float streak = 0.85 + 0.15 * sin(p.y * 320.0 + noise(vec2(p.x * 5.0, p.y * 30.0)) * 5.0 + t * 1.4);
-  return clamp(r * 0.7 * streak * (1.0 - depth * 0.7) + 0.025, 0.0, 1.0);
+  float rings = N_SEND * 0.3 * exp(-abs(length((p - vec2(0.2, lake - 0.05)) * vec2(1.0, 3.2)) - (1.0 - N_SEND) * 0.8) * 45.0);
+  return clamp(r * 0.7 * streak * (1.0 - depth * 0.7) + 0.025 + rings, 0.0, 1.0);
 }`,
   tides: `
 float engine(vec2 p, float t) {
