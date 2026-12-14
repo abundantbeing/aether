@@ -724,7 +724,7 @@ class Surface {
     const bulbs = ['#ffcd42', '#ffe9a8', '#e3b24a', '#fff3c4']
     let i = 0
     for (let y = top + step / 2; y < bottom; y += step, i++) {
-      const on = hash(i, Math.floor(t * 1.3)) > 0.35
+      const on = life.value.think > 0.25 ? (i + Math.floor(t * 10)) % 4 === 0 : hash(i, Math.floor(t * 1.3)) > 0.35
       g.fillStyle = on ? bulbs[i % 4] : 'rgba(120,100,40,0.6)'
       g.beginPath()
       g.arc(edge + 6, y, on ? 3.4 : 2.6, 0, Math.PI * 2)
