@@ -967,6 +967,29 @@ float engine(vec2 p, float t) {
 }
 
 const FIELD = `
+#ifndef SNOW_V
+#define SNOW_V 0.9
+#endif
+
+float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
+  float yy = p.y + t * speed;
+  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
+  vec2 g = vec2(xx, yy) * cells;
+  vec2 id = floor(g);
+  if (hash(id + seed) > dens) return 0.0;
+  vec2 c = vec2(0.2) + 0.6 * vec2(hash(id + seed + 3.1), hash(id + seed + 7.7));
+  float r = (0.08 + 0.1 * hash(id + seed + 1.3)) * rad;
+  return smoothstep(r, r * 0.55, length(fract(g) - c));
+}
+
+float snowfall(vec2 p, float t, float dens) {
+  float w = u_weather.z + L_GUST * 1.6;
+  float a = flakeLayer(p, t, 11.0, 0.1, w * 1.4, dens * 0.45, 5.0, 1.0);
+  float b = flakeLayer(p, t, 20.0, 0.06, w, dens, 0.0, 0.9) * 0.85;
+  float c = flakeLayer(p, t, 34.0, 0.035, w * 0.6, dens * 0.7, 11.0, 0.75) * 0.6;
+  return max(a, max(b, c));
+}
+
 // One click ring: x, y and z = age in seconds. Returns the wave at p; dir is the outward direction.
 float clickRing(vec2 p, vec3 c, out vec2 dir) {
   vec2 d = p - c.xy;
