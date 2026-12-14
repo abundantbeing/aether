@@ -340,7 +340,7 @@ float engine(vec2 p, float t) {
     cov = max(cov, c);
   }
   // Entablature and pediment, lifted on the light.
-  float L = 0.034 + 0.006 * sin(t * 0.4);
+  float L = 0.034 + 0.006 * sin(t * 0.4) + 0.016 * N_SEND;
   float yA = 0.078 + L;
   float c = 1.0 - smoothstep(-px, px, tBox(q, vec2(0.0, yA + 0.011), vec2(0.225, 0.011)));
   stone = mix(stone, 0.08 + 0.5 * exp(-abs(q.y - yA) * 900.0) + 0.4 * exp(-abs(q.y - yA - 0.022) * 900.0) + 0.2 * exp(-abs(q.y - yA - 0.011) * 900.0), c);
