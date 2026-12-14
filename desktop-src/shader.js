@@ -658,6 +658,9 @@ float engine(vec2 p, float t) {
     float fx = fract(bx);
     float h = street + 0.07 + 0.05 * (2.0 - fi) + (0.42 - fi * 0.09) * pow(hash(vec2(bid, fi)), 1.2);
     float spire = step(0.8, hash(vec2(bid, fi + 9.0))) * step(abs(fx - 0.5), 0.06) * 0.08;
+    float tipY = h + 0.08 * step(0.8, hash(vec2(bid, fi + 9.0)));
+    float beacon = (N_TOOL * step(0.5, fract(t * 1.6 + hash(vec2(bid, fi)) * 0.5)) + N_DONE) * step(1.5, fi + step(0.8, hash(vec2(bid, fi + 9.0))) * 2.0);
+    v = max(v, beacon * 0.95 * exp(-length(vec2((fx - 0.5) * w * 1.2, y - tipY - 0.006)) * 260.0));
     if (y < h + spire) {
       float tone = 0.2 - fi * 0.075;
       vec2 wc = vec2(fx * 4.0, (y - street) * (60.0 + fi * 18.0));
