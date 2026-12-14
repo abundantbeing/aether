@@ -781,7 +781,7 @@ float curtains(vec2 p, float t) {
 float darkness() {
   if (C_LIVING < 0.5) return 1.0;
   float h = C_HOUR;
-  return clamp(max(smoothstep(17.0, 20.5, h), smoothstep(7.5, 4.5, h)), 0.0, 1.0);
+  return clamp(max(smoothstep(15.5, 18.5, h), smoothstep(9.0, 6.5, h)), 0.0, 1.0);
 }
 float sky(vec2 p, float t) {
   float dark = darkness();
