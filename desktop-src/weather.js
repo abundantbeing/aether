@@ -39,11 +39,13 @@ export function allowedWeather(scene) {
   return SUITS[scene && scene.engine] || ['clear']
 }
 
-export function pickWeather(scene, slug, clock) {
+export function pickWeather(scene, slug, clock, seasonal = true) {
   const allow = allowedWeather(scene)
   const own = scene && scene.weather && scene.weather.default
   if (own && own !== 'auto' && allow.includes(own)) return own
   const roll = hashString(`${slug}:${clock.year}:${clock.doy}`)
+  const winter = clock.month === 12 || clock.month <= 2
+  if (seasonal && winter && allow.includes('snow') && roll < 0.6) return 'snow'
   const wet = allow.filter(k => k !== 'clear')
   if (!wet.length || roll < 0.55) return 'clear'
   return wet[Math.floor(((roll - 0.55) / 0.45) * wet.length) % wet.length]
