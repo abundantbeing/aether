@@ -537,6 +537,7 @@ float engine(vec2 p, float t) {
   float cA = cos(tilt);
   float sA = sin(tilt);
   float living = step(0.5, C_LIVING);
+  float k = u_weather.x;
   float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
   if (living > 0.5) {
@@ -566,8 +567,15 @@ float engine(vec2 p, float t) {
     float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
     float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
     ground = mix(ground, 0.72, ice);
+    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : 0.0);
     float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
-    float cloud = smoothstep(0.52, 0.8, cn);
+    if (k > 1.5) {
+      vec2 cy = vec2(w3.x - 0.25, w3.y - 0.52);
+      float r = length(cy);
+      float an = atan(cy.y, cy.x);
+      cn = max(cn, (0.4 + 0.3 * sin(an * 2.0 - r * 16.0 + t * 0.4)) * exp(-r * (k > 2.5 ? 5.0 : 7.0)) + 0.35 * exp(-r * 9.0));
+    }
+    float cloud = smoothstep(0.52 - cov, 0.8 - cov, cn);
     vec3 h = normalize(L + vec3(0.0, 0.0, 1.0));
     float glint = (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * pow(max(dot(n, h), 0.0), 70.0) * 0.45;
     float surface = max(ground * (1.0 - 0.3 * cloud), 0.84 * cloud) + glint;
