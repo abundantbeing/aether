@@ -129,22 +129,22 @@ function AppearanceCard() {
 
 function paletteCommands() {
   const commands = [
-    { id: 'aether.gallery', label: 'Aether: Open theme gallery', keywords: ['theme', 'background', 'wallpaper', 'backdrop'], run: () => sdk.host.navigate(ROUTE) },
-    { id: 'aether.off', label: 'Aether: Turn the backdrop off', keywords: ['theme', 'background'], run: () => turnOff() },
+    { id: 'aether.gallery', label: t('palette.gallery'), keywords: ['theme', 'background', 'wallpaper', 'backdrop'], run: () => sdk.host.navigate(ROUTE) },
+    { id: 'aether.off', label: t('palette.off'), keywords: ['theme', 'background'], run: () => turnOff() },
     {
       id: 'aether.motion',
-      label: 'Aether: Cycle motion (full, calm, still)',
+      label: t('palette.motion'),
       keywords: ['animation', 'pause', 'reduce'],
       run: () => {
         const order = ['full', 'calm', 'still']
         const next = order[(order.indexOf($settings.get().motion) + 1) % order.length]
         updateSettings({ motion: next })
-        sdk.host.notify({ kind: 'info', title: 'Aether', message: `Motion: ${next}`, durationMs: 2500 })
+        sdk.host.notify({ kind: 'info', title: 'Aether', message: t('notice.motion', { mode: t(`settings.motion.${next}`) }), durationMs: 2500 })
       }
     },
     {
       id: 'aether.schedule',
-      label: 'Aether: Theme schedule...',
+      label: t('palette.schedule'),
       keywords: ['time', 'day', 'night', 'morning', 'evening', 'auto', 'switch'],
       run: () => {
         setSchedule({ on: true })
@@ -153,15 +153,15 @@ function paletteCommands() {
     },
     {
       id: 'aether.schedule-resume',
-      label: 'Aether: Resume the theme schedule',
+      label: t('palette.resume'),
       keywords: ['time', 'schedule', 'resume'],
       run: () => resumeSchedule()
     },
     {
       id: 'aether.describe',
-      label: 'Aether: Describe a new theme...',
+      label: t('palette.describe'),
       keywords: ['make', 'create', 'theme', 'ask'],
-      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, 'Make me an Aether theme for Hermes Desktop: ')
+      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, t('prompt.draft'))
     }
   ]
   return commands.map(data => ({ id: data.id, area: sdk.PALETTE_AREA, data }))
@@ -183,7 +183,11 @@ export default {
 
     ctx.register({ id: 'backdrop-host', area: sdk.TITLEBAR_AREAS.center, render: () => <BackdropHost /> })
     ctx.register({ id: 'page', area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => <Gallery /> })
-    ctx.registerMany(paletteCommands())
+    let unPalette = ctx.registerMany(paletteCommands())
+    ctx.onDispose(onLocaleChange(() => {
+      if (typeof unPalette === 'function') unPalette()
+      unPalette = ctx.registerMany(paletteCommands())
+    }))
     ctx.register({ id: 'chip', area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => <StatusChip /> })
     if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
       ctx.register({ id: 'ledge', area: sdk.COMPOSER_AREAS.top, render: () => <ComposerLedge /> })
