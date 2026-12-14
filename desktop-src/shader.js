@@ -753,12 +753,13 @@ float curtains(vec2 p, float t) {
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float x = p.x * (0.9 + 0.25 * fi) + fi * 1.7;
-    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
+    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi + N_SEND * 1.4) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
     float d = p.y - y0;
     float curtain = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.0 + fi * 1.2));
-    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * 0.3));
-    float edge = exp(-abs(d) * 40.0) * 0.55;
-    v += (curtain * rays + edge) * (0.85 - 0.2 * fi);
+    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * (0.3 + 1.4 * N_THINK)));
+    float fold = N_TOOL * exp(-pow((p.x + 1.2 - 2.4 * fract(t * 0.35 + fi * 0.13)) * 6.0, 2.0));
+    float edge = exp(-abs(d) * 40.0) * (0.55 + 0.5 * N_THINK + 0.9 * fold);
+    v += (curtain * rays * (1.0 + 0.6 * fold) + edge) * (0.85 - 0.2 * fi) * (1.0 + 0.45 * N_DONE);
   }
   return v;
 }
