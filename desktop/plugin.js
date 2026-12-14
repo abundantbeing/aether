@@ -1804,7 +1804,7 @@ var SceneRenderer = class {
     const key = `${engine2}:${finish}`;
     if (this.programs.has(key)) return this.programs.get(key);
     const gl = this.gl;
-    const compile = (type, src) => {
+    const compile2 = (type, src) => {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
       gl.compileShader(s);
@@ -1816,8 +1816,8 @@ var SceneRenderer = class {
       return s;
     };
     const p = gl.createProgram();
-    gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragmentSource(engine2, finish)));
+    gl.attachShader(p, compile2(gl.VERTEX_SHADER, VERTEX));
+    gl.attachShader(p, compile2(gl.FRAGMENT_SHADER, fragmentSource(engine2, finish)));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`aether link ${key}: ${gl.getProgramInfoLog(p)}`);
     const names = [
@@ -6231,8 +6231,8 @@ function hash(a, b) {
   return ((h ^ h >>> 16) >>> 0) / 4294967296;
 }
 function smooth(a, b, x) {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
+  const t2 = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t2 * t2 * (3 - 2 * t2);
 }
 function valueNoise(x, y) {
   const xi = Math.floor(x);
@@ -6263,10 +6263,10 @@ function hexToRgb2(hex) {
   const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "0").slice(0, 6);
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
 }
-function mixHex(a, b, t) {
+function mixHex(a, b, t2) {
   const x = hexToRgb2(a);
   const y = hexToRgb2(b);
-  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t2).toString(16).padStart(2, "0")).join("");
 }
 function rgba(hex, alpha) {
   return `rgba(${hexToRgb2(hex).join(", ")}, ${alpha})`;
@@ -6649,7 +6649,7 @@ var Surface = class {
         f.target[j * cols + i] = Math.min(1, Math.max(0, fbm(i * 0.35, j * 0.35) * 0.9 + 0.35 - edge * 2.6));
       }
     }
-    if (this.touches.full) f.v.set(f.target.map((t) => t * 0.85));
+    if (this.touches.full) f.v.set(f.target.map((t2) => t2 * 0.85));
     f.mask = document.createElement("canvas");
     f.mask.width = cols;
     f.mask.height = rows;
@@ -6838,13 +6838,13 @@ var Surface = class {
     const h = ledge.h;
     const x = (i) => ledge.left + Math.min(i * COL, ledge.width);
     const top = (i) => ledge.base(i) - h[i];
-    const t = performance.now() / 1e3;
+    const t2 = performance.now() / 1e3;
     g.fillStyle = this.colours.light ? rgba(this.colours.shadow ? "#8fa6c4" : "#ffffff", 0.9) : this.colours.rim;
     for (let i = 2; i < ledge.n - 2; i++) {
-      if (h[i] < 2 || hash(i, Math.floor(t * 2.2 + i * 0.37)) < 0.985) continue;
+      if (h[i] < 2 || hash(i, Math.floor(t2 * 2.2 + i * 0.37)) < 0.985) continue;
       const sx = x(i);
       const sy = top(i) + 1;
-      g.globalAlpha = 0.45 + 0.45 * Math.sin(t * 9 + i);
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(t2 * 9 + i);
       g.fillRect(sx - 0.5, sy - 1.5, 1, 3);
       g.fillRect(sx - 1.5, sy - 0.5, 3, 1);
     }
@@ -6902,8 +6902,8 @@ var Surface = class {
     const swags = Math.max(3, Math.round((right - left) / 260));
     const span = (right - left) / swags;
     const sag = Math.min(26, span * 0.12);
-    const t = performance.now() / 1e3;
-    const sway = Math.sin(t * 0.7) * 1.2 + life.value.gust * 3;
+    const t2 = performance.now() / 1e3;
+    const sway = Math.sin(t2 * 0.7) * 1.2 + life.value.gust * 3;
     const at = (k, u) => {
       const x0 = left + k * span;
       return [x0 + u * span, top + 4 * sag * u * (1 - u) + sway * Math.sin(u * Math.PI)];
@@ -6945,7 +6945,7 @@ var Surface = class {
       const k = Math.floor(i / 6);
       const u = (i % 6 + 0.5) / 6;
       const [x, y] = at(k, u);
-      const on = thinking ? (i + Math.floor(t * 9)) % 5 < 2 : hash(i, Math.floor(t * 0.9 + i * 0.13)) > 0.25;
+      const on = thinking ? (i + Math.floor(t2 * 9)) % 5 < 2 : hash(i, Math.floor(t2 * 0.9 + i * 0.13)) > 0.25;
       const flash = life.value.done;
       const colour = bulbs[i % bulbs.length];
       g.strokeStyle = "rgba(20,30,20,0.9)";
@@ -7624,6 +7624,434 @@ var Backdrop = class {
 };
 var backdrop = new Backdrop();
 
+// locales/en.json
+var en_default = {
+  common: {
+    on: "On",
+    off: "Off",
+    undo: "Undo",
+    apply: "Apply",
+    gallery: "Gallery",
+    cancel: "Cancel",
+    resume: "Resume",
+    settings: "Settings",
+    customise: "Customise",
+    onNow: "On now",
+    delete: "Delete"
+  },
+  parts: {
+    morning: "Morning",
+    evening: "Evening",
+    night: "Night"
+  },
+  chip: {
+    aria: "Aether theme: {name}",
+    allSettings: "All Aether settings",
+    paused: "Schedule paused until {time}",
+    next: "{part} theme at {time}"
+  },
+  notice: {
+    isOn: "{name} is on",
+    motion: "Motion: {mode}",
+    inComposer: "Your request is in the composer: press Enter to send it to Hermes."
+  },
+  appearance: {
+    title: "Living themes",
+    isOn: "{name} is on.",
+    desc: "Animated scenes from Aether, or ask Hermes to paint your own.",
+    open: "Open gallery",
+    motion: "Motion"
+  },
+  palette: {
+    gallery: "Aether: Open theme gallery",
+    off: "Aether: Turn the backdrop off",
+    motion: "Aether: Cycle motion (full, calm, still)",
+    schedule: "Aether: Theme schedule...",
+    resume: "Aether: Resume the theme schedule",
+    describe: "Aether: Describe a new theme..."
+  },
+  prompt: {
+    make: "Make me an Aether theme for Hermes Desktop: {want}",
+    draft: "Make me an Aether theme for Hermes Desktop: "
+  },
+  settings: {
+    motion: {
+      title: "Motion",
+      desc: "Full animates at the quality below. Calm is slower and lighter. Still paints one frame and stops.",
+      full: "Full",
+      calm: "Calm",
+      still: "Still"
+    },
+    living: {
+      title: "Living scenes",
+      desc: "Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands.",
+      off: "Off",
+      ambient: "Ambient",
+      reactive: "Reactive"
+    },
+    touches: {
+      label: "Snow and frost on the app",
+      desc: "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean."
+    },
+    seasonal: {
+      label: "Seasonal weather",
+      desc: "From December to February, scenes that suit it get snow some days."
+    },
+    strength: {
+      title: "Scene strength",
+      desc: "Balanced keeps every theme's text contrast guarantee. Vivid lets more of the scene through, so text over the brightest spots (a moon, a sun) can be harder to read. Calm suits long reading.",
+      calm: "Calm",
+      balanced: "Balanced",
+      vivid: "Vivid"
+    },
+    glass: {
+      label: "Frosted glass behind the sidebar",
+      desc: "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid."
+    },
+    reduced: {
+      label: "Follow the system's reduced motion",
+      on: "Your system asks for reduced motion, so scenes are held still.",
+      off: "Hold scenes still whenever your system asks for reduced motion."
+    },
+    pause: {
+      label: "Pause when Hermes is in the background",
+      desc: "Scenes always sleep while Hermes is hidden or minimised. This also pauses them while another app has focus."
+    },
+    pointer: {
+      title: "Pointer reaction",
+      desc: "How the scene reacts while your pointer moves, then settles when you stop to read. Auto picks one for each scene: {modes}. Off keeps the scene still.",
+      mode: "{name} ({note})",
+      auto: "Auto",
+      off: "Off",
+      lens: "Lens",
+      ripples: "Ripples",
+      well: "Gravity well",
+      repel: "Repel",
+      wind: "Wind",
+      lensNote: "the scene bends around the pointer like glass",
+      ripplesNote: "a wake follows the pointer and clicks send out rings",
+      wellNote: "the scene is drawn in and swirls toward the pointer",
+      repelNote: "the pointer pushes the scene aside and clicks send out a shock",
+      windNote: "moving the pointer blows the scene along"
+    },
+    quality: {
+      title: "Quality",
+      desc: "Frame rate and render resolution for smooth scenes. Dithered and pixel scenes are crisp at every level.",
+      battery: "Battery",
+      balanced: "Balanced",
+      high: "High"
+    },
+    toast: {
+      label: "Announce theme changes",
+      desc: "A short notice with Undo when Hermes or /aether changes your theme."
+    },
+    gallery: {
+      title: "Theme gallery",
+      desc: "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
+      open: "Open gallery"
+    }
+  },
+  schedule: {
+    toggle: "Change theme by time of day",
+    toggleDesc: "Switch themes on their own through the day, in your time zone. A reply in progress finishes first, then the scene dissolves into the next one. Picking a theme yourself pauses the schedule until the next change.",
+    two: "Day and night",
+    three: "Morning, evening, night",
+    parts: "Parts of the day",
+    partsDesc: "Two parts of the day, or three.",
+    keep: "Keep the current theme",
+    computer: "This computer",
+    computerZone: "This computer ({zone})",
+    paused: "Paused because you picked {name}. It picks up again at {time}.",
+    until: "{part}: {name} until {time}.",
+    keeps: "{part} keeps whatever theme is on until {time}.",
+    resumeNow: "Resume now",
+    startsAt: "{part} starts at",
+    themeOf: "{part} theme",
+    slot: "{part}: {name}",
+    zone: "Time zone",
+    zoneDesc: "Follows this computer's clock unless you pick a time zone."
+  },
+  gallery: {
+    sub: "Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats.",
+    canPaint: "Hermes can paint themes",
+    presetsOnly: "Presets only on this profile",
+    connecting: "Connecting",
+    settingsAria: "Aether settings",
+    describe: "Describe a theme",
+    placeholder: "Describe a theme and Hermes will paint it. A mood, a place, a palette, a texture...",
+    make: "Make it",
+    noAgent: "The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way.",
+    ideas: {
+      sunset: "a slow dithered sunset over the sea",
+      terminal: "my terminal, but amber and raining",
+      space: "deep space, quiet stars, cyanotype blue",
+      gold: "gold leaf on black marble",
+      tokyo: "rainy Tokyo at night, neon reflections",
+      forest: "a calm forest at dawn, soft halftone"
+    },
+    yours: "Your themes",
+    yoursEmpty: "Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours.",
+    community: "From other creators",
+    communityNote: "Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay their creators' work: the scenes and styles are theirs.",
+    winter: "Winter",
+    presets: "Presets",
+    turnOff: "Turn the backdrop off",
+    motionSettings: "Motion and pointer settings",
+    motionNote: "Motion pauses while Hermes is hidden and follows your system's reduced-motion setting.",
+    applyTitle: "Apply {name}",
+    customiseAria: "Customise {name}",
+    customiseTitle: "Customise colours and finish",
+    deleteAria: "Delete {name}",
+    switchTo: "Switch to {name}",
+    yourAccent: "Your accent",
+    by: "by {name}",
+    byRecoloured: "by {name}, recoloured",
+    byRecolouredYou: "by {name}, recoloured by you",
+    recolourAria: "Recolour {name}",
+    recolourTitle: "Recolour the accent",
+    pageAria: "Open {by}'s page for {plugin}",
+    pageTitle: "{by}'s page",
+    deleteRecolour: "Delete this recolour"
+  },
+  editor: {
+    title: "Customise: {name}",
+    desc: "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move.",
+    needsAgent: "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save.",
+    checkFailed: "These colours could not be checked.",
+    saveFailed: "The theme could not be saved.",
+    readable: "Readable as it is: nothing had to move.",
+    checking: "Checking readability...",
+    name: "Name",
+    rollTitle: "New colours for {name} from one colour harmony, keeping its light and dark",
+    roll: "Randomize colours",
+    harmonyNote: "{harmony} colours around {hue}.",
+    theme: "Theme",
+    background: "Background",
+    accent: "Accent",
+    text: "Text",
+    textAuto: "Text (automatic)",
+    scene: "Scene, calm to bright",
+    sceneColour: "Scene colour {n}",
+    addScene: "Add a scene colour",
+    pick: "{label}: pick a colour",
+    hex: "{label}: hex value",
+    remove: "Remove {label}",
+    reset: "Reset",
+    saving: "Saving...",
+    update: "Update and apply",
+    save: "Save and apply",
+    custom: "{name} (custom)",
+    withFinish: "{name}, {finish}",
+    finish: "Finish",
+    size: "Size",
+    finishSize: "Finish size",
+    pattern: "Pattern",
+    ditherPattern: "Dither pattern",
+    finishes: {
+      none: "Smooth",
+      dither: "Dither",
+      halftone: "Halftone",
+      ascii: "ASCII",
+      braille: "Braille",
+      grain: "Grain",
+      scanlines: "Scanlines",
+      crt: "CRT",
+      glitch: "Glitch",
+      pixel: "Pixel"
+    },
+    finishWords: {
+      none: "smooth",
+      dither: "dither",
+      halftone: "halftone",
+      ascii: "ASCII",
+      braille: "braille",
+      grain: "grain",
+      scanlines: "scanlines",
+      crt: "CRT",
+      glitch: "glitch",
+      pixel: "pixel"
+    },
+    finishNotes: {
+      none: "Smooth colour.",
+      dither: "Ordered (Bayer) dithering to the scene colours, crisp pixels.",
+      halftone: "Printed dots sized by brightness.",
+      ascii: "The scene drawn in text characters.",
+      grain: "Smooth colour with film grain.",
+      braille: "The scene drawn in braille dots, dithered.",
+      scanlines: "Smooth colour with scanlines.",
+      crt: "An old monitor: scanlines, phosphor mask, colour fringing, curved glass.",
+      glitch: "Clean, with brief signal-loss bursts every few seconds.",
+      pixel: "Chunky mosaic pixels without dithering."
+    },
+    patterns: {
+      bayer2: "Bayer 2",
+      bayer4: "Bayer 4",
+      bayer8: "Bayer 8",
+      noise: "Blue noise"
+    },
+    harmonies: {
+      analogous: "Analogous",
+      complementary: "Complementary",
+      split: "Split complementary",
+      triadic: "Triadic",
+      monochrome: "Monochrome"
+    },
+    hues: {
+      pink: "pink",
+      red: "red",
+      orange: "orange",
+      gold: "gold",
+      yellow: "yellow",
+      green: "green",
+      teal: "teal",
+      cyan: "cyan",
+      blue: "blue",
+      violet: "violet",
+      magenta: "magenta"
+    }
+  },
+  recolour: {
+    title: "Recolour: {name}",
+    experimental: "Experimental",
+    experimentalTitle: "Recolouring other creators' themes is experimental",
+    desc: "Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks off, delete the recolour to go back to the original.",
+    accents: "Accent colours",
+    any: "Any colour",
+    chooseAny: "Choose any accent colour",
+    hex: "Accent hex value",
+    button: "Button",
+    link: "A highlighted link",
+    own: "That is {name}'s own accent.",
+    showing: "The window behind shows {name} with {colour} as its accent.",
+    pickToSee: "Pick a colour to see {name} with it.",
+    save: "Save and switch",
+    swatches: {
+      mono: "Mono",
+      green: "GitHub green",
+      cyan: "Cyber cyan",
+      blue: "Nous blue",
+      violet: "Ultraviolet",
+      pink: "Barbie pink",
+      red: "Electric red",
+      orange: "Safety orange"
+    }
+  },
+  agent: {
+    applied: "Applied in the Hermes Desktop window viewing this chat.",
+    pending: "Saved. No Hermes Desktop window is viewing this chat, so Hermes Desktop will apply it the next time it connects to this profile.",
+    list: "Aether themes (apply with /aether <name>, or /aether off):",
+    offChoice: "Back to the previous theme",
+    pick: "Pick a living theme",
+    usage: "Usage: /aether <name> | /aether off | /aether list | /aether schedule. Or just ask Hermes for the look you want.",
+    scheduleUsage: "Usage: /aether schedule [on | off | resume]",
+    scheduleNeedsDesktop: "Open Hermes Desktop on this chat to change the theme schedule.",
+    scheduleOpen: "Opened the theme schedule in Aether's settings.",
+    scheduleOn: "Theme schedule on.",
+    scheduleOff: "Theme schedule off.",
+    scheduleResume: "Theme schedule resumed.",
+    offLive: "Aether backdrop off.",
+    offPending: "Hermes Desktop will turn the backdrop off when it connects.",
+    unknown: "No Aether theme called {name}. Try /aether list.",
+    themeSet: "Aether: {name}.",
+    notes: {
+      text: "Text",
+      mutedText: "Secondary text",
+      accentName: "Accent",
+      lightened: "{name} lightened from {old} to {new} so it stays readable on the background ({ratio}:1).",
+      darkened: "{name} darkened from {old} to {new} so it stays readable on the background ({ratio}:1).",
+      accentLightened: "{name} lightened from {old} to {new} so it stays visible on the background ({ratio}:1).",
+      accentDarkened: "{name} darkened from {old} to {new} so it stays visible on the background ({ratio}:1).",
+      backgroundDarker: "Background moved darker from {old} to {new}: text cannot stay readable on a mid-tone. Its hue is kept.",
+      backgroundLighter: "Background moved lighter from {old} to {new}: text cannot stay readable on a mid-tone. Its hue is kept.",
+      glass: "The glass over the scene is a little thicker ({old} to {new}) so text stays readable over its brightest part ({ratio}:1).",
+      softened: "The scene is too bright to keep text readable over it, so the glass is at its thickest and the scene colours were softened {percent}% toward the background.",
+      presetName: "Saved as {name}: {preset} is a preset, and presets keep their own names.",
+      textPicked: "Text colour picked for the new background.",
+      calmest: "The scene's calmest colour now matches the new background."
+    }
+  },
+  presets: {
+    "aether-olympus": "A temple above the clouds, its roof lifted on the light of an engraved sun, in Nous blue and gold",
+    "aether-cyanotype": "Nous blue ink stippled through paper, drifting like a print still developing",
+    "aether-aether": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
+    "aether-alpenglow": "Ranges fading into a violet dusk, valley fog drifting between them",
+    "aether-event-horizon": "A black hole wearing its own light: the disk bent into a burning ring",
+    "aether-earthrise": "Dawn breaking over the edge of the world, city lights on the night side",
+    "aether-selene": "A full moon laying a road of light across a quiet night sea",
+    "aether-mirage": "Golden-hour dunes, sand streaming off their crests in the wind",
+    "aether-above-the-clouds": "A sea of cloud at first light, seen from the window seat",
+    "aether-after-hours": "A neon city in the rain, its windows doubled in the wet street",
+    "aether-hanami": "Cherry boughs overhead and petals drifting down through spring light",
+    "aether-helios": "A striped sun over an endless grid, dithered like an old arcade cabinet",
+    "aether-talaria": "Silver wings at full speed over a sea of cloud, feathers torn loose by the wind",
+    "aether-styx": "Dark river contours drifting slowly, Hermes guiding the way across",
+    "aether-phosphor": "The classic Hermes amber terminal, raining in text characters",
+    "aether-caduceus-gold": "Sparks rising in the gold-to-bronze of the Hermes banner, pixel dithered",
+    "aether-folio": "Mountains in one-bit ink on paper, like a page from an old field journal",
+    "aether-pocket": "Moonlit sea in four shades of handheld green, chunky and nostalgic",
+    "aether-solstice": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+    "aether-hestia": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+    "aether-boreas": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+    "aether-hyperborea": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+    "aether-saturnalia": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+    "aether-kairos": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+    "aether-pocket-winter": "Snow in four shades of handheld green, pines and a low moon",
+    "aether-evergreen-folio": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal"
+  }
+};
+
+// desktop-src/locales.js
+var LOCALES = { en: en_default };
+
+// desktop-src/i18n.js
+var PLUGIN_ID = "aether";
+var PLACEHOLDER = /\{(\w+)\}/g;
+function fill(text, vars) {
+  return String(text).replace(
+    PLACEHOLDER,
+    (all, name) => vars && vars[name] !== void 0 && vars[name] !== null ? String(vars[name]) : all
+  );
+}
+function compile(tree) {
+  const out = {};
+  for (const [key, value] of Object.entries(tree || {})) {
+    if (value && typeof value === "object") out[key] = compile(value);
+    else if (typeof value === "string") out[key] = value.includes("{") ? (vars) => fill(value, vars) : value;
+  }
+  return out;
+}
+var BUNDLES = Object.fromEntries(Object.entries(LOCALES).map(([id, tree]) => [id, compile(tree)]));
+function lookup(tree, key) {
+  return key.split(".").reduce((node, part) => node && typeof node === "object" ? node[part] : void 0, tree);
+}
+function english(key, vars) {
+  const value = lookup(LOCALES.en, key);
+  return typeof value === "string" ? fill(value, vars) : key;
+}
+var plugin = null;
+function bindI18n(ctx) {
+  plugin = ctx && ctx.i18n && typeof ctx.i18n.register === "function" ? ctx.i18n : null;
+  if (plugin) plugin.register(BUNDLES);
+}
+function t(key, vars) {
+  return plugin && typeof plugin.t === "function" ? plugin.t(key, vars) : english(key, vars);
+}
+function onLocaleChange(listener) {
+  return plugin && typeof plugin.onLocaleChange === "function" ? plugin.onLocaleChange(listener) : () => {
+  };
+}
+var useEnglish = () => english;
+var useT = typeof sdk.usePluginI18n === "function" ? () => sdk.usePluginI18n(PLUGIN_ID) : useEnglish;
+function describe(record, tr) {
+  if (!record) return "";
+  if (record.source === "preset") {
+    const key = `presets.${record.slug}`;
+    const text = tr(key);
+    if (text && text !== key) return text;
+  }
+  return record.description || "";
+}
+
 // desktop-src/timetable.js
 var SLOT_NAMES = ["Morning", "Evening", "Night"];
 var DEFAULT_SCHEDULE = {
@@ -7806,7 +8234,7 @@ function runScheduleCommand(mode, openSettings2) {
 }
 
 // desktop-src/sync.js
-var PLUGIN_ID = "aether";
+var PLUGIN_ID2 = "aether";
 var registered = /* @__PURE__ */ new Map();
 var ctxRef = null;
 function bindSync(ctx) {
@@ -7851,11 +8279,11 @@ function applyRecord(record, { origin = "user", toast = true } = {}) {
       kind: "info",
       icon: "sparkle",
       title: "Aether",
-      message: `${record.label} is on`,
-      meta: record.description,
+      message: t("notice.isOn", { name: record.label }),
+      meta: describe(record, t),
       durationMs: 7e3,
-      action: { label: "Undo", onClick: () => request(back) },
-      secondaryAction: { label: "Gallery", onClick: () => sdk.host.navigate("/aether") }
+      action: { label: t("common.undo"), onClick: () => request(back) },
+      secondaryAction: { label: t("common.gallery"), onClick: () => sdk.host.navigate("/aether") }
     });
   }
 }
@@ -7872,15 +8300,15 @@ async function deleteSaved(slug) {
   forgetRecord(slug);
   registerThemes($catalog.get());
   try {
-    await sdk.host.request(`plugin.${PLUGIN_ID}.delete`, { slug });
+    await sdk.host.request(`plugin.${PLUGIN_ID2}.delete`, { slug });
   } catch {
   }
 }
 function previewColours(params) {
-  return sdk.host.request(`plugin.${PLUGIN_ID}.preview`, params);
+  return sdk.host.request(`plugin.${PLUGIN_ID2}.preview`, params);
 }
 async function saveColours(params) {
-  const out = await sdk.host.request(`plugin.${PLUGIN_ID}.save`, params);
+  const out = await sdk.host.request(`plugin.${PLUGIN_ID2}.save`, params);
   if (out && out.ok && out.record) applyRecord(out.record, { origin: "editor" });
   return out;
 }
@@ -7898,7 +8326,7 @@ function sync() {
   if (syncing) return syncing;
   syncing = (async () => {
     try {
-      const state = await sdk.host.request(`plugin.${PLUGIN_ID}.state`, {});
+      const state = await sdk.host.request(`plugin.${PLUGIN_ID2}.state`, {});
       $agentHalf.set(true);
       retries = 0;
       if (state && Array.isArray(state.themes)) {
@@ -7910,7 +8338,7 @@ function sync() {
         markPendingSeen(pending2.id);
         if (pending2.action === "off") turnOff();
         else if (pending2.slug && $catalog.get()[pending2.slug]) applyRecord($catalog.get()[pending2.slug], { origin: "pending" });
-        sdk.host.request(`plugin.${PLUGIN_ID}.ack`, { id: pending2.id }).catch(() => {
+        sdk.host.request(`plugin.${PLUGIN_ID2}.ack`, { id: pending2.id }).catch(() => {
         });
       }
     } catch {
@@ -7928,7 +8356,7 @@ function sync() {
 function wireSync(ctx) {
   retryCtx = ctx;
   retries = 0;
-  ctx.onEvent(`plugin.${PLUGIN_ID}.theme`, handleEvent);
+  ctx.onEvent(`plugin.${PLUGIN_ID2}.theme`, handleEvent);
   ctx.onEvent("tool.complete", (event) => {
     const p = event && event.payload || {};
     const name = p.name || p.tool_name || p.tool || "";
@@ -7953,11 +8381,11 @@ function wireSync(ctx) {
   });
 }
 function openSettings() {
-  sdk.host.navigate(sdk.pluginSettingsHref ? sdk.pluginSettingsHref(PLUGIN_ID) : "/settings");
+  sdk.host.navigate(sdk.pluginSettingsHref ? sdk.pluginSettingsHref(PLUGIN_ID2) : "/settings");
 }
 
 // desktop-src/community.js
-var PLUGIN_ID2 = "aether";
+var PLUGIN_ID3 = "aether";
 var HERMES_THEMES = /* @__PURE__ */ new Set([
   "nous",
   "nous-alt",
@@ -7998,7 +8426,7 @@ function lookUp({ force = false } = {}) {
       $community.set(EMPTY);
       return;
     }
-    sdk.host.request(`plugin.${PLUGIN_ID2}.community`, { names }).then((out) => {
+    sdk.host.request(`plugin.${PLUGIN_ID3}.community`, { names }).then((out) => {
       if (out && out.ok) $community.set({ themes: out.themes || {}, plugins: out.plugins || {} });
     }).catch(() => {
       asked = "";
@@ -8006,16 +8434,16 @@ function lookUp({ force = false } = {}) {
   }, 250);
 }
 var $communityThemes = sdk.computed([$themeList, $community, $recolours], (list, community, recolours) => {
-  const listed = new Map(list.map((t) => [t.name, t]));
+  const listed = new Map(list.map((t2) => [t2.name, t2]));
   const bases = [];
   const variants = /* @__PURE__ */ new Map();
   for (const [name, pluginId] of Object.entries(community.themes || {})) {
-    const plugin = (community.plugins || {})[pluginId];
+    const plugin2 = (community.plugins || {})[pluginId];
     const theme = listed.get(name);
-    if (!plugin || !theme) continue;
+    if (!plugin2 || !theme) continue;
     const parts2 = accentParts(name);
     if (parts2) continue;
-    bases.push({ name, label: theme.label, description: theme.description, plugin });
+    bases.push({ name, label: theme.label, description: theme.description, plugin: plugin2 });
   }
   const known = new Set(bases.map((b) => b.name));
   const addVariant = (name, label, mine) => {
@@ -8052,7 +8480,7 @@ var ctxRef2 = null;
 function registerRecolours() {
   if (!ctxRef2) return;
   const list = $themeList.get();
-  const names = new Set(list.map((t) => t.name));
+  const names = new Set(list.map((t2) => t2.name));
   for (const [name, theme] of Object.entries($recolours.get())) {
     const wanted = !list.length || names.has(theme.accentOf);
     const seen = registered2.get(name);
@@ -8455,6 +8883,7 @@ function Styles() {
 // desktop-src/ui/card.jsx
 import { jsx as jsx3, jsxs } from "react/jsx-runtime";
 function ThemeCardDirective({ attrs }) {
+  const tr = useT();
   const catalog = sdk.useValue($catalog);
   const current = sdk.useValue($themeName);
   const slug = attrs && typeof attrs.name === "string" ? attrs.name.trim() : "";
@@ -8466,12 +8895,12 @@ function ThemeCardDirective({ attrs }) {
     /* @__PURE__ */ jsx3(ScenePreview, { animate: on, record }),
     /* @__PURE__ */ jsxs("div", { className: "ae-inline-row", children: [
       /* @__PURE__ */ jsx3("strong", { style: { fontSize: "0.875rem" }, children: record.label }),
-      /* @__PURE__ */ jsx3("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: record.description })
+      /* @__PURE__ */ jsx3("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: describe(record, tr) })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "ae-inline-row", children: [
-      on ? /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => undo(record.slug), size: "sm", variant: "secondary", children: "Undo" }) : /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => applyRecord(record, { origin: "user" }), size: "sm", children: "Apply" }),
-      /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "ghost", children: "Gallery" }),
-      on ? /* @__PURE__ */ jsx3("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: "On now" }) : null
+      on ? /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => undo(record.slug), size: "sm", variant: "secondary", children: tr("common.undo") }) : /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => applyRecord(record, { origin: "user" }), size: "sm", children: tr("common.apply") }),
+      /* @__PURE__ */ jsx3(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "ghost", children: tr("common.gallery") }),
+      on ? /* @__PURE__ */ jsx3("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: tr("common.onNow") }) : null
     ] })
   ] });
 }
@@ -8481,10 +8910,11 @@ import { useState as useState2 } from "react";
 
 // desktop-src/ui/schedule.jsx
 import { jsx as jsx4, jsxs as jsxs2 } from "react/jsx-runtime";
-var COUNT_CHOICES = [
-  { id: "2", label: "Day and night" },
-  { id: "3", label: "Morning, evening, night" }
+var countChoices = (tr) => [
+  { id: "2", label: tr("schedule.two") },
+  { id: "3", label: tr("schedule.three") }
 ];
+var partName = (tr, name) => tr(`parts.${String(name).toLowerCase()}`);
 var THREE = ["07:00", "17:00", "22:00"];
 function zones() {
   try {
@@ -8500,9 +8930,9 @@ function systemZone() {
     return "";
   }
 }
-function themeLabel(name, list) {
-  if (!name) return "Keep the current theme";
-  const hit = list.find((t) => t.name === name);
+function themeLabel(name, list, tr) {
+  if (!name) return tr("schedule.keep");
+  const hit = list.find((t2) => t2.name === name);
   return hit ? hit.label || hit.name : name;
 }
 function swatch(name, list, catalog) {
@@ -8511,7 +8941,7 @@ function swatch(name, list, catalog) {
     const c = record.scene.colors;
     return `linear-gradient(90deg, ${c[Math.min(1, c.length - 1)]}, ${c[Math.min(3, c.length - 1)]})`;
   }
-  const hit = list.find((t) => t.name === name);
+  const hit = list.find((t2) => t2.name === name);
   const colors = hit && hit.colors;
   if (colors && colors.background) return `linear-gradient(90deg, ${colors.background}, ${colors.primary || colors.background})`;
   return "var(--ui-bg-quaternary)";
@@ -8526,6 +8956,7 @@ function Picker({ label, value, options, onChange }) {
   return /* @__PURE__ */ jsx4("select", { "aria-label": label, className: "ae-select", onChange: (event) => onChange(event.target.value), value: value || "__none", children: options.map((o) => /* @__PURE__ */ jsx4("option", { value: o.value || "__none", children: o.label }, o.value || "__none")) });
 }
 function Timeline({ schedule, list, catalog, minutes }) {
+  const tr = useT();
   const slots = schedule.slots;
   const parts2 = [];
   for (let i = 0; i < slots.length; i++) {
@@ -8540,7 +8971,7 @@ function Timeline({ schedule, list, catalog, minutes }) {
           {
             className: "ae-tl-part",
             style: { left: `${a / 1440 * 100}%`, width: `${(b - a) / 1440 * 100}%`, background: swatch(slots[i].theme, list, catalog) },
-            title: `${SLOT_NAMES[slots.length === 2 ? i ? 2 : 0 : i]}: ${themeLabel(slots[i].theme, list)}`
+            title: tr("schedule.slot", { part: partName(tr, SLOT_NAMES[slots.length === 2 ? i ? 2 : 0 : i]), name: themeLabel(slots[i].theme, list, tr) })
           },
           `${i}-${a}`
         )
@@ -8554,16 +8985,17 @@ function Timeline({ schedule, list, catalog, minutes }) {
   ] });
 }
 function ScheduleSection() {
+  const tr = useT();
   const settings = sdk.useValue($settings);
   const list = sdk.useValue($themeList);
   const catalog = sdk.useValue($catalog);
   const current = sdk.useValue($themeName);
   const schedule = cleanSchedule(settings.schedule);
   const now = scheduleNow();
-  const names = schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES;
-  const themeOptions = [{ value: "", label: "Keep the current theme" }, ...list.map((t) => ({ value: t.name, label: t.label || t.name }))];
+  const names = (schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map((name) => partName(tr, name));
+  const themeOptions = [{ value: "", label: tr("schedule.keep") }, ...list.map((t2) => ({ value: t2.name, label: t2.label || t2.name }))];
   const system = systemZone();
-  const zoneOptions = [{ value: "", label: system ? `This computer (${system})` : "This computer" }, ...zones().map((z) => ({ value: z, label: z.replace(/_/g, " ") }))];
+  const zoneOptions = [{ value: "", label: system ? tr("schedule.computerZone", { zone: system }) : tr("schedule.computer") }, ...zones().map((z) => ({ value: z, label: z.replace(/_/g, " ") }))];
   const setSlot = (i, patch) => setSchedule({ slots: schedule.slots.map((s, j) => j === i ? { ...s, ...patch } : s) });
   const setCount = (value) => {
     if (value === "3" && schedule.slots.length === 2) {
@@ -8576,17 +9008,17 @@ function ScheduleSection() {
   const wanted = schedule.slots[now.index].theme;
   let status = "";
   if (schedule.on) {
-    if (now.held) status = `Paused because you picked ${themeLabel(current, list)}. It picks up again at ${nextAt}.`;
-    else if (wanted) status = `${names[now.index]}: ${themeLabel(wanted, list)} until ${nextAt}.`;
-    else status = `${names[now.index]} keeps whatever theme is on until ${nextAt}.`;
+    if (now.held) status = tr("schedule.paused", { name: themeLabel(current, list, tr), time: nextAt });
+    else if (wanted) status = tr("schedule.until", { part: names[now.index], name: themeLabel(wanted, list, tr), time: nextAt });
+    else status = tr("schedule.keeps", { part: names[now.index], time: nextAt });
   }
   return /* @__PURE__ */ jsxs2("div", { className: "ae-sched", children: [
     /* @__PURE__ */ jsx4(
       sdk.ToggleRow,
       {
         checked: schedule.on,
-        description: "Switch themes on their own through the day, in your time zone. A reply in progress finishes first, then the scene dissolves into the next one. Picking a theme yourself pauses the schedule until the next change.",
-        label: "Change theme by time of day",
+        description: tr("schedule.toggleDesc"),
+        label: tr("schedule.toggle"),
         onChange: (on) => setSchedule({ on, hold: "" })
       }
     ),
@@ -8594,14 +9026,14 @@ function ScheduleSection() {
       /* @__PURE__ */ jsx4(Timeline, { catalog, list, minutes: now.minutes, schedule }),
       /* @__PURE__ */ jsxs2("div", { className: "ae-sched-status", children: [
         /* @__PURE__ */ jsx4("span", { children: status }),
-        now.held ? /* @__PURE__ */ jsx4(sdk.Button, { onClick: () => resumeSchedule(), size: "sm", variant: "secondary", children: "Resume now" }) : null
+        now.held ? /* @__PURE__ */ jsx4(sdk.Button, { onClick: () => resumeSchedule(), size: "sm", variant: "secondary", children: tr("schedule.resumeNow") }) : null
       ] }),
       /* @__PURE__ */ jsx4(
         sdk.ListRow,
         {
-          action: /* @__PURE__ */ jsx4(sdk.SegmentedControl, { onChange: setCount, options: COUNT_CHOICES, sizing: "content", value: String(schedule.slots.length) }),
-          description: "Two parts of the day, or three.",
-          title: "Parts of the day"
+          action: /* @__PURE__ */ jsx4(sdk.SegmentedControl, { onChange: setCount, options: countChoices(tr), sizing: "content", value: String(schedule.slots.length) }),
+          description: tr("schedule.partsDesc"),
+          title: tr("schedule.parts")
         }
       ),
       schedule.slots.map((slot, i) => /* @__PURE__ */ jsxs2("div", { className: "ae-sched-slot", children: [
@@ -8610,7 +9042,7 @@ function ScheduleSection() {
         /* @__PURE__ */ jsx4(
           "input",
           {
-            "aria-label": `${names[i]} starts at`,
+            "aria-label": tr("schedule.startsAt", { part: names[i] }),
             className: "ae-select ae-time",
             onChange: (event) => minutesOf(event.target.value) >= 0 && setSlot(i, { at: event.target.value }),
             type: "time",
@@ -8620,7 +9052,7 @@ function ScheduleSection() {
         /* @__PURE__ */ jsx4(
           Picker,
           {
-            label: `${names[i]} theme`,
+            label: tr("schedule.themeOf", { part: names[i] }),
             onChange: (value) => setSlot(i, { theme: value === "__none" ? "" : value }),
             options: themeOptions,
             value: slot.theme
@@ -8630,9 +9062,9 @@ function ScheduleSection() {
       /* @__PURE__ */ jsx4(
         sdk.ListRow,
         {
-          action: /* @__PURE__ */ jsx4(Picker, { label: "Time zone", onChange: (value) => setSchedule({ zone: value === "__none" ? "" : value }), options: zoneOptions, value: schedule.zone }),
-          description: "Follows this computer's clock unless you pick a time zone.",
-          title: "Time zone"
+          action: /* @__PURE__ */ jsx4(Picker, { label: tr("schedule.zone"), onChange: (value) => setSchedule({ zone: value === "__none" ? "" : value }), options: zoneOptions, value: schedule.zone }),
+          description: tr("schedule.zoneDesc"),
+          title: tr("schedule.zone")
         }
       )
     ] }) : null
@@ -8641,63 +9073,52 @@ function ScheduleSection() {
 
 // desktop-src/ui/settings.jsx
 import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
-var MOTION = [
-  { id: "full", label: "Full" },
-  { id: "calm", label: "Calm" },
-  { id: "still", label: "Still" }
-];
-var STRENGTH2 = [
-  { id: "calm", label: "Calm" },
-  { id: "balanced", label: "Balanced" },
-  { id: "vivid", label: "Vivid" }
-];
-var LIVING_CHOICES = [
-  { id: "off", label: "Off" },
-  { id: "ambient", label: "Ambient" },
-  { id: "reactive", label: "Reactive" }
-];
-var QUALITY2 = [
-  { id: "battery", label: "Battery" },
-  { id: "balanced", label: "Balanced" },
-  { id: "high", label: "High" }
-];
+var MOTION = ["full", "calm", "still"];
+var STRENGTH2 = ["calm", "balanced", "vivid"];
+var LIVING_CHOICES = ["off", "ambient", "reactive"];
+var QUALITY2 = ["battery", "balanced", "high"];
+var choices = (tr, group, ids) => ids.map((id) => ({ id, label: tr(`settings.${group}.${id}`) }));
 function MotionControl({ compact = false }) {
+  const tr = useT();
   const settings = sdk.useValue($settings);
   return /* @__PURE__ */ jsx5(
     sdk.SegmentedControl,
     {
       onChange: (motion) => updateSettings({ motion }),
-      options: MOTION,
+      options: choices(tr, "motion", MOTION),
       sizing: compact ? "equal" : "content",
       value: settings.motion
     }
   );
 }
 function StrengthControl() {
+  const tr = useT();
   const settings = sdk.useValue($settings);
   return /* @__PURE__ */ jsx5(
     sdk.SegmentedControl,
     {
       onChange: (strength) => updateSettings({ strength }),
-      options: STRENGTH2,
+      options: choices(tr, "strength", STRENGTH2),
       sizing: "equal",
       value: settings.strength || "balanced"
     }
   );
 }
 function PointerSelect() {
+  const tr = useT();
   const settings = sdk.useValue($settings);
   const choice = pointerChoice(settings);
   const pick = (id) => updateSettings({ pointer: id !== "off", pointerMode: id === "off" ? settings.pointerMode || "auto" : id });
   if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
     return /* @__PURE__ */ jsxs3(sdk.Select, { onValueChange: pick, value: choice, children: [
-      /* @__PURE__ */ jsx5(sdk.SelectTrigger, { "aria-label": "Pointer reaction", className: "ae-select-trigger", children: /* @__PURE__ */ jsx5(sdk.SelectValue, {}) }),
-      /* @__PURE__ */ jsx5(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5(sdk.SelectItem, { value: c.id, children: c.label }, c.id)) })
+      /* @__PURE__ */ jsx5(sdk.SelectTrigger, { "aria-label": tr("settings.pointer.title"), className: "ae-select-trigger", children: /* @__PURE__ */ jsx5(sdk.SelectValue, {}) }),
+      /* @__PURE__ */ jsx5(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5(sdk.SelectItem, { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) })
     ] });
   }
-  return /* @__PURE__ */ jsx5("select", { "aria-label": "Pointer reaction", className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5("option", { value: c.id, children: c.label }, c.id)) });
+  return /* @__PURE__ */ jsx5("select", { "aria-label": tr("settings.pointer.title"), className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5("option", { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) });
 }
 function SettingsPage() {
+  const tr = useT();
   const settings = sdk.useValue($settings);
   const osReduced = reducedMotion();
   return /* @__PURE__ */ jsxs3("div", { className: "ae-settings", children: [
@@ -8706,8 +9127,8 @@ function SettingsPage() {
       sdk.ListRow,
       {
         action: /* @__PURE__ */ jsx5(MotionControl, {}),
-        description: "Full animates at the quality below. Calm is slower and lighter. Still paints one frame and stops.",
-        title: "Motion"
+        description: tr("settings.motion.desc"),
+        title: tr("settings.motion.title")
       }
     ),
     /* @__PURE__ */ jsx5(
@@ -8717,22 +9138,22 @@ function SettingsPage() {
           sdk.SegmentedControl,
           {
             onChange: (living) => updateSettings({ living }),
-            options: LIVING_CHOICES,
+            options: choices(tr, "living", LIVING_CHOICES),
             sizing: "content",
             value: settings.living || "off"
           }
         ),
-        description: "Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands.",
-        title: "Living scenes"
+        description: tr("settings.living.desc"),
+        title: tr("settings.living.title")
       }
     ),
     /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.touches !== false,
-        description: "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean.",
+        description: tr("settings.touches.desc"),
         disabled: settings.living === "off",
-        label: "Snow and frost on the app",
+        label: tr("settings.touches.label"),
         onChange: (value) => updateSettings({ touches: value })
       }
     ),
@@ -8740,9 +9161,9 @@ function SettingsPage() {
       sdk.ToggleRow,
       {
         checked: settings.seasonal !== false,
-        description: "From December to February, scenes that suit it get snow some days.",
+        description: tr("settings.seasonal.desc"),
         disabled: settings.living === "off",
-        label: "Seasonal weather",
+        label: tr("settings.seasonal.label"),
         onChange: (value) => updateSettings({ seasonal: value })
       }
     ),
@@ -8754,21 +9175,21 @@ function SettingsPage() {
           sdk.SegmentedControl,
           {
             onChange: (strength) => updateSettings({ strength }),
-            options: STRENGTH2,
+            options: choices(tr, "strength", STRENGTH2),
             sizing: "content",
             value: settings.strength || "balanced"
           }
         ),
-        description: "Balanced keeps every theme's text contrast guarantee. Vivid lets more of the scene through, so text over the brightest spots (a moon, a sun) can be harder to read. Calm suits long reading.",
-        title: "Scene strength"
+        description: tr("settings.strength.desc"),
+        title: tr("settings.strength.title")
       }
     ),
     /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.sidebarGlass !== false,
-        description: "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid.",
-        label: "Frosted glass behind the sidebar",
+        description: tr("settings.glass.desc"),
+        label: tr("settings.glass.label"),
         onChange: (value) => updateSettings({ sidebarGlass: value })
       }
     ),
@@ -8776,8 +9197,8 @@ function SettingsPage() {
       sdk.ToggleRow,
       {
         checked: settings.followReducedMotion,
-        description: osReduced ? "Your system asks for reduced motion, so scenes are held still." : "Hold scenes still whenever your system asks for reduced motion.",
-        label: "Follow the system's reduced motion",
+        description: tr(osReduced ? "settings.reduced.on" : "settings.reduced.off"),
+        label: tr("settings.reduced.label"),
         onChange: (value) => updateSettings({ followReducedMotion: value })
       }
     ),
@@ -8785,8 +9206,8 @@ function SettingsPage() {
       sdk.ToggleRow,
       {
         checked: settings.pauseUnfocused,
-        description: "Scenes always sleep while Hermes is hidden or minimised. This also pauses them while another app has focus.",
-        label: "Pause when Hermes is in the background",
+        description: tr("settings.pause.desc"),
+        label: tr("settings.pause.label"),
         onChange: (value) => updateSettings({ pauseUnfocused: value })
       }
     ),
@@ -8794,8 +9215,10 @@ function SettingsPage() {
       sdk.ListRow,
       {
         action: /* @__PURE__ */ jsx5(PointerSelect, {}),
-        description: "How the scene reacts while your pointer moves, then settles when you stop to read. Auto picks one for each scene: " + POINTER_MODES.map((m) => `${m.label.toLowerCase()} (${m.note})`).join(", ") + ". Off keeps the scene still.",
-        title: "Pointer reaction"
+        description: tr("settings.pointer.desc", {
+          modes: POINTER_MODES.map((m) => tr("settings.pointer.mode", { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(", ")
+        }),
+        title: tr("settings.pointer.title")
       }
     ),
     /* @__PURE__ */ jsx5(
@@ -8805,30 +9228,30 @@ function SettingsPage() {
           sdk.SegmentedControl,
           {
             onChange: (quality) => updateSettings({ quality }),
-            options: QUALITY2,
+            options: choices(tr, "quality", QUALITY2),
             sizing: "content",
             value: settings.quality
           }
         ),
-        description: "Frame rate and render resolution for smooth scenes. Dithered and pixel scenes are crisp at every level.",
-        title: "Quality"
+        description: tr("settings.quality.desc"),
+        title: tr("settings.quality.title")
       }
     ),
     /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.toast,
-        description: "A short notice with Undo when Hermes or /aether changes your theme.",
-        label: "Announce theme changes",
+        description: tr("settings.toast.desc"),
+        label: tr("settings.toast.label"),
         onChange: (value) => updateSettings({ toast: value })
       }
     ),
     /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "secondary", children: "Open gallery" }),
-        description: "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
-        title: "Theme gallery"
+        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "secondary", children: tr("settings.gallery.open") }),
+        description: tr("settings.gallery.desc"),
+        title: tr("settings.gallery.title")
       }
     )
   ] });
@@ -8837,17 +9260,19 @@ function SettingsPage() {
 // desktop-src/ui/chip.jsx
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 function ScheduleLine({ settings, onResume }) {
+  const tr = useT();
   if (!settings.schedule || !settings.schedule.on) return null;
   const now = scheduleNow();
-  const names = now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES;
+  const names = (now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map((part) => tr(`parts.${part.toLowerCase()}`));
   const next = names[(now.index + 1) % names.length];
   return /* @__PURE__ */ jsxs4("div", { className: "ae-pop-sched", children: [
     /* @__PURE__ */ jsx6(sdk.Codicon, { name: "clock" }),
-    /* @__PURE__ */ jsx6("span", { children: now.held ? `Schedule paused until ${formatMinutes(now.end)}` : `${next} theme at ${formatMinutes(now.end)}` }),
-    now.held ? /* @__PURE__ */ jsx6(sdk.Button, { onClick: onResume, size: "sm", variant: "ghost", children: "Resume" }) : null
+    /* @__PURE__ */ jsx6("span", { children: now.held ? tr("chip.paused", { time: formatMinutes(now.end) }) : tr("chip.next", { part: next, time: formatMinutes(now.end) }) }),
+    now.held ? /* @__PURE__ */ jsx6(sdk.Button, { onClick: onResume, size: "sm", variant: "ghost", children: tr("common.resume") }) : null
   ] });
 }
 function StatusChip() {
+  const tr = useT();
   const active = sdk.useValue($active);
   const settings = sdk.useValue($settings);
   const [open, setOpen] = useState2(false);
@@ -8857,25 +9282,26 @@ function StatusChip() {
     fn();
   };
   return /* @__PURE__ */ jsxs4(sdk.Popover, { onOpenChange: setOpen, open, children: [
-    /* @__PURE__ */ jsx6(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs4("button", { "aria-label": `Aether theme: ${active.label}`, className: "ae-chip", type: "button", children: [
+    /* @__PURE__ */ jsx6(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs4("button", { "aria-label": tr("chip.aria", { name: active.label }), className: "ae-chip", type: "button", children: [
       /* @__PURE__ */ jsx6(Styles, {}),
       /* @__PURE__ */ jsx6("span", { className: "ae-dot", "data-on": "" }),
       active.label
     ] }) }),
     /* @__PURE__ */ jsx6(sdk.PopoverContent, { align: "end", side: "top", children: /* @__PURE__ */ jsxs4("div", { className: "ae-pop", children: [
       /* @__PURE__ */ jsx6("div", { className: "ae-pop-title", children: active.label }),
-      /* @__PURE__ */ jsx6("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: active.description }),
+      /* @__PURE__ */ jsx6("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: describe(active, tr) }),
       /* @__PURE__ */ jsx6(MotionControl, { compact: true }),
       /* @__PURE__ */ jsx6(StrengthControl, {}),
       /* @__PURE__ */ jsx6(ScheduleLine, { settings, onResume: run(resumeSchedule) }),
       /* @__PURE__ */ jsxs4("div", { style: { display: "flex", gap: 6 }, children: [
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: "Customise" }),
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: "Gallery" }),
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: "Off" })
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: tr("common.customise") }),
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: tr("common.gallery") }),
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: tr("common.off") })
       ] }),
       /* @__PURE__ */ jsxs4(sdk.Button, { className: "ae-pop-settings", onClick: run(openSettings), size: "sm", variant: "ghost", children: [
         /* @__PURE__ */ jsx6(sdk.Codicon, { name: "settings-gear" }),
-        " All Aether settings"
+        " ",
+        tr("chip.allSettings")
       ] })
     ] }) })
   ] });
@@ -9002,8 +9428,8 @@ function randomHarmony(current, rng = Math.random) {
     if (sameHex(hex, current.background)) return background;
     if (sameHex(hex, current.accent)) return accent;
     const stop = hexToOklch(hex);
-    const t = n > 1 ? i / (n - 1) : 0;
-    const k = Math.min(anchors.length - 1, Math.floor(t ** 1.5 * anchors.length));
+    const t2 = n > 1 ? i / (n - 1) : 0;
+    const k = Math.min(anchors.length - 1, Math.floor(t2 ** 1.5 * anchors.length));
     const midTone = i > 0 && i < n - 1 && stop.L > 0.25 && stop.L < 0.85;
     const chroma = midTone ? Math.max(stop.C, INNER_MIN_CHROMA) : stop.C;
     return oklchToHex(stop.L, chroma, anchors[k] + (rng() - 0.5) * JITTER);
@@ -9016,21 +9442,9 @@ import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 var HEX = /^#[0-9a-f]{6}$/;
 var MAX_STOPS = 5;
 var MIN_STOPS = 2;
-var FINISH_NAMES = {
-  none: "Smooth",
-  dither: "Dither",
-  halftone: "Halftone",
-  ascii: "ASCII",
-  braille: "Braille",
-  grain: "Grain",
-  scanlines: "Scanlines",
-  crt: "CRT",
-  glitch: "Glitch",
-  pixel: "Pixel"
-};
 var PICKER_ORDER = ["none", "dither", "halftone", "ascii", "braille", "pixel", "crt", "scanlines", "glitch", "grain"];
 var SIZED = /* @__PURE__ */ new Set(["dither", "pixel", "halftone", "ascii", "braille", "scanlines", "crt"]);
-var PATTERNS = [["bayer2", "Bayer 2"], ["bayer4", "Bayer 4"], ["bayer8", "Bayer 8"], ["noise", "Blue noise"]];
+var PATTERNS = ["bayer2", "bayer4", "bayer8", "noise"];
 var FINISH_BY_STYLE = Object.fromEntries(FINISHES.map((f) => [f.style, f]));
 function startingColours(record) {
   const c = record.theme.colors;
@@ -9041,29 +9455,25 @@ function startingFinish(record) {
   return { style: f.style || "none", pixel: f.pixel || 2, pattern: f.pattern || "bayer4" };
 }
 var sameFinish = (a, b) => a.style === b.style && a.pixel === b.pixel && a.pattern === b.pattern;
-function finishWord(style) {
-  const name = FINISH_NAMES[style] || style;
-  return name === name.toUpperCase() ? name : name.toLowerCase();
-}
-function autoLabel(record, coloursChanged, finishChanged, style) {
+function autoLabel(record, coloursChanged, finishChanged, style, tr) {
   if (record.source !== "preset") return record.label;
-  if (finishChanged && !coloursChanged) return `${record.label}, ${finishWord(style)}`;
-  return `${record.label} (custom)`;
+  if (finishChanged && !coloursChanged) return tr("editor.withFinish", { name: record.label, finish: tr(`editor.finishWords.${style}`) });
+  return tr("editor.custom", { name: record.label });
 }
-var sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1) + ".";
 function asHex(text) {
   const raw = String(text || "").trim().toLowerCase();
   const hex = raw.startsWith("#") ? raw : `#${raw}`;
   return HEX.test(hex) ? hex : null;
 }
 function Swatch({ disabled, label, onChange, onRemove, value }) {
+  const tr = useT();
   const [text, setText] = useState3(value);
   useEffect2(() => setText(value), [value]);
   return /* @__PURE__ */ jsxs5("div", { className: "ae-sw", children: [
     /* @__PURE__ */ jsx7(
       "input",
       {
-        "aria-label": `${label}: pick a colour`,
+        "aria-label": tr("editor.pick", { label }),
         className: "ae-sw-pick",
         disabled,
         onChange: (event) => onChange(event.target.value.toLowerCase()),
@@ -9075,7 +9485,7 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
     /* @__PURE__ */ jsx7(
       sdk.Input,
       {
-        "aria-label": `${label}: hex value`,
+        "aria-label": tr("editor.hex", { label }),
         className: "ae-sw-hex",
         disabled,
         onBlur: () => setText(value),
@@ -9088,36 +9498,37 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
         value: text
       }
     ),
-    onRemove ? /* @__PURE__ */ jsx7("button", { "aria-label": `Remove ${label.toLowerCase()}`, className: "ae-sw-x", disabled, onClick: onRemove, type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
+    onRemove ? /* @__PURE__ */ jsx7("button", { "aria-label": tr("editor.remove", { label }), className: "ae-sw-x", disabled, onClick: onRemove, type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
   ] });
 }
 function FinishPicker({ disabled, finish, onChange, start }) {
+  const tr = useT();
   const pick = (style) => {
     if (style === finish.style) return;
     if (style === start.style) onChange(start);
     else onChange({ style, pixel: (FINISH_BY_STYLE[style] || {}).pixel || 2, pattern: "bayer4" });
   };
   return /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled, children: [
-    /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Finish" }),
-    /* @__PURE__ */ jsx7("div", { "aria-label": "Finish", className: "ae-fin", role: "group", children: PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.finish") }),
+    /* @__PURE__ */ jsx7("div", { "aria-label": tr("editor.finish"), className: "ae-fin", role: "group", children: PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => /* @__PURE__ */ jsx7(
       "button",
       {
         "aria-pressed": finish.style === style,
         className: "ae-fin-opt",
         disabled,
         onClick: () => pick(style),
-        title: sentence(FINISH_BY_STYLE[style].description),
+        title: tr(`editor.finishNotes.${style}`),
         type: "button",
-        children: FINISH_NAMES[style] || style
+        children: tr(`editor.finishes.${style}`)
       },
       style
     )) }),
     SIZED.has(finish.style) ? /* @__PURE__ */ jsxs5("label", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: "Size" }),
+      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: tr("editor.size") }),
       /* @__PURE__ */ jsx7(
         "input",
         {
-          "aria-label": "Finish size",
+          "aria-label": tr("editor.finishSize"),
           className: "ae-fin-range",
           disabled,
           max: 24,
@@ -9134,8 +9545,8 @@ function FinishPicker({ disabled, finish, onChange, start }) {
       ] })
     ] }) : null,
     finish.style === "dither" ? /* @__PURE__ */ jsxs5("div", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: "Pattern" }),
-      /* @__PURE__ */ jsx7("div", { "aria-label": "Dither pattern", className: "ae-fin", role: "group", children: PATTERNS.map(([id, name]) => /* @__PURE__ */ jsx7(
+      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: tr("editor.pattern") }),
+      /* @__PURE__ */ jsx7("div", { "aria-label": tr("editor.ditherPattern"), className: "ae-fin", role: "group", children: PATTERNS.map((id) => /* @__PURE__ */ jsx7(
         "button",
         {
           "aria-pressed": finish.pattern === id,
@@ -9143,7 +9554,7 @@ function FinishPicker({ disabled, finish, onChange, start }) {
           disabled,
           onClick: () => onChange({ ...finish, pattern: id }),
           type: "button",
-          children: name
+          children: tr(`editor.patterns.${id}`)
         },
         id
       )) })
@@ -9151,6 +9562,7 @@ function FinishPicker({ disabled, finish, onChange, start }) {
   ] });
 }
 function Editor({ base }) {
+  const tr = useT();
   const agent = sdk.useValue($agentHalf);
   const start = useMemo(() => startingColours(base), [base]);
   const startFinish = useMemo(() => startingFinish(base), [base]);
@@ -9165,7 +9577,7 @@ function Editor({ base }) {
   const ticket = useRef2(0);
   const coloursChanged = textChosen || JSON.stringify(colours) !== JSON.stringify(start);
   const finishChanged = !sameFinish(finish, startFinish);
-  const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style);
+  const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style, tr);
   const params = useMemo(() => {
     const out = { base: base.slug, background: colours.background, accent: colours.accent, scene_colors: colours.stops };
     if (name.trim()) out.label = name.trim();
@@ -9191,7 +9603,7 @@ function Editor({ base }) {
           setError("");
           setStatus("ready");
         } else {
-          setError(out && out.error || "These colours could not be checked.");
+          setError(out && out.error || tr("editor.checkFailed"));
           setStatus("error");
         }
       } catch {
@@ -9221,7 +9633,7 @@ function Editor({ base }) {
     const roll = randomHarmony({ background: start.background, accent: start.accent, stops: start.stops });
     setColours((current) => ({ ...current, background: roll.background, accent: roll.accent, stops: roll.stops }));
     setTextChosen(false);
-    setHarmony(`${roll.label} colours around ${roll.hue}.`);
+    setHarmony(tr("editor.harmonyNote", { harmony: tr(`editor.harmonies.${roll.harmony}`), hue: tr(`editor.hues.${roll.hue}`) }));
   };
   const setStop = (index, hex) => set({ stops: colours.stops.map((stop, i) => i === index ? hex : stop) });
   const removeStop = (index) => set({ stops: colours.stops.filter((_, i) => i !== index) });
@@ -9239,7 +9651,7 @@ function Editor({ base }) {
       const out = await saveColours(params);
       if (out && out.ok) closeEditor();
       else {
-        setError(out && out.error || "The theme could not be saved.");
+        setError(out && out.error || tr("editor.saveFailed"));
         setStatus("error");
       }
     } catch {
@@ -9249,15 +9661,12 @@ function Editor({ base }) {
   const notes = fresh && result.notes || [];
   const changed = coloursChanged || finishChanged || label !== null;
   const updating = Boolean(fresh && result.replaces);
-  const banner = readOnly ? "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save." : null;
+  const banner = readOnly ? tr("editor.needsAgent") : null;
   return /* @__PURE__ */ jsxs5(sdk.DialogContent, { banner, bannerTone: "warn", fitContent: true, children: [
     /* @__PURE__ */ jsx7(Styles, {}),
     /* @__PURE__ */ jsxs5(sdk.DialogHeader, { children: [
-      /* @__PURE__ */ jsxs5(sdk.DialogTitle, { children: [
-        "Customise: ",
-        base.label
-      ] }),
-      /* @__PURE__ */ jsx7(sdk.DialogDescription, { children: "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move." })
+      /* @__PURE__ */ jsx7(sdk.DialogTitle, { children: tr("editor.title", { name: base.label }) }),
+      /* @__PURE__ */ jsx7(sdk.DialogDescription, { children: tr("editor.desc") })
     ] }),
     /* @__PURE__ */ jsxs5("div", { className: "ae-ed", children: [
       /* @__PURE__ */ jsxs5("div", { className: "ae-ed-side", children: [
@@ -9265,12 +9674,12 @@ function Editor({ base }) {
         /* @__PURE__ */ jsx7(FinishPicker, { disabled: readOnly, finish, onChange: setFinish, start: startFinish }),
         /* @__PURE__ */ jsxs5("div", { "aria-live": "polite", className: "ae-ed-notes", children: [
           harmony ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: harmony }) : null,
-          status === "error" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "ok", children: "Readable as it is: nothing had to move." }) : status === "checking" && !readOnly ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: "Checking readability..." }) : null
+          status === "error" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "ok", children: tr("editor.readable") }) : status === "checking" && !readOnly ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: tr("editor.checking") }) : null
         ] })
       ] }),
       /* @__PURE__ */ jsxs5("div", { className: "ae-ed-fields", children: [
         /* @__PURE__ */ jsxs5("label", { className: "ae-ed-name", children: [
-          /* @__PURE__ */ jsx7("span", { className: "ae-ed-legend", children: "Name" }),
+          /* @__PURE__ */ jsx7("span", { className: "ae-ed-legend", children: tr("editor.name") }),
           /* @__PURE__ */ jsx7(sdk.Input, { disabled: readOnly, maxLength: 40, onChange: (event) => setLabel(event.target.value), value: name })
         ] }),
         /* @__PURE__ */ jsxs5(
@@ -9280,23 +9689,24 @@ function Editor({ base }) {
             disabled: readOnly,
             onClick: randomize,
             size: "sm",
-            title: `New colours for ${base.label} from one colour harmony, keeping its light and dark`,
+            title: tr("editor.rollTitle", { name: base.label }),
             variant: "secondary",
             children: [
               /* @__PURE__ */ jsx7(sdk.Codicon, { name: "sparkle" }),
-              " Randomize colours"
+              " ",
+              tr("editor.roll")
             ]
           }
         ),
         /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Theme" }),
-          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: "Background", onChange: (hex) => set({ background: hex }), value: colours.background }),
-          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: "Accent", onChange: (hex) => set({ accent: hex }), value: colours.accent }),
+          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.theme") }),
+          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: tr("editor.background"), onChange: (hex) => set({ background: hex }), value: colours.background }),
+          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: tr("editor.accent"), onChange: (hex) => set({ accent: hex }), value: colours.accent }),
           /* @__PURE__ */ jsx7(
             Swatch,
             {
               disabled: readOnly,
-              label: textChosen ? "Text" : "Text (automatic)",
+              label: tr(textChosen ? "editor.text" : "editor.textAuto"),
               onChange: (hex) => {
                 setTextChosen(true);
                 set({ foreground: hex });
@@ -9306,12 +9716,12 @@ function Editor({ base }) {
           )
         ] }),
         /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Scene, calm to bright" }),
+          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.scene") }),
           colours.stops.map((stop, i) => /* @__PURE__ */ jsx7(
             Swatch,
             {
               disabled: readOnly,
-              label: `Scene colour ${i + 1}`,
+              label: tr("editor.sceneColour", { n: i + 1 }),
               onChange: (hex) => setStop(i, hex),
               onRemove: colours.stops.length > MIN_STOPS ? () => removeStop(i) : null,
               value: stop
@@ -9320,15 +9730,16 @@ function Editor({ base }) {
           )),
           colours.stops.length < MAX_STOPS ? /* @__PURE__ */ jsxs5(sdk.Button, { disabled: readOnly, onClick: addStop, size: "sm", variant: "ghost", children: [
             /* @__PURE__ */ jsx7(sdk.Codicon, { name: "add" }),
-            " Add a scene colour"
+            " ",
+            tr("editor.addScene")
           ] }) : null
         ] })
       ] })
     ] }),
     /* @__PURE__ */ jsxs5(sdk.DialogFooter, { children: [
-      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || !changed, onClick: reset, variant: "ghost", children: "Reset" }),
-      /* @__PURE__ */ jsx7(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: "Cancel" }),
-      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || status === "saving" || status === "error", onClick: save, children: status === "saving" ? "Saving..." : updating ? "Update and apply" : "Save and apply" })
+      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || !changed, onClick: reset, variant: "ghost", children: tr("editor.reset") }),
+      /* @__PURE__ */ jsx7(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: tr("common.cancel") }),
+      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || status === "saving" || status === "error", onClick: save, children: tr(status === "saving" ? "editor.saving" : updating ? "editor.update" : "editor.save") })
     ] })
   ] });
 }
@@ -9365,18 +9776,11 @@ import { useMemo as useMemo2, useState as useState4 } from "react";
 import { jsx as jsx9, jsxs as jsxs6 } from "react/jsx-runtime";
 var WINTER = PRESETS.filter((record) => record.collection === "winter");
 var YEAR_ROUND = PRESETS.filter((record) => record.collection !== "winter");
-var IDEAS = [
-  "a slow dithered sunset over the sea",
-  "my terminal, but amber and raining",
-  "deep space, quiet stars, cyanotype blue",
-  "gold leaf on black marble",
-  "rainy Tokyo at night, neon reflections",
-  "a calm forest at dawn, soft halftone"
-];
+var IDEAS = ["sunset", "terminal", "space", "gold", "tokyo", "forest"];
 function askHermes(text) {
   const want = String(text || "").trim();
   if (!want) return false;
-  const prompt = `Make me an Aether theme for Hermes Desktop: ${want}`;
+  const prompt = t("prompt.make", { want });
   if (sdk.host.composer.submit(null, prompt)) return true;
   sdk.host.newChat();
   let tries = 0;
@@ -9387,12 +9791,13 @@ function askHermes(text) {
       return;
     }
     if (sdk.host.composer.setDraft) sdk.host.composer.setDraft(null, prompt);
-    sdk.host.notify({ kind: "info", title: "Aether", message: "Your request is in the composer: press Enter to send it to Hermes." });
+    sdk.host.notify({ kind: "info", title: "Aether", message: t("notice.inComposer") });
   };
   later(attempt, 150);
   return true;
 }
 function ThemeCard({ record, active, onDelete }) {
+  const tr = useT();
   const [hover, setHover] = useState4(false);
   const scene = record.scene;
   return /* @__PURE__ */ jsxs6(
@@ -9411,16 +9816,16 @@ function ThemeCard({ record, active, onDelete }) {
             className: "ae-card",
             "data-active": active ? "" : void 0,
             onClick: () => applyRecord(record, { origin: "user" }),
-            title: `Apply ${record.label}`,
+            title: tr("gallery.applyTitle", { name: record.label }),
             type: "button",
             children: [
               /* @__PURE__ */ jsx9(ScenePreview, { animate: hover || active, record }),
               /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
                 /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
                   sdk.DecodeText ? /* @__PURE__ */ jsx9(sdk.DecodeText, { active: hover, text: record.label }, hover ? "on" : "off") : /* @__PURE__ */ jsx9("span", { children: record.label }),
-                  active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: "On" }) : null
+                  active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: tr("common.on") }) : null
                 ] }),
-                /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: record.description }),
+                /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: describe(record, tr) }),
                 /* @__PURE__ */ jsxs6("div", { className: "ae-tags", children: [
                   /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.engine }),
                   scene.finish.style !== "none" ? /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.finish.style }) : null,
@@ -9431,16 +9836,17 @@ function ThemeCard({ record, active, onDelete }) {
           }
         ),
         /* @__PURE__ */ jsxs6("div", { className: "ae-card-actions", children: [
-          /* @__PURE__ */ jsx9("button", { "aria-label": `Customise ${record.label}`, className: "ae-act", onClick: () => openEditor(record.slug), title: "Customise colours and finish", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" }) }),
-          onDelete ? /* @__PURE__ */ jsx9("button", { "aria-label": `Delete ${record.label}`, className: "ae-act", onClick: () => onDelete(record), title: "Delete", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
+          /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.customiseAria", { name: record.label }), className: "ae-act", onClick: () => openEditor(record.slug), title: tr("gallery.customiseTitle"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" }) }),
+          onDelete ? /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.deleteAria", { name: record.label }), className: "ae-act", onClick: () => onDelete(record), title: tr("common.delete"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
         ] })
       ]
     }
   );
 }
 function CommunityCard({ entry, active, current }) {
-  const { name, label, description, plugin, hex, mine } = entry;
-  const by = plugin.author || plugin.name;
+  const tr = useT();
+  const { name, label, description, plugin: plugin2, hex, mine } = entry;
+  const by = plugin2.author || plugin2.name;
   return /* @__PURE__ */ jsxs6("div", { className: "ae-cardwrap", children: [
     /* @__PURE__ */ jsxs6(
       "button",
@@ -9449,26 +9855,22 @@ function CommunityCard({ entry, active, current }) {
         className: "ae-card",
         "data-active": active ? "" : void 0,
         onClick: () => switchTo(name),
-        title: `Switch to ${label}`,
+        title: tr("gallery.switchTo", { name: label }),
         type: "button",
         children: [
           /* @__PURE__ */ jsxs6("div", { className: "ae-shot", children: [
-            plugin.image ? /* @__PURE__ */ jsx9("img", { alt: "", draggable: false, src: plugin.image }) : /* @__PURE__ */ jsx9("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
+            plugin2.image ? /* @__PURE__ */ jsx9("img", { alt: "", draggable: false, src: plugin2.image }) : /* @__PURE__ */ jsx9("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
             hex ? /* @__PURE__ */ jsxs6("span", { className: "ae-shot-accent", children: [
               /* @__PURE__ */ jsx9("span", { className: "ae-shot-dot", style: { background: hex } }),
-              "Your accent"
+              tr("gallery.yourAccent")
             ] }) : null
           ] }),
           /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
             /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
               /* @__PURE__ */ jsx9("span", { children: label }),
-              active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: "On" }) : null
+              active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: tr("common.on") }) : null
             ] }),
-            /* @__PURE__ */ jsxs6("div", { className: "ae-card-by", children: [
-              "by ",
-              by,
-              hex ? mine ? ", recoloured by you" : ", recoloured" : ""
-            ] }),
+            /* @__PURE__ */ jsx9("div", { className: "ae-card-by", children: tr(hex ? mine ? "gallery.byRecolouredYou" : "gallery.byRecoloured" : "gallery.by", { name: by }) }),
             /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: description })
           ] })
         ]
@@ -9478,30 +9880,31 @@ function CommunityCard({ entry, active, current }) {
       /* @__PURE__ */ jsx9(
         "button",
         {
-          "aria-label": `Recolour ${label}`,
+          "aria-label": tr("gallery.recolourAria", { name: label }),
           className: "ae-act",
           onClick: () => openRecolour(entry.base || name, hex || null),
-          title: "Recolour the accent",
+          title: tr("gallery.recolourTitle"),
           type: "button",
           children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" })
         }
       ),
-      plugin.repo ? /* @__PURE__ */ jsx9(
+      plugin2.repo ? /* @__PURE__ */ jsx9(
         "button",
         {
-          "aria-label": `Open ${by}'s page for ${plugin.name}`,
+          "aria-label": tr("gallery.pageAria", { by, plugin: plugin2.name }),
           className: "ae-act",
-          onClick: () => openCreator(plugin.repo),
-          title: `${by}'s page`,
+          onClick: () => openCreator(plugin2.repo),
+          title: tr("gallery.pageTitle", { by }),
           type: "button",
           children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "link-external" })
         }
       ) : null,
-      mine ? /* @__PURE__ */ jsx9("button", { "aria-label": `Delete ${label}`, className: "ae-act", onClick: () => deleteRecolour(name, current), title: "Delete this recolour", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
+      mine ? /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.deleteAria", { name: label }), className: "ae-act", onClick: () => deleteRecolour(name, current), title: tr("gallery.deleteRecolour"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
     ] })
   ] });
 }
 function Ask() {
+  const tr = useT();
   const [text, setText] = useState4("");
   const agent = sdk.useValue($agentHalf);
   const submit = (value) => {
@@ -9512,7 +9915,7 @@ function Ask() {
       /* @__PURE__ */ jsx9(
         sdk.Textarea,
         {
-          "aria-label": "Describe a theme",
+          "aria-label": tr("gallery.describe"),
           onChange: (event) => setText(event.target.value),
           onKeyDown: (event) => {
             if (event.key === "Enter" && !event.shiftKey) {
@@ -9520,18 +9923,19 @@ function Ask() {
               submit(text);
             }
           },
-          placeholder: "Describe a theme and Hermes will paint it. A mood, a place, a palette, a texture...",
+          placeholder: tr("gallery.placeholder"),
           rows: 1,
           value: text
         }
       ),
-      /* @__PURE__ */ jsx9(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: "Make it" })
+      /* @__PURE__ */ jsx9(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: tr("gallery.make") })
     ] }),
-    /* @__PURE__ */ jsx9("div", { className: "ae-ideas", children: IDEAS.map((idea) => /* @__PURE__ */ jsx9("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
-    agent === false ? /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: "The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way." }) : null
+    /* @__PURE__ */ jsx9("div", { className: "ae-ideas", children: IDEAS.map((id) => tr(`gallery.ideas.${id}`)).map((idea) => /* @__PURE__ */ jsx9("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
+    agent === false ? /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: tr("gallery.noAgent") }) : null
   ] });
 }
 function Gallery() {
+  const tr = useT();
   const saved = sdk.useValue($saved);
   const committed = sdk.useValue($themeName);
   const painted = sdk.useValue($paintedName);
@@ -9548,41 +9952,42 @@ function Gallery() {
       /* @__PURE__ */ jsxs6("div", { className: "ae-head", children: [
         /* @__PURE__ */ jsxs6("div", { children: [
           /* @__PURE__ */ jsx9("h1", { className: "ae-title", children: "Aether" }),
-          /* @__PURE__ */ jsx9("p", { className: "ae-sub", children: "Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats." })
+          /* @__PURE__ */ jsx9("p", { className: "ae-sub", children: tr("gallery.sub") })
         ] }),
         /* @__PURE__ */ jsxs6("div", { className: "ae-head-side", children: [
           /* @__PURE__ */ jsxs6("span", { className: "ae-status", children: [
             /* @__PURE__ */ jsx9("span", { className: "ae-dot", "data-on": agent ? "" : void 0 }),
-            agent ? "Hermes can paint themes" : agent === false ? "Presets only on this profile" : "Connecting"
+            tr(agent ? "gallery.canPaint" : agent === false ? "gallery.presetsOnly" : "gallery.connecting")
           ] }),
-          /* @__PURE__ */ jsxs6(sdk.Button, { "aria-label": "Aether settings", onClick: openSettings, size: "sm", variant: "secondary", children: [
+          /* @__PURE__ */ jsxs6(sdk.Button, { "aria-label": tr("gallery.settingsAria"), onClick: openSettings, size: "sm", variant: "secondary", children: [
             /* @__PURE__ */ jsx9(sdk.Codicon, { name: "settings-gear" }),
-            " Settings"
+            " ",
+            tr("common.settings")
           ] })
         ] })
       ] }),
       /* @__PURE__ */ jsx9(Ask, {}),
       /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Your themes" }) }),
-        mine.length ? /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: "Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours." })
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.yours") }) }),
+        mine.length ? /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: tr("gallery.yoursEmpty") })
       ] }),
       community.length ? /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "From other creators" }) }),
-        /* @__PURE__ */ jsx9("p", { className: "ae-note", children: "Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay their creators' work: the scenes and styles are theirs." }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.community") }) }),
+        /* @__PURE__ */ jsx9("p", { className: "ae-note", children: tr("gallery.communityNote") }),
         /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: community.map((entry) => /* @__PURE__ */ jsx9(CommunityCard, { active: active === entry.name, current: committed, entry }, entry.name)) })
       ] }) : null,
       /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Winter" }) }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.winter") }) }),
         /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: WINTER.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
       ] }),
       /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Presets" }) }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.presets") }) }),
         /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: YEAR_ROUND.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
       ] }),
       /* @__PURE__ */ jsxs6("div", { className: "ae-foot", children: [
-        /* @__PURE__ */ jsx9(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: "Turn the backdrop off" }),
-        /* @__PURE__ */ jsx9(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: "Motion and pointer settings" }),
-        /* @__PURE__ */ jsx9("span", { children: "Motion pauses while Hermes is hidden and follows your system's reduced-motion setting." })
+        /* @__PURE__ */ jsx9(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: tr("gallery.turnOff") }),
+        /* @__PURE__ */ jsx9(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: tr("gallery.motionSettings") }),
+        /* @__PURE__ */ jsx9("span", { children: tr("gallery.motionNote") })
       ] })
     ] })
   ] });
@@ -9592,14 +9997,14 @@ function Gallery() {
 import { useEffect as useEffect4, useLayoutEffect, useRef as useRef4, useState as useState5 } from "react";
 import { jsx as jsx10, jsxs as jsxs7 } from "react/jsx-runtime";
 var SWATCHES = [
-  { name: "Mono", light: "#000000", dark: "#ffffff" },
-  { name: "GitHub green", light: "#2ea043", dark: "#2ea043" },
-  { name: "Cyber cyan", light: "#00d5ff", dark: "#00d5ff" },
-  { name: "Nous blue", light: "#0053fd", dark: "#0053fd" },
-  { name: "Ultraviolet", light: "#8a2be2", dark: "#8a2be2" },
-  { name: "Barbie pink", light: "#e0218a", dark: "#e0218a" },
-  { name: "Electric red", light: "#ff073a", dark: "#ff073a" },
-  { name: "Safety orange", light: "#ff6a00", dark: "#ff6a00" }
+  { id: "mono", light: "#000000", dark: "#ffffff" },
+  { id: "green", light: "#2ea043", dark: "#2ea043" },
+  { id: "cyan", light: "#00d5ff", dark: "#00d5ff" },
+  { id: "blue", light: "#0053fd", dark: "#0053fd" },
+  { id: "violet", light: "#8a2be2", dark: "#8a2be2" },
+  { id: "pink", light: "#e0218a", dark: "#e0218a" },
+  { id: "red", light: "#ff073a", dark: "#ff073a" },
+  { id: "orange", light: "#ff6a00", dark: "#ff6a00" }
 ];
 var normalize = (value) => {
   if (sdk.normalizeHex) return sdk.normalizeHex(value) || null;
@@ -9610,12 +10015,13 @@ var modeOf = (theme) => String(theme && theme.name || "").endsWith("-light") ? "
 var baseOf = (name) => String(name || "").replace(/-(light|dark)$/, "");
 function swatchName(hex) {
   const found = SWATCHES.find((s) => s.light === hex || s.dark === hex);
-  return found ? found.name : hex;
+  return found ? t(`recolour.swatches.${found.id}`) : hex;
 }
 function Recolour({ name, start }) {
+  const tr = useT();
   const { theme, themeName, previewTheme, clearThemePreview } = sdk.useTheme();
   const list = sdk.useValue($themeList);
-  const base = list.find((t) => t.name === name) || { name, label: name, description: "" };
+  const base = list.find((t2) => t2.name === name) || { name, label: name, description: "" };
   const [hex, setHex] = useState5(start);
   const [text, setText] = useState5(start || "");
   const [own, setOwn] = useState5(null);
@@ -9685,39 +10091,39 @@ function Recolour({ name, start }) {
         /* @__PURE__ */ jsx10(Styles, {}),
         /* @__PURE__ */ jsxs7(sdk.DialogHeader, { children: [
           /* @__PURE__ */ jsxs7(sdk.DialogTitle, { className: "ae-rc-title", children: [
-            "Recolour: ",
-            base.label,
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-exp", title: "Recolouring other creators' themes is experimental", children: "Experimental" })
+            tr("recolour.title", { name: base.label }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-exp", title: tr("recolour.experimentalTitle"), children: tr("recolour.experimental") })
           ] }),
-          /* @__PURE__ */ jsx10(sdk.DialogDescription, { children: "Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks off, delete the recolour to go back to the original." })
+          /* @__PURE__ */ jsx10(sdk.DialogDescription, { children: tr("recolour.desc") })
         ] }),
         /* @__PURE__ */ jsxs7("div", { className: "ae-rc", children: [
-          /* @__PURE__ */ jsx10("div", { "aria-label": "Accent colours", className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
+          /* @__PURE__ */ jsx10("div", { "aria-label": tr("recolour.accents"), className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
             const value = dark ? s.dark : s.light;
             const on = hex === value;
+            const label = tr(`recolour.swatches.${s.id}`);
             return /* @__PURE__ */ jsx10(
               "button",
               {
                 "aria-checked": on,
-                "aria-label": s.name,
+                "aria-label": label,
                 className: "ae-rc-sw",
                 "data-on": on ? "" : void 0,
                 onClick: () => pick(value),
                 role: "radio",
                 style: { background: value },
-                title: s.name,
+                title: label,
                 type: "button"
               },
-              s.name
+              s.id
             );
           }) }),
           /* @__PURE__ */ jsxs7("div", { className: "ae-rc-custom", children: [
-            /* @__PURE__ */ jsx10("span", { className: "ae-ed-legend", children: "Any colour" }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-ed-legend", children: tr("recolour.any") }),
             /* @__PURE__ */ jsxs7("div", { className: "ae-sw", style: { gridTemplateColumns: "28px 96px" }, children: [
               /* @__PURE__ */ jsx10(
                 "input",
                 {
-                  "aria-label": "Choose any accent colour",
+                  "aria-label": tr("recolour.chooseAny"),
                   className: "ae-sw-pick",
                   onChange: (event) => pick(event.target.value),
                   type: "color",
@@ -9727,7 +10133,7 @@ function Recolour({ name, start }) {
               /* @__PURE__ */ jsx10(
                 sdk.Input,
                 {
-                  "aria-label": "Accent hex value",
+                  "aria-label": tr("recolour.hex"),
                   className: "ae-sw-hex",
                   maxLength: 7,
                   onBlur: () => pick(text),
@@ -9742,15 +10148,15 @@ function Recolour({ name, start }) {
             ] })
           ] }),
           /* @__PURE__ */ jsxs7("div", { className: "ae-rc-sample", "aria-hidden": true, children: [
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-btn", children: "Button" }),
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-link", children: "A highlighted link" }),
-            /* @__PURE__ */ jsx10("span", { className: "ae-on", children: "On" })
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-btn", children: tr("recolour.button") }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-link", children: tr("recolour.link") }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-on", children: tr("common.on") })
           ] }),
-          /* @__PURE__ */ jsx10("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? `That is ${base.label}'s own accent.` : hex ? `The window behind shows ${base.label} with ${swatchName(hex)} as its accent.` : `Pick a colour to see ${base.label} with it.` })
+          /* @__PURE__ */ jsx10("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? tr("recolour.own", { name: base.label }) : hex ? tr("recolour.showing", { name: base.label, colour: swatchName(hex) }) : tr("recolour.pickToSee", { name: base.label }) })
         ] }),
         /* @__PURE__ */ jsxs7(sdk.DialogFooter, { children: [
-          /* @__PURE__ */ jsx10(sdk.Button, { onClick: cancel, variant: "secondary", children: "Cancel" }),
-          /* @__PURE__ */ jsx10(sdk.Button, { disabled: !ready, onClick: save, children: "Save and switch" })
+          /* @__PURE__ */ jsx10(sdk.Button, { onClick: cancel, variant: "secondary", children: tr("common.cancel") }),
+          /* @__PURE__ */ jsx10(sdk.Button, { disabled: !ready, onClick: save, children: tr("recolour.save") })
         ] })
       ]
     }
@@ -9793,19 +10199,20 @@ function BackdropHost() {
   ] });
 }
 function AppearanceCard() {
+  const tr = useT();
   const active = sdk.useValue($active);
   const picks = PRESETS.slice(0, 4);
   return /* @__PURE__ */ jsxs8("div", { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px 0" }, children: [
     /* @__PURE__ */ jsx11(Styles, {}),
     /* @__PURE__ */ jsxs8("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }, children: [
       /* @__PURE__ */ jsxs8("div", { children: [
-        /* @__PURE__ */ jsx11("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: "Living themes" }),
+        /* @__PURE__ */ jsx11("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: tr("appearance.title") }),
         /* @__PURE__ */ jsxs8("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: [
-          active ? `${active.label} is on. ` : "",
-          "Animated scenes from Aether, or ask Hermes to paint your own."
+          active ? `${tr("appearance.isOn", { name: active.label })} ` : "",
+          tr("appearance.desc")
         ] })
       ] }),
-      /* @__PURE__ */ jsx11(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: "Open gallery" })
+      /* @__PURE__ */ jsx11(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: tr("appearance.open") })
     ] }),
     /* @__PURE__ */ jsx11("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }, children: picks.map((record) => /* @__PURE__ */ jsxs8(
       "button",
@@ -9823,29 +10230,29 @@ function AppearanceCard() {
       record.slug
     )) }),
     active ? /* @__PURE__ */ jsxs8("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
-      /* @__PURE__ */ jsx11("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: "Motion" }),
+      /* @__PURE__ */ jsx11("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: tr("appearance.motion") }),
       /* @__PURE__ */ jsx11(MotionControl, { compact: true })
     ] }) : null
   ] });
 }
 function paletteCommands() {
   const commands = [
-    { id: "aether.gallery", label: "Aether: Open theme gallery", keywords: ["theme", "background", "wallpaper", "backdrop"], run: () => sdk.host.navigate(ROUTE) },
-    { id: "aether.off", label: "Aether: Turn the backdrop off", keywords: ["theme", "background"], run: () => turnOff() },
+    { id: "aether.gallery", label: t("palette.gallery"), keywords: ["theme", "background", "wallpaper", "backdrop"], run: () => sdk.host.navigate(ROUTE) },
+    { id: "aether.off", label: t("palette.off"), keywords: ["theme", "background"], run: () => turnOff() },
     {
       id: "aether.motion",
-      label: "Aether: Cycle motion (full, calm, still)",
+      label: t("palette.motion"),
       keywords: ["animation", "pause", "reduce"],
       run: () => {
         const order = ["full", "calm", "still"];
         const next = order[(order.indexOf($settings.get().motion) + 1) % order.length];
         updateSettings({ motion: next });
-        sdk.host.notify({ kind: "info", title: "Aether", message: `Motion: ${next}`, durationMs: 2500 });
+        sdk.host.notify({ kind: "info", title: "Aether", message: t("notice.motion", { mode: t(`settings.motion.${next}`) }), durationMs: 2500 });
       }
     },
     {
       id: "aether.schedule",
-      label: "Aether: Theme schedule...",
+      label: t("palette.schedule"),
       keywords: ["time", "day", "night", "morning", "evening", "auto", "switch"],
       run: () => {
         setSchedule({ on: true });
@@ -9854,15 +10261,15 @@ function paletteCommands() {
     },
     {
       id: "aether.schedule-resume",
-      label: "Aether: Resume the theme schedule",
+      label: t("palette.resume"),
       keywords: ["time", "schedule", "resume"],
       run: () => resumeSchedule()
     },
     {
       id: "aether.describe",
-      label: "Aether: Describe a new theme...",
+      label: t("palette.describe"),
       keywords: ["make", "create", "theme", "ask"],
-      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, "Make me an Aether theme for Hermes Desktop: ")
+      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, t("prompt.draft"))
     }
   ];
   return commands.map((data) => ({ id: data.id, area: sdk.PALETTE_AREA, data }));
@@ -9871,6 +10278,7 @@ var plugin_default = {
   id: "aether",
   name: "Aether",
   register(ctx) {
+    bindI18n(ctx);
     bindStorage(ctx.storage);
     bindSync(ctx);
     backdrop.attach(ctx);
@@ -9880,7 +10288,11 @@ var plugin_default = {
     ctx.onDispose(unCatalog);
     ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx11(BackdropHost, {}) });
     ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx11(Gallery, {}) });
-    ctx.registerMany(paletteCommands());
+    let unPalette = ctx.registerMany(paletteCommands());
+    ctx.onDispose(onLocaleChange(() => {
+      if (typeof unPalette === "function") unPalette();
+      unPalette = ctx.registerMany(paletteCommands());
+    }));
     ctx.register({ id: "chip", area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => /* @__PURE__ */ jsx11(StatusChip, {}) });
     if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
       ctx.register({ id: "ledge", area: sdk.COMPOSER_AREAS.top, render: () => /* @__PURE__ */ jsx11(ComposerLedge, {}) });

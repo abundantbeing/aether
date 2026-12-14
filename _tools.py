@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 from . import _community as community
 from . import _store as store
 from ._base import avoid_preset_names, compose, plain
+from ._i18n import t
 from ._spec import ENGINES, FINISHES, FONTS, LIVING_EVENTS, PATTERNS, REACTIONS, SCHEDULE_HINTS, TOUCHES, WEATHER, SpecError, normalize, slugify
 
 logger = logging.getLogger(__name__)
@@ -145,6 +146,15 @@ def _catalog() -> List[Dict[str, Any]]:
     return list(_presets()) + store.list_themes()
 
 
+def _describe(record: Dict[str, Any]) -> str:
+    if record.get("source") == "preset":
+        key = f"presets.{record.get('slug')}"
+        text = t(key)
+        if text != key:
+            return text
+    return record.get("description", "")
+
+
 def resolve(name: str) -> Optional[Dict[str, Any]]:
     """A preset or saved theme by slug, by ``aether-`` + slug, or by its label (case-insensitive)."""
     wanted = (name or "").strip()
@@ -215,9 +225,8 @@ class Runtime:
     @staticmethod
     def _where(status: str) -> str:
         if status == "live":
-            return "Applied in the Hermes Desktop window viewing this chat."
-        return ("Saved. No Hermes Desktop window is viewing this chat, so Hermes Desktop will apply it "
-                "the next time it connects to this profile.")
+            return t("agent.applied")
+        return t("agent.pending")
 
     # ── tools ─────────────────────────────────────────────────────────────────────────────────
 
@@ -341,29 +350,29 @@ class Runtime:
         arg = (raw_args or "").strip()
         session_id = kwargs.get("session_id") or ""
         if arg.lower() in ("list", "ls"):
-            lines = [f"  {r['label']:<16} {r['description']}" for r in _catalog()]
-            return "Aether themes (apply with /aether <name>, or /aether off):\n" + "\n".join(lines)
+            lines = [f"  {r['label']:<16} {_describe(r)}" for r in _catalog()]
+            return t("agent.list") + "\n" + "\n".join(lines)
         if not arg:
-            choices = [{"value": r["slug"], "label": r["label"], "description": r["description"]} for r in _catalog()]
-            choices.append({"value": "off", "label": "Off", "description": "Back to the previous theme"})
-            picked = self.ctx.ask_choice("Pick a living theme", choices) if hasattr(self.ctx, "ask_choice") else None
+            choices = [{"value": r["slug"], "label": r["label"], "description": _describe(r)} for r in _catalog()]
+            choices.append({"value": "off", "label": t("common.off"), "description": t("agent.offChoice")})
+            picked = self.ctx.ask_choice(t("agent.pick"), choices) if hasattr(self.ctx, "ask_choice") else None
             if not picked:
-                return "Usage: /aether <name> | /aether off | /aether list | /aether schedule. Or just ask Hermes for the look you want."
+                return t("agent.usage")
             arg = picked
         if arg.lower().split()[0] == "schedule":
             mode = (arg.split() + ["open"])[1].lower()
             if mode not in ("open", "on", "off", "resume"):
-                return "Usage: /aether schedule [on | off | resume]"
+                return t("agent.scheduleUsage")
             status = self.deliver({"action": "schedule", "mode": mode}, session_id, keep=False)
             if status != "live":
-                return "Open Hermes Desktop on this chat to change the theme schedule."
-            return {"open": "Opened the theme schedule in Aether's settings.", "on": "Theme schedule on.",
-                    "off": "Theme schedule off.", "resume": "Theme schedule resumed."}[mode]
+                return t("agent.scheduleNeedsDesktop")
+            return t({"open": "agent.scheduleOpen", "on": "agent.scheduleOn", "off": "agent.scheduleOff",
+                      "resume": "agent.scheduleResume"}[mode])
         if arg.lower() == "off":
             status = self.deliver({"action": "off"}, session_id)
-            return "Aether backdrop off." if status == "live" else "Hermes Desktop will turn the backdrop off when it connects."
+            return t("agent.offLive") if status == "live" else t("agent.offPending")
         record = resolve(arg)
         if record is None:
-            return f"No Aether theme called {arg!r}. Try /aether list."
+            return t("agent.unknown", name=repr(arg))
         status = self.deliver({"action": "apply", "record": record, "origin": "command"}, session_id)
-        return f"Aether: {record['label']}. " + self._where(status)
+        return t("agent.themeSet", name=record["label"]) + " " + self._where(status)
