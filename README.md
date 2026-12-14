@@ -169,7 +169,7 @@ Use the same Hermes profile for installation and Desktop. No API keys or extra s
 ## Using it
 
 - **Ask in any chat.** "Make me a background like rainy Tokyo at night", "something calm for late-night coding", "Selene, but in gold". Hermes finds `aether_theme` through tool search and calls it.
-- **Slash command.** `/aether` opens a picker, `/aether event horizon` applies one, `/aether off` returns to your previous theme, `/aether list` lists everything.
+- **Slash command.** `/aether` opens a picker, `/aether event horizon` applies one, `/aether off` returns to your previous theme, `/aether list` lists everything, and `/aether schedule` opens the theme schedule (`/aether schedule on`, `off` or `resume`).
 - **From another app.** Ask from Telegram or the CLI and the theme is saved; Hermes Desktop applies it the next time it connects to that profile.
 - **The status chip.** While a scene is on, the status bar shows its name. Click it for motion, scene strength, the gallery, Off and all of Aether's settings.
 - **Settings, one click away.** The **Settings** button at the top of the gallery opens Settings, Plugins, Aether directly.
