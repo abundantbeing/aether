@@ -227,6 +227,7 @@ Every scene is a fixed shader that ships with the plugin; the agent only chooses
 ## Compatibility and known limits
 
 - Needs Hermes 0.23.1 or newer (session events and plugin RPC). The Desktop half feature-detects newer SDK pieces.
+- Living scenes, the winter touches and the schedule need Hermes Desktop 1.0 or newer. On an older Desktop the setting stays available but the snow on the chat box, which needs the composer slot, is left out.
 - Scenes need WebGL. Without it, a theme falls back to a still gradient of its colours.
 - Works in both Hermes Desktop shells, the classic one and the redesign, and follows whichever you switch to. In the redesign, buttons, badges and selections keep the accent you pick in Desktop's Appearance settings.
 - Themes from other creators paint their own scenes. In the redesigned Desktop a creator's theme shows its scene once its creator has updated it for the redesign; until then Desktop's own artwork shows instead.
