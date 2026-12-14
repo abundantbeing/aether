@@ -269,6 +269,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "snow_color": "#9bbc0f"},
         "font": "jetbrains-mono",
     },
+    {
+        "name": "Evergreen Folio",
+        "description": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal",
+        "background": "#efe9dc", "accent": "#4f6b58", "foreground": "#23302a",
+        "scene": {"engine": "cabin", "colors": ["#efe9dc", "#d6cfbd", "#9ba08b", "#5d6e5f", "#2f3a33"],
+                  "speed": 0.6, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.25},
+        "weather": {"default": "snow", "density": 0.08},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#fffdf8"},
+        "schedule_hint": "morning",
+    },
 ]
 
 
