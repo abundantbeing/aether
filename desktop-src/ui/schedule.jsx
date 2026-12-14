@@ -3,8 +3,8 @@ import { $catalog, $settings, $themeList, $themeName } from '../state.js'
 import { SLOT_NAMES, cleanSchedule, formatMinutes, minutesOf, resumeSchedule, scheduleNow, setSchedule } from '../schedule.js'
 
 const COUNT_CHOICES = [
-  { value: '2', label: 'Day and night' },
-  { value: '3', label: 'Morning, evening, night' }
+  { id: '2', label: 'Day and night' },
+  { id: '3', label: 'Morning, evening, night' }
 ]
 
 const THREE = ['07:00', '17:00', '22:00']
