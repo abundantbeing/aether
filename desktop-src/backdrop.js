@@ -34,6 +34,7 @@ const GLASS_ATTR = 'data-aether-glass'
 const FROST_SIDES = ['left', 'right']
 // A fine grey grain, laid over the glass tint so the frost reads matte rather than wet.
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`
+const CALM_LIFE = { send: 0, think: 0, tool: 0, done: 0, stream: 0, gust: 0, flash: 0 }
 const STILL_TIME = 23.7 // a composed moment, not the first frame of every field
 const STRENGTH = {
   calm: { tint: 1.18, focus: 1.6 },
@@ -545,7 +546,7 @@ class Backdrop {
     if (!this.renderer || !this.settings || !this.record) return
     const living = this.settings.living || 'off'
     if (living === 'off') {
-      this.renderer.setLife(life.value, 0)
+      this.renderer.setLife(CALM_LIFE, 0)
       this.renderer.setClock(12, 0, 0, false)
       this.renderer.setWeather(0, 0, 0)
       return
@@ -557,7 +558,8 @@ class Backdrop {
     }
     life.step(dt)
     if (this.weather === 'storm' && Math.random() < dt / 9) life.value.flash = 1
-    if (living === 'reactive' || this.weather === 'storm') this.renderer.setLife(life.value, life.toolAt)
+    if (living === 'reactive') this.renderer.setLife(life.value, life.toolAt)
+    else this.renderer.setLife({ ...CALM_LIFE, flash: life.value.flash }, 0)
     const c = this.clock
     const declination = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI * (c.doy - 81)) / 365)
     this.renderer.setClock(c.hour, declination, c.offset, true)
