@@ -1332,6 +1332,30 @@ float weatherLayer(float v, vec2 p, float t) {
   return k > 2.5 ? v + 0.38 * L_FLASH : v;
 }
 
+vec2 reactWarp(float id, float s, vec2 p, float t) {
+  if (s < 0.001) return p;
+  if (abs(id - 1.0) < 0.5) return p - vec2(s * 0.05 * (0.4 + noise(p * 3.0 + t)), 0.0);
+  if (abs(id - 3.0) < 0.5) {
+    vec2 d = p - vec2(0.0, -0.5);
+    float r = length(d) + 0.0001;
+    return p + d / r * sin(r * 40.0 - (1.0 - s) * 30.0) * 0.006 * s;
+  }
+  if (abs(id - 8.0) < 0.5) return p * (1.0 - 0.025 * s * (0.5 + 0.5 * sin(t * 1.6)));
+  return p;
+}
+
+float reactLight(float id, float s, vec2 p, float v, float t) {
+  if (s < 0.001) return v;
+  if (abs(id - 2.0) < 0.5) return v * (1.0 + 0.25 * s);
+  if (abs(id - 4.0) < 0.5) return v + s * 0.35 * exp(-length(p - vec2(0.0, 0.3)) * 4.0);
+  if (abs(id - 5.0) < 0.5) return v + s * 0.35 * exp(-pow((p.x + p.y * 0.4 + 1.2 - (1.0 - s) * 2.6) * 14.0, 2.0));
+  if (abs(id - 6.0) < 0.5) return max(v, step(0.985, hash(floor(p * 90.0) + floor(t * 12.0))) * s);
+  if (abs(id - 7.0) < 0.5) return v + 0.2 * s * (1.0 - v);
+  if (abs(id - 9.0) < 0.5) return v * (1.0 - 0.12 * s * noise(vec2(t * 9.0, 0.0)));
+  if (abs(id - 10.0) < 0.5) return v + s * 0.25 * exp(-pow((p.y + 0.5 - (1.0 - s) * 1.2) * 12.0, 2.0));
+  return v;
+}
+
 // One click ring: x, y and z = age in seconds. Returns the wave at p; dir is the outward direction.
 float clickRing(vec2 p, vec3 c, out vec2 dir) {
   vec2 d = p - c.xy;
@@ -1397,7 +1421,16 @@ float field(vec2 sp) {
   interact(p, lift);
   p /= u_scale;
   float t = u_time + u_seed * 7.31;
-  float v = clamp(weatherLayer(engine(p, t), p, t) + lift, 0.0, 1.0);
+  vec2 q = reactWarp(u_react.x, L_SEND, p, t);
+  q = reactWarp(u_react.y, L_THINK, q, t);
+  q = reactWarp(u_react.z, L_TOOL, q, t);
+  q = reactWarp(u_react.w, L_DONE, q, t);
+  float v = engine(q, t);
+  v = reactLight(u_react.x, L_SEND, p, v, t);
+  v = reactLight(u_react.y, L_THINK, p, v, t);
+  v = reactLight(u_react.z, L_TOOL, p, v, t);
+  v = reactLight(u_react.w, L_DONE, p, v, t);
+  v = clamp(weatherLayer(v, p, t) + lift, 0.0, 1.0);
   return (u_invert > 0.5 ? 1.0 - v : v) * u_intensity;
 }
 `
