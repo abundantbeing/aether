@@ -1,0 +1,50 @@
+export const WEATHER_KINDS = ['clear', 'snow', 'rain', 'storm']
+
+const SUITS = {
+  planet: ['clear', 'snow', 'rain', 'storm'],
+  skyline: ['clear', 'rain', 'snow', 'storm'],
+  aurora: ['clear', 'snow'],
+  summit: ['clear', 'snow'],
+  temple: ['clear', 'snow'],
+  moonsea: ['clear', 'rain', 'snow'],
+  clouds: ['clear', 'rain', 'storm', 'snow'],
+  sakura: ['clear', 'rain'],
+  horizon: ['clear', 'rain'],
+  wings: ['clear', 'snow'],
+  tides: ['clear', 'rain', 'storm'],
+  dunes: ['clear'],
+  blackhole: ['clear'],
+  rain: ['clear'],
+  embers: ['clear'],
+  nebula: ['clear'],
+  gradient: ['clear'],
+  starfield: ['clear'],
+  streaks: ['clear'],
+  constellation: ['clear'],
+  marble: ['clear'],
+  plasma: ['clear'],
+  radiance: ['clear'],
+  svg: ['clear']
+}
+
+function hashString(s) {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return (h >>> 0) / 4294967296
+}
+
+export function allowedWeather(scene) {
+  const own = scene && scene.weather && Array.isArray(scene.weather.allow) ? scene.weather.allow.filter(k => WEATHER_KINDS.includes(k)) : null
+  if (own && own.length) return own
+  return SUITS[scene && scene.engine] || ['clear']
+}
+
+export function pickWeather(scene, slug, clock) {
+  const allow = allowedWeather(scene)
+  const own = scene && scene.weather && scene.weather.default
+  if (own && own !== 'auto' && allow.includes(own)) return own
+  const roll = hashString(`${slug}:${clock.year}:${clock.doy}`)
+  const wet = allow.filter(k => k !== 'clear')
+  if (!wet.length || roll < 0.55) return 'clear'
+  return wet[Math.floor(((roll - 0.55) / 0.45) * wet.length) % wet.length]
+}
