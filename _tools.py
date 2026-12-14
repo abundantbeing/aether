@@ -196,7 +196,7 @@ class Runtime:
 
     # ── delivery ──────────────────────────────────────────────────────────────────────────────
 
-    def deliver(self, payload: Dict[str, Any], session_id: str = "") -> str:
+    def deliver(self, payload: Dict[str, Any], session_id: str = "", keep: bool = True) -> str:
         """``"live"`` when a Desktop viewing *session_id* took the event, else ``"pending"``."""
         delivered = False
         if session_id:
@@ -206,6 +206,8 @@ class Runtime:
                 logger.debug("aether: emit_to_session failed", exc_info=True)
         if delivered:
             return "live"
+        if not keep:
+            return "missed"
         record = payload.get("record") or {}
         store.set_pending(payload["action"], record.get("slug"))
         return "pending"
@@ -346,8 +348,17 @@ class Runtime:
             choices.append({"value": "off", "label": "Off", "description": "Back to the previous theme"})
             picked = self.ctx.ask_choice("Pick a living theme", choices) if hasattr(self.ctx, "ask_choice") else None
             if not picked:
-                return "Usage: /aether <name> | /aether off | /aether list. Or just ask Hermes for the look you want."
+                return "Usage: /aether <name> | /aether off | /aether list | /aether schedule. Or just ask Hermes for the look you want."
             arg = picked
+        if arg.lower().split()[0] == "schedule":
+            mode = (arg.split() + ["open"])[1].lower()
+            if mode not in ("open", "on", "off", "resume"):
+                return "Usage: /aether schedule [on | off | resume]"
+            status = self.deliver({"action": "schedule", "mode": mode}, session_id, keep=False)
+            if status != "live":
+                return "Open Hermes Desktop on this chat to change the theme schedule."
+            return {"open": "Opened the theme schedule in Aether's settings.", "on": "Theme schedule on.",
+                    "off": "Theme schedule off.", "resume": "Theme schedule resumed."}[mode]
         if arg.lower() == "off":
             status = self.deliver({"action": "off"}, session_id)
             return "Aether backdrop off." if status == "live" else "Hermes Desktop will turn the backdrop off when it connects."
