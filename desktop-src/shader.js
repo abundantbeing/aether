@@ -547,7 +547,7 @@ float engine(vec2 p, float t) {
   }
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.12 + 0.88 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * L_THINK);
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.3 + 0.7 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * L_THINK);
   if (d < 1.0) {
     float nz = sqrt(1.0 - d * d);
     vec3 n = vec3(q, nz);
@@ -580,14 +580,14 @@ float engine(vec2 p, float t) {
     vec3 h = normalize(L + vec3(0.0, 0.0, 1.0));
     float glint = (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * pow(max(dot(n, h), 0.0), 70.0) * 0.45;
     float surface = max(ground * (1.0 - 0.3 * cloud), 0.84 * cloud) + glint;
-    float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.1 * (1.0 - day));
+    float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.2 * (1.0 - day));
     float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
     float night = smoothstep(0.08, -0.14, light);
     float wave = L_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - L_TOOL) * 3.2) * 2.2, 2.0));
     float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
-    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.72 + 0.3 * L_THINK + 0.9 * wave);
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.95 + 0.3 * L_THINK + 0.9 * wave);
     float bolt = k > 2.5 ? L_FLASH * smoothstep(0.66, 0.8, cn) * smoothstep(0.78, 0.92, noise(w3.xz * 46.0 + floor(t * 7.0) * 3.1)) : 0.0;
-    float rim = pow(1.0 - nz, 3.0) * (0.3 + 0.7 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * L_DONE);
+    float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * L_DONE);
     v = lit + dusk + cities + bolt * 0.6 + rim * 0.55 + 0.02;
   }
   vec2 dir = normalize(L.xy + vec2(0.0001));
