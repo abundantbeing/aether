@@ -524,7 +524,7 @@ float engine(vec2 p, float t) {
   float la = atan(q.y, q.x);
   float rs = 0.12;
   vec2 bent = q * (1.0 + rs * rs * 1.8 / max(r * r, 0.0004));
-  float v = 0.03 + 0.6 * stars(bent + c, 36.0, t, 6.0, 0.3);
+  float v = mix(0.03, 0.0, step(0.5, C_LIVING)) + 0.6 * stars(bent + c, 36.0, t, 6.0, mix(0.3, 0.2, step(0.5, C_LIVING)));
   // The far side of the disk, bent by gravity into a thin ring over and under the shadow.
   float ringR = 0.15 + max(r - rs * 1.12, 0.0) * 3.2;
   float ring = disk(vec2(cos(la), sin(la)) * ringR, t);
