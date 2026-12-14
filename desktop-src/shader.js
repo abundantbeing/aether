@@ -1011,6 +1011,14 @@ float snowfall(vec2 p, float t, float dens) {
   return max(a, max(b, c));
 }
 
+float weatherLayer(float v, vec2 p, float t) {
+  float k = u_weather.x;
+  if (k < 0.5) return v;
+  if (k < 1.5) return max(v, SNOW_V * snowfall(p, t, u_weather.y));
+  v = max(v, RAIN_V * rainfall(p, t, k > 2.5 ? 1.7 : 1.0));
+  return k > 2.5 ? v + 0.38 * L_FLASH : v;
+}
+
 // One click ring: x, y and z = age in seconds. Returns the wave at p; dir is the outward direction.
 float clickRing(vec2 p, vec3 c, out vec2 dir) {
   vec2 d = p - c.xy;
