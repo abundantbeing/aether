@@ -54,7 +54,7 @@ Screenshots show the actual plugin in Hermes Desktop on Windows, with a real mod
 | Aether | Northern lights pouring over a mountain lake, mirrored in still water |
 | Alpenglow | Ranges fading into a violet dusk, valley fog drifting between them |
 | Event Horizon | A black hole wearing its own light: the disk bent into a burning ring |
-| Earthrise | Dawn breaking over the edge of the world, city lights on the night side |
+| Earthrise | The real Earth turning in the dark, its countries, clouds and city lights, lit by your own sun when Living scenes is on |
 | Selene | A full moon laying a road of light across a quiet night sea |
 | Mirage | Golden-hour dunes, sand streaming off their crests |
 | Above the Clouds | A sea of cloud at first light, seen from the window seat |
