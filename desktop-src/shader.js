@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1181,6 +1181,54 @@ float engine(vec2 p, float t) {
     float idle = hash(vec2(i, floor(t * 1.5))) > 0.3 ? 1.0 : 0.0;
     v = mix(idle, chase, step(0.25, N_THINK)) > 0.5 ? 0.98 : 0.5;
   }
+  return clamp(v, 0.0, 1.0);
+}`,
+  fireworks: `
+#define SNOW_V 0.55
+float burst(vec2 p, vec2 at, float age, float size, float n, float gold) {
+  if (age < 0.0 || age > 2.6) return 0.0;
+  float r = size * 0.3 * (1.0 - exp(-age * 2.2));
+  vec2 d = p - at + vec2(0.0, 0.04 * age * age);
+  float ang = atan(d.y, d.x);
+  float k = floor(ang / 6.2831853 * n + 0.5);
+  float sa = k * 6.2831853 / n;
+  vec2 dir = vec2(cos(sa), sin(sa));
+  float fade = 1.0 - age / 2.6;
+  float head = length(d - dir * r);
+  if (head < 0.008) return gold > 0.5 ? 0.76 : 1.0 - 0.25 * (1.0 - fade);
+  float along = dot(d, dir);
+  float perp = abs(d.x * dir.y - d.y * dir.x);
+  return perp < 0.003 && along > r * 0.55 && along < r ? 0.55 * fade : 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0) + 0.6 * stars(p, 34.0, t, 2.0, 0.25);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float cyc = floor(t / 3.1 + fk * 0.5);
+    float age = (fract(t / 3.1 + fk * 0.5)) * 3.1;
+    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.12 + 0.2 * hash(vec2(cyc, fk + 5.0)));
+    v = max(v, burst(p, at, age, 0.7 + 0.4 * hash(vec2(cyc, 9.0)), 22.0, 0.0));
+  }
+  if (N_SEND > 0.0) {
+    float a = (1.0 - N_SEND) * 1.5;
+    vec2 at = vec2(L_TOOLX * 0.2, 0.22);
+    if (a < 0.9) {
+      vec2 rk = vec2(at.x + 0.02 * sin(a * 9.0), -0.35 + (at.y + 0.35) * a / 0.9);
+      if (length(p - rk) < 0.006) v = max(v, 0.85);
+      else if (abs(p.x - rk.x) < 0.003 && p.y < rk.y && p.y > rk.y - 0.08) v = max(v, 0.5 * (1.0 - (rk.y - p.y) / 0.08));
+    } else {
+      v = max(v, burst(p, at, a - 0.9, 0.9, 28.0, 0.0));
+    }
+  }
+  if (N_TOOL > 0.0) v = max(v, burst(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.35, 14.0, 0.0));
+  if (N_DONE > 0.0) v = max(v, burst(p, vec2(-L_TOOLX * 0.3, 0.18), (1.0 - N_DONE) * 2.6, 1.3, 32.0, 1.0));
+  float col = floor(p.x * 14.0 + 40.0);
+  float roof = -0.36 + 0.09 * hash(vec2(col, 4.0)) + (hash(vec2(col, 9.0)) > 0.7 ? 0.06 : 0.0);
+  if (p.y < roof) {
+    v = 0.03;
+    if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
+  }
+  if (p.y < -0.36) v = 0.02;
   return clamp(v, 0.0, 1.0);
 }`,
   svg: `
