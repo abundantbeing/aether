@@ -245,6 +245,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "garland": True, "snow_color": "#fffaf0"},
         "schedule_hint": "evening",
     },
+    {
+        "name": "Kairos",
+        "description": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+        "background": "#05052a", "accent": "#ffcd42", "foreground": "#f2f2f2",
+        "scene": {"engine": "fireworks", "colors": ["#02021a", "#0a0a5a", "#0000f2", "#ffcd42", "#ffffff"],
+                  "speed": 0.8, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.2},
+        "weather": {"default": "clear"},
+        "touches": {"chatbox_snow": True, "snow_color": "#ffffff"},
+        "schedule_hint": "night",
+    },
 ]
 
 
