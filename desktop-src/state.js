@@ -24,7 +24,8 @@ export const DEFAULT_SETTINGS = {
   quality: 'balanced', // battery | balanced | high
   toast: true,
   living: 'off',
-  touches: true
+  touches: true,
+  seasonal: true
 }
 
 const presetMap = Object.fromEntries(PRESETS.map(r => [r.slug, r]))
