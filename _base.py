@@ -16,6 +16,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ._color import is_hex, normalize_hex, parse_hex
+from ._i18n import t
 from ._spec import SpecError, slugify
 
 _TOP = ("name", "description", "background", "accent", "foreground", "secondary", "font", "appearance", "schedule_hint")
@@ -129,32 +130,34 @@ def _lum(hex_color: str) -> float:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-_NAMES = {"foreground": "Text", "muted text": "Secondary text", "accent": "Accent"}
+_NAMES = {"foreground": "agent.notes.text", "muted text": "agent.notes.mutedText", "accent": "agent.notes.accentName"}
 
 
 def _floor_note(m: "re.Match[str]") -> str:
     name, old, new, ratio = m.group(1), m.group(2), m.group(3), m.group(4)
-    way = "lightened" if _lum(new) > _lum(old) else "darkened"
-    what = "stays visible" if name == "accent" else "stays readable"
-    return f"{_NAMES.get(name, name.capitalize())} {way} from {old} to {new} so it {what} on the background ({ratio}:1)."
+    lighter = _lum(new) > _lum(old)
+    if name == "accent":
+        key = "agent.notes.accentLightened" if lighter else "agent.notes.accentDarkened"
+    else:
+        key = "agent.notes.lightened" if lighter else "agent.notes.darkened"
+    label = t(_NAMES[name]) if name in _NAMES else name.capitalize()
+    return t(key, name=label, old=old, new=new, ratio=ratio)
 
 
 _PLAIN: List[Tuple["re.Pattern[str]", Callable[["re.Match[str]"], str]]] = [
     (re.compile(r"^(foreground|muted text|accent) (#[0-9a-f]{6}) -> (#[0-9a-f]{6}) to reach ([\d.]+):1 on .+$"), _floor_note),
     (re.compile(r"^background (#[0-9a-f]{6}) -> (#[0-9a-f]{6}): too mid-tone.*moved (darker|lighter).*$"),
-     lambda m: f"Background moved {m.group(3)} from {m.group(1)} to {m.group(2)}: text cannot stay readable on a "
-               "mid-tone. Its hue is kept."),
+     lambda m: t("agent.notes.backgroundDarker" if m.group(3) == "darker" else "agent.notes.backgroundLighter",
+                 old=m.group(1), new=m.group(2))),
     (re.compile(r"^glass\.tint ([\d.]+) -> ([\d.]+) so text keeps ([\d.]+):1 over the scene$"),
-     lambda m: f"The glass over the scene is a little thicker ({m.group(1)} to {m.group(2)}) so text stays "
-               f"readable over its brightest part ({m.group(3)}:1)."),
+     lambda m: t("agent.notes.glass", old=m.group(1), new=m.group(2), ratio=m.group(3))),
     (re.compile(r"^scene too bright behind text: glass\.tint -> ([\d.]+) and scene colours softened (\d+)% .*$"),
-     lambda m: f"The scene is too bright to keep text readable over it, so the glass is at its thickest and the "
-               f"scene colours were softened {m.group(2)}% toward the background."),
+     lambda m: t("agent.notes.softened", percent=m.group(2))),
     (re.compile(r"^named '(.+)': '(.+)' is a preset.*$"),
-     lambda m: f"Saved as {m.group(1)}: {m.group(2)} is a preset, and presets keep their own names."),
-    (re.compile(r"^text colour re-derived.*$"), lambda m: "Text colour picked for the new background."),
+     lambda m: t("agent.notes.presetName", name=m.group(1), preset=m.group(2))),
+    (re.compile(r"^text colour re-derived.*$"), lambda m: t("agent.notes.textPicked")),
     (re.compile(r"^the scene's calmest colour follows the new background$"),
-     lambda m: "The scene's calmest colour now matches the new background."),
+     lambda m: t("agent.notes.calmest")),
 ]
 
 
