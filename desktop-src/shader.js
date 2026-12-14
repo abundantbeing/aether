@@ -982,6 +982,27 @@ float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float de
   return smoothstep(r, r * 0.55, length(fract(g) - c));
 }
 
+#ifndef RAIN_V
+#define RAIN_V 0.5
+#endif
+
+float rainfall(vec2 p, float t, float heavy) {
+  float slant = 0.18 + 0.25 * u_weather.z + 0.6 * L_GUST;
+  float rx = p.x + p.y * slant;
+  float v = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float fl = float(i);
+    float gx = rx * mix(44.0, 72.0, fl);
+    float ix = floor(gx);
+    float r = hash(vec2(ix, fl * 9.0 + 1.0));
+    float yy = fract(p.y * mix(1.7, 2.4, fl) + t * mix(1.4, 2.1, fl) + r * 7.0);
+    float len = 0.1 + 0.12 * hash(vec2(ix, 5.0));
+    float on = step(r, 0.3 * heavy) * step(abs(fract(gx) - 0.5), mix(0.07, 0.05, fl)) * step(yy, len);
+    v = max(v, on * mix(1.0, 0.7, fl) * (1.0 - yy / len * 0.6));
+  }
+  return v;
+}
+
 float snowfall(vec2 p, float t, float dens) {
   float w = u_weather.z + L_GUST * 1.6;
   float a = flakeLayer(p, t, 11.0, 0.1, w * 1.4, dens * 0.45, 5.0, 1.0);
