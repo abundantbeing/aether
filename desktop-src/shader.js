@@ -605,7 +605,7 @@ float engine(vec2 p, float t) {
     float night = smoothstep(0.08, -0.14, light);
     float wave = N_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - N_TOOL) * 3.2) * 2.2, 2.0));
     float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
-    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.95 + 0.3 * N_THINK + 0.9 * wave);
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (1.25 + 0.35 * N_THINK + 0.9 * wave) + 0.18 * smoothstep(0.2, 0.9, e.y) * night * exp(-d * d * 1.5);
     float bolt = k > 2.5 ? L_FLASH * smoothstep(0.66, 0.8, cn) * smoothstep(0.78, 0.92, noise(w3.xz * 46.0 + floor(t * 7.0) * 3.1)) : 0.0;
     float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * N_DONE);
     v = lit + dusk + cities + bolt * 0.6 + rim * 0.55 + 0.02;
