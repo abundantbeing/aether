@@ -665,6 +665,7 @@ float engine(vec2 p, float t) {
       vec2 wf = fract(wc);
       float win = step(0.22, wf.x) * step(wf.x, 0.78) * step(0.28, wf.y) * step(wf.y, 0.78) * step(y, h - 0.01);
       float on = step(0.66, hash(wid + bid * 13.0 + fi));
+      on = max(on, N_THINK * step(wid.y, mod(t * 7.0 + hash(vec2(bid, fi)) * 8.0, 34.0)) * step(0.45, hash(wid + bid * 5.0 + fi)));
       float warm = step(0.5, hash(wid + bid * 7.0));
       float flick = 0.9 + 0.1 * sin(t * 0.4 + hash(wid) * 40.0);
       float lit = win * on * flick * mix(0.62, 0.72, warm) * (0.75 + 0.12 * fi);
