@@ -281,7 +281,7 @@ export const PRESETS = [
   {
     "slug": "aether-aether",
     "label": "Aether",
-    "description": "Northern lights pouring over a mountain lake, mirrored in still water",
+    "description": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
     "appearance": "dark",
     "source": "preset",
     "created_at": 0.0,
@@ -289,7 +289,7 @@ export const PRESETS = [
     "theme": {
       "name": "aether-aether",
       "label": "Aether",
-      "description": "Northern lights pouring over a mountain lake, mirrored in still water",
+      "description": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
       "colors": {
         "background": "#03060f",
         "foreground": "#edf2e9",
