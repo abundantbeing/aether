@@ -24,7 +24,13 @@ const SUITS = {
   marble: ['clear'],
   plasma: ['clear'],
   radiance: ['clear'],
-  svg: ['clear']
+  svg: ['clear'],
+  hearth: ['clear'],
+  drift: ['snow'],
+  pines: ['clear', 'snow'],
+  lanterns: ['clear', 'snow'],
+  fireworks: ['clear', 'snow'],
+  cabin: ['clear', 'snow']
 }
 
 function hashString(s) {
