@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react'
 
 import { PRESETS } from '../presets.generated.js'
 import { $communityThemes, deleteRecolour, openCreator, openRecolour, switchTo } from '../community.js'
-import { $agentHalf, $paintedName, $saved, $themeName, openEditor } from '../state.js'
+import { slugIn } from '../names.js'
+import { $agentHalf, $catalog, $paintedName, $saved, $themeName, openEditor } from '../state.js'
 import { applyRecord, deleteSaved, later, openSettings, turnOff } from '../sync.js'
 import { ScenePreview } from './preview.jsx'
 import { Styles } from './styles.js'
@@ -203,7 +204,9 @@ export function Gallery() {
   const painted = sdk.useValue($paintedName)
   const agent = sdk.useValue($agentHalf)
   const community = sdk.useValue($communityThemes)
-  const active = painted || committed
+  const catalog = sdk.useValue($catalog)
+  const shown = painted || committed
+  const active = slugIn(catalog, shown) || shown
   const mine = useMemo(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved])
   const onDelete = record => deleteSaved(record.slug)
 
