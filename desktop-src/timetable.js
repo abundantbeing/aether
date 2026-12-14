@@ -35,10 +35,9 @@ export function cleanSchedule(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
   const slots = (Array.isArray(src.slots) ? src.slots : DEFAULT_SCHEDULE.slots)
     .filter(slot => slot && minutesOf(slot.at) >= 0)
-    .slice(0, 3)
     .map(slot => ({ at: slot.at, theme: typeof slot.theme === 'string' ? slot.theme : '' }))
   const unique = []
-  for (const slot of slots) if (!unique.some(other => other.at === slot.at)) unique.push(slot)
+  for (const slot of slots) if (unique.length < 3 && !unique.some(other => other.at === slot.at)) unique.push(slot)
   unique.sort((a, b) => minutesOf(a.at) - minutesOf(b.at))
   while (unique.length < 2) {
     const fallback = DEFAULT_SCHEDULE.slots.find(slot => !unique.some(other => other.at === slot.at))
