@@ -191,6 +191,12 @@ As you change anything, Aether checks readability exactly as it does for Hermes'
 
 ![The custom Olympus saved and applied behind a chat](docs/screenshots/customise-saved.png)
 
+## Languages
+
+Aether follows the language you pick in Hermes (Settings, Language, or `display.language`): the gallery, settings, editor, chip, palette commands, notices and `/aether` replies all switch with it. It ships in English, Arabic, Chinese (Simplified and Traditional), French, German, Japanese, Russian and Spanish. Anything a language is missing falls back to English, and theme names such as Olympus or Selene stay as they are.
+
+To add a language, copy `locales/en.json` to `locales/<code>.json` (the code Hermes uses, such as `pl` or `pt-br`), translate the text and keep every `{placeholder}` as it is, then add the file to `desktop-src/locales.js`. `npm run check` tells you about any string that is missing or has a different placeholder.
+
 ## How it works
 
 ```mermaid
@@ -245,7 +251,7 @@ The Desktop half is written in `desktop-src/` and bundled with esbuild into `des
 ```bash
 npm install
 npm run build                 # presets + desktop/plugin.js
-npm run check                 # presets in sync, colour harmonies, schedule and weather maths, house lint, every shader compiles and paints
+npm run check                 # presets in sync, colour harmonies, schedule and weather maths, translations complete, house lint, every shader compiles and paints
 
 # Python: contract tests (including 300 fuzzed themes) and end-to-end tests through Hermes's real
 # plugin discovery
