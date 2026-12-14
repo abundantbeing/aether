@@ -68,13 +68,13 @@ export function touchesFor(record, weather) {
 function snowColours(record, touches) {
   const light = record && record.appearance === 'light'
   const colors = (record && record.scene && record.scene.colors) || []
-  const brightest = light ? colors[0] || '#ffffff' : colors[colors.length - 1] || '#ffffff'
-  const snow = touches.color || (light ? mixHex(brightest, '#ffffff', 0.7) : mixHex(brightest, '#ffffff', 0.55))
-  const deep = light ? colors[Math.min(1, colors.length - 1)] || '#c8c8c8' : colors[Math.min(2, colors.length - 1)] || '#6070a0'
+  const brightest = light ? '#ffffff' : colors[colors.length - 1] || '#ffffff'
+  const snow = touches.color || (light ? '#ffffff' : mixHex(brightest, '#ffffff', 0.55))
+  const deep = light ? colors[Math.min(2, colors.length - 1)] || '#8a94a8' : colors[Math.min(2, colors.length - 1)] || '#6070a0'
   return {
     snow,
-    shade: light ? mixHex(touches.color || '#ffffff', deep, 0.32) : mixHex(touches.color || brightest, deep, 0.55),
-    edge: light ? mixHex(deep, '#000000', 0.12) : '',
+    shade: light ? mixHex(mixHex(snow, '#9fb0c8', 0.45), deep, 0.18) : mixHex(touches.color || brightest, deep, 0.55),
+    shadow: light ? rgba(mixHex(deep, '#1a2233', 0.5), 0.28) : '',
     rim: '#ffffff',
     light
   }
@@ -628,11 +628,19 @@ class Surface {
     gradient.addColorStop(0.55, c.snow)
     gradient.addColorStop(1, c.shade)
     g.fillStyle = gradient
-    g.fill()
+    if (c.shadow) {
+      g.save()
+      g.shadowColor = c.shadow
+      g.shadowBlur = 5
+      g.shadowOffsetY = -1
+      g.fill()
+      g.restore()
+    } else g.fill()
+    if (c.light) return this.drawSparkles(ledge)
     g.save()
     g.clip()
     g.lineWidth = 1.1
-    g.strokeStyle = c.light ? rgba(c.edge, 0.35) : 'rgba(255,255,255,0.8)'
+    g.strokeStyle = 'rgba(255,255,255,0.8)'
     g.beginPath()
     let pen = false
     for (let i = 0; i < ledge.n; i++) {
@@ -646,8 +654,16 @@ class Surface {
     }
     g.stroke()
     g.restore()
+    this.drawSparkles(ledge)
+  }
+
+  drawSparkles(ledge) {
+    const g = this.g
+    const h = ledge.h
+    const x = i => ledge.left + Math.min(i * COL, ledge.width)
+    const top = i => ledge.base(i) - h[i]
     const t = performance.now() / 1000
-    g.fillStyle = c.rim
+    g.fillStyle = this.colours.light ? rgba(this.colours.shadow ? '#8fa6c4' : '#ffffff', 0.9) : this.colours.rim
     for (let i = 2; i < ledge.n - 2; i++) {
       if (h[i] < 2 || hash(i, Math.floor(t * 2.2 + i * 0.37)) < 0.985) continue
       const sx = x(i)
