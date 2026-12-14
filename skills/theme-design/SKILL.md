@@ -57,6 +57,12 @@ Hermes Desktop connects.
 | `constellation` | drifting linked nodes | `none`; networks, minds |
 | `marble` | veined stone | `grain`; luxury, classical |
 | `plasma` | interfering colour waves | `halftone`; pop, psychedelic |
+| `hearth` | a fire in a stone hearth, light on the brick | `dither` bayer4 3px; warm, cosy |
+| `drift` | a blizzard over ranges, snow on the wind | `dither` noise 2px; light paper and ink palettes |
+| `pines` | a ridge of pines under an aurora (weather density 0.35 and up) or a low moon | `dither` bayer8 2px, `pixel`; forests, quiet nights |
+| `lanterns` | lanterns drifting up over a sleeping town | `dither` bayer4 2px; festivals, gold on deep green or navy |
+| `fireworks` | bursts over a skyline, a gold finale | `none`, `dither` noise; celebrations, New Year |
+| `cabin` | a snowed-in cabin in a pine grove | `dither` bayer4 2px, `invert` on light themes |
 | `svg` | your own drawing (below) | `none`, or any finish |
 
 Finishes: `none`, `dither` (Bayer or noise, crisp pixels; `pixel` 2 to 4; `pattern` bayer2, bayer4,
