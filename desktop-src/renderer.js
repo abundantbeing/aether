@@ -3,6 +3,7 @@
 // 2D canvas), so the app never holds more than two GL contexts for Aether however many cards show.
 
 import { CLICK_SLOTS } from './pointer.js'
+import { earthPixels } from './earth.js'
 import { fragmentSource, finishSizing, VERTEX } from './shader.js'
 
 export const GLYPHS = ' .:-=+*xo#%@'
@@ -140,6 +141,20 @@ export class SceneRenderer {
     this.entry = this.program(scene.engine, finish)
     if (finish === 'ascii' && !this.glyphTex) this.glyphTex = this.texture(buildGlyphAtlas(), false)
     if (scene.engine === 'svg') this.loadSvg(scene.svg)
+    if (scene.engine === 'planet' && !this.earthTex) this.earthTex = this.earthTexture()
+  }
+
+  earthTexture() {
+    const gl = this.gl
+    const { width, height, data } = earthPixels()
+    const tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    return tex
   }
 
   loadSvg(svg) {
@@ -219,6 +234,11 @@ export class SceneRenderer {
       gl.bindTexture(gl.TEXTURE_2D, this.glyphTex)
       gl.uniform1i(loc.u_glyphs, 0)
       gl.uniform1f(loc.u_glyphCount, GLYPHS.length)
+    }
+    if (scene.engine === 'planet' && this.earthTex && loc.u_tex) {
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, this.earthTex)
+      gl.uniform1i(loc.u_tex, 1)
     }
     if (scene.engine === 'svg' && loc.u_tex) {
       if (!this.rasterizeSvg()) return false
