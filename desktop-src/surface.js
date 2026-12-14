@@ -30,6 +30,18 @@ function valueNoise(x, y) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
 
+function fbm(x, y) {
+  let s = 0
+  let a = 0.5
+  for (let i = 0; i < 3; i++) {
+    s += a * valueNoise(x, y)
+    x = x * 2.03 + 1.7
+    y = y * 2.03 + 9.2
+    a *= 0.5
+  }
+  return s
+}
+
 function hexToRgb(hex) {
   const h = String(hex || '#ffffff').replace('#', '')
   const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0').slice(0, 6)
@@ -347,6 +359,7 @@ class Surface {
       this.stepLedge(ledge, dt)
     }
     this.stepParticles(dt)
+    this.stepFrost(dt)
   }
 
   stepLedge(ledge, dt) {
@@ -433,12 +446,96 @@ class Surface {
     this.particles = keep
   }
 
+  frostRect() {
+    if (!this.frostEl || !this.frostEl.isConnected) return null
+    const r = this.frostEl.getBoundingClientRect()
+    return r.width > 20 && r.height > 20 ? r : null
+  }
+
+  buildFrost(rect) {
+    const cs = 6
+    const cols = Math.ceil(rect.width / cs)
+    const rows = Math.ceil(rect.height / cs)
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows) }
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const x = i / cols
+        const y = j / rows
+        const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1)
+        f.target[j * cols + i] = Math.min(1, Math.max(0, fbm(i * 0.35, j * 0.35) * 0.9 + 0.35 - edge * 2.6))
+      }
+    }
+    if (this.touches.full) f.v.set(f.target.map(t => t * 0.85))
+    f.mask = document.createElement('canvas')
+    f.mask.width = cols
+    f.mask.height = rows
+    f.mctx = f.mask.getContext('2d')
+    f.image = f.mctx.createImageData(cols, rows)
+    f.tex = document.createElement('canvas')
+    f.tmp = document.createElement('canvas')
+    f.tex.width = f.tmp.width = Math.ceil(rect.width)
+    f.tex.height = f.tmp.height = Math.ceil(rect.height)
+    const tc = f.tex.getContext('2d')
+    tc.strokeStyle = 'rgba(255,255,255,0.9)'
+    tc.lineWidth = 1
+    const fern = (x, y, a, len, depth) => {
+      if (depth > 5 || len < 3) return
+      const x2 = x + Math.cos(a) * len
+      const y2 = y + Math.sin(a) * len
+      tc.globalAlpha = 0.25 + 0.12 * (5 - depth)
+      tc.beginPath()
+      tc.moveTo(x, y)
+      tc.lineTo(x2, y2)
+      tc.stroke()
+      const forks = 2 + Math.floor(Math.random() * 2)
+      for (let q = 0; q < forks; q++) {
+        const at = 0.3 + Math.random() * 0.6
+        fern(x + (x2 - x) * at, y + (y2 - y) * at, a + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5), len * 0.55, depth + 1)
+      }
+    }
+    for (let q = 0; q < 70; q++) {
+      const side = Math.random()
+      const w = rect.width
+      const h = rect.height
+      if (side < 0.3) fern(0, Math.random() * h, (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0)
+      else if (side < 0.6) fern(w, Math.random() * h, Math.PI + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0)
+      else if (side < 0.85) fern(Math.random() * w, h, -Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0)
+      else fern(Math.random() * w, 0, Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0)
+    }
+    tc.globalAlpha = 1
+    return f
+  }
+
+  stepFrost(dt) {
+    if (!this.touches.frost) {
+      this.frost = null
+      return
+    }
+    const rect = this.frostRect()
+    if (!rect) {
+      this.frost = null
+      return
+    }
+    const f = this.frost
+    if (!f || Math.abs(f.rect.width - rect.width) > 1 || Math.abs(f.rect.height - rect.height) > 1) this.frost = this.buildFrost(rect)
+    else f.rect = rect
+    const fr = this.frost
+    const keep = 1
+    const up = Math.min(1, dt * 0.29)
+    const down = Math.min(1, dt * 1.4)
+    for (let i = 0; i < fr.v.length; i++) {
+      const target = fr.target[i] * keep
+      fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down)
+    }
+  }
+
   draw() {
     const g = this.g
     if (!g) return
     g.clearRect(0, 0, this.w, this.h)
     if (!this.active()) return
     const c = this.colours
+    this.drawFrost()
     for (const ledge of this.ledges.values()) {
       if (!ledge.visible || !ledge.n) continue
       g.fillStyle = c.snow
@@ -518,6 +615,35 @@ class Surface {
       g.fillRect(sx - 1.5, sy - 0.5, 3, 1)
     }
     g.globalAlpha = 1
+  }
+
+  drawFrost() {
+    const f = this.frost
+    if (!f) return
+    const d = f.image.data
+    let any = 0
+    for (let i = 0; i < f.v.length; i++) {
+      const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255)
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255
+      d[i * 4 + 3] = a
+      any |= a
+    }
+    if (!any) return
+    f.mctx.putImageData(f.image, 0, 0)
+    const tc = f.tmp.getContext('2d')
+    tc.globalCompositeOperation = 'source-over'
+    tc.clearRect(0, 0, f.tmp.width, f.tmp.height)
+    tc.imageSmoothingEnabled = true
+    tc.globalAlpha = 0.55
+    tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
+    tc.globalAlpha = 1
+    tc.drawImage(f.tex, 0, 0)
+    tc.globalCompositeOperation = 'destination-in'
+    tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
+    tc.globalCompositeOperation = 'source-over'
+    this.g.globalAlpha = this.colours.light ? 0.9 : 0.85
+    this.g.drawImage(f.tmp, f.rect.left, f.rect.top)
+    this.g.globalAlpha = 1
   }
 
   dispose() {
