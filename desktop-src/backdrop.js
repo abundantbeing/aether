@@ -336,6 +336,7 @@ class Backdrop {
     this.clickAt = new Float64Array(CLICK_SLOTS)
     this.clickNext = 0
     this.onClick = event => {
+      if (surface.click(event.clientX, event.clientY) && this.settings && effectiveMotion(this.settings) === 'still') surface.draw()
       if (!this.clicksOn) return
       const i = this.clickNext
       this.clickNext = (i + 1) % CLICK_SLOTS

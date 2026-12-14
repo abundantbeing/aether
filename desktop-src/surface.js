@@ -2,6 +2,7 @@ import { life } from './life.js'
 
 const COL = 3
 const FILL_SECONDS = 150
+const GRAVITY = 420
 const FLAKES = { battery: 0, balanced: 10, high: 18 }
 
 function hash(a, b) {
@@ -242,12 +243,49 @@ class Surface {
     this.typedAt = performance.now()
   }
 
+  throwSnow(x, y, vx, vy, count) {
+    for (let k = 0; k < count && this.particles.length < 700; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 3,
+        y: y + Math.random() * 2,
+        vx: vx + (Math.random() - 0.5) * 60,
+        vy: vy - Math.random() * 50,
+        life: 1 + Math.random() * 0.6,
+        r: 0.7 + Math.random() * 1.2
+      })
+    }
+  }
+
   ledgeAt(x, y, above) {
     for (const ledge of this.ledges.values()) {
       if (!ledge.visible || x < ledge.left || x > ledge.left + ledge.width) continue
       if (y > ledge.top - above && y < ledge.top + 6) return ledge
     }
     return null
+  }
+
+  burst(ledge, x, radius, push) {
+    let moved = 0
+    for (let i = 0; i < ledge.n; i++) {
+      const cx = ledge.left + i * COL
+      const d = Math.abs(cx - x)
+      if (d > radius || ledge.h[i] < 0.3) continue
+      const share = smooth(radius, radius * 0.3, d)
+      const take = ledge.h[i] * share
+      ledge.h[i] -= take
+      ledge.pend[i] = 0
+      moved += take
+      const up = -70 - Math.random() * 110
+      this.throwSnow(cx, ledge.base(i) - ledge.h[i], push + (cx - x) * 2.2, up, Math.min(4, Math.ceil(take / 1.6)))
+    }
+    return moved
+  }
+
+  click(x, y) {
+    if (!this.active()) return false
+    const ledge = this.ledgeAt(x, y, 30)
+    if (!ledge) return false
+    return this.burst(ledge, x, 38, 0) > 0
   }
 
   pointer(x, y) {
@@ -269,6 +307,7 @@ class Surface {
       }
       this.stepLedge(ledge, dt)
     }
+    this.stepParticles(dt)
   }
 
   stepLedge(ledge, dt) {
@@ -331,6 +370,30 @@ class Surface {
     }
   }
 
+  stepParticles(dt) {
+    const keep = []
+    for (const p of this.particles) {
+      p.vy += GRAVITY * dt
+      p.vx *= Math.pow(0.5, dt)
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      p.life -= dt
+      if (p.life <= 0 || p.y > this.h) continue
+      if (p.vy > 0 && p.life < 1.1) {
+        const ledge = this.ledgeAt(p.x, p.y, 2)
+        if (ledge) {
+          const i = ledge.colAt(p.x)
+          if (i >= 0 && i < ledge.n && p.y >= ledge.base(i) - ledge.h[i]) {
+            ledge.pend[i] += 0.3
+            continue
+          }
+        }
+      }
+      keep.push(p)
+    }
+    this.particles = keep
+  }
+
   draw() {
     const g = this.g
     if (!g) return
@@ -349,6 +412,17 @@ class Surface {
       g.globalAlpha = 1
       this.drawPile(ledge)
     }
+    for (const p of this.particles) {
+      g.globalAlpha = Math.min(1, p.life * 1.3)
+      g.fillStyle = p.drop ? c.shade : c.snow
+      if (p.drop) g.fillRect(p.x - 0.7, p.y, 1.4, 3)
+      else {
+        g.beginPath()
+        g.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+    g.globalAlpha = 1
   }
 
   drawPile(ledge) {
