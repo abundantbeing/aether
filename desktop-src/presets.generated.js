@@ -411,8 +411,8 @@ export const PRESETS = [
         "pattern": "bayer8"
       },
       "glass": {
-        "tint": 0.64,
-        "focus": 0.26
+        "tint": 0.58,
+        "focus": 0.2
       }
     },
     "order": 2
