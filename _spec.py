@@ -265,6 +265,37 @@ def _weather(raw: Any, engine: str, notes: List[str]) -> Optional[Dict[str, Any]
     return out
 
 
+REACTIONS: Dict[str, str] = {
+    "auto": "the engine's own reaction",
+    "gust": "a gust of wind pushes the scene sideways",
+    "surge": "the whole scene brightens and holds",
+    "ripple": "a ring of ripples spreads from the bottom",
+    "flare": "a bloom of light high in the sky",
+    "glint": "a band of light sweeps across",
+    "spark": "a scatter of sparkles",
+    "bloom": "a soft overall glow",
+    "breathe": "the scene slowly swells and settles",
+    "flicker": "the light flickers like a flame",
+    "wave": "a wave of light rises up the scene",
+}
+LIVING_EVENTS = ("send", "thinking", "tool", "done")
+
+
+def _living(raw: Any, notes: List[str]) -> Optional[Dict[str, str]]:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise SpecError("living must be an object like {\"send\": \"gust\", \"done\": \"flare\"}")
+    out: Dict[str, str] = {}
+    for event in LIVING_EVENTS:
+        value = str(raw.get(event) or "auto").strip().lower()
+        if value not in REACTIONS:
+            notes.append(f"living.{event} {value!r} is not a reaction; kept the engine's own (reactions: {', '.join(REACTIONS)})")
+            value = "auto"
+        out[event] = value
+    return None if all(v == "auto" for v in out.values()) else out
+
+
 TOUCHES = ("chatbox_snow", "frost", "icicles", "garland")
 
 
@@ -367,6 +398,9 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     weather = _weather(spec.get("weather"), scene["engine"], notes)
     if weather:
         scene["weather"] = weather
+    living = _living(spec.get("living"), notes)
+    if living:
+        scene["living"] = living
     touches = _touches(spec.get("touches"), notes)
     if touches:
         scene["touches"] = touches
@@ -393,7 +427,7 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
 
     stamp = now if now is not None else time.time()
     stored_spec = {k: spec[k] for k in ("name", "description", "background", "accent", "foreground",
-                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches")
+                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches", "living")
                    if k in spec}
     return {
         "slug": slug,
