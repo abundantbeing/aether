@@ -257,6 +257,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "snow_color": "#ffffff"},
         "schedule_hint": "night",
     },
+    {
+        "name": "Pocket Winter",
+        "description": "Snow in four shades of handheld green, pines and a low moon",
+        "background": "#0f380f", "accent": "#9bbc0f",
+        "scene": {"engine": "pines", "colors": ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"],
+                  "speed": 0.6, "intensity": 1.0, "density": 0.1},
+        "finish": {"style": "pixel", "pixel": 5},
+        "glass": {"tint": 0.55, "focus": 0.18},
+        "weather": {"default": "snow", "density": 0.1},
+        "touches": {"chatbox_snow": True, "snow_color": "#9bbc0f"},
+        "font": "jetbrains-mono",
+    },
 ]
 
 
