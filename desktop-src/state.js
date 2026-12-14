@@ -22,7 +22,8 @@ export const DEFAULT_SETTINGS = {
   strength: 'balanced', // calm | balanced | vivid: how much the glass veil covers the scene
   sidebarGlass: true, // frosted glass behind the side panels
   quality: 'balanced', // battery | balanced | high
-  toast: true
+  toast: true,
+  living: 'off'
 }
 
 const presetMap = Object.fromEntries(PRESETS.map(r => [r.slug, r]))
