@@ -210,6 +210,17 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#fff4ea"},
         "schedule_hint": "evening",
     },
+    {
+        "name": "Boreas",
+        "description": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+        "background": "#eef1f8", "accent": "#2b49c8", "foreground": "#0e1533",
+        "scene": {"engine": "drift", "colors": ["#f4f6fb", "#d5dcec", "#8e9cc0", "#3a4570", "#0e1533"],
+                  "speed": 0.7, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.25},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#ffffff"},
+        "schedule_hint": "morning",
+    },
 ]
 
 
