@@ -29,6 +29,7 @@ import { wireLife } from './life.js'
 import { ThemeCardDirective } from './ui/card.jsx'
 import { StatusChip } from './ui/chip.jsx'
 import { EditorHost } from './ui/editor.jsx'
+import { ComposerLedge } from './ui/ledge.jsx'
 import { Gallery } from './ui/gallery.jsx'
 import { ScenePreview } from './ui/preview.jsx'
 import { RecolourHost } from './ui/recolour.jsx'
@@ -165,6 +166,9 @@ export default {
     ctx.register({ id: 'page', area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => <Gallery /> })
     ctx.registerMany(paletteCommands())
     ctx.register({ id: 'chip', area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => <StatusChip /> })
+    if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
+      ctx.register({ id: 'ledge', area: sdk.COMPOSER_AREAS.top, render: () => <ComposerLedge /> })
+    }
 
     if (sdk.APPEARANCE_AREAS && sdk.APPEARANCE_AREAS.extra) {
       ctx.register({ id: 'appearance', area: sdk.APPEARANCE_AREAS.extra, render: () => <AppearanceCard /> })
