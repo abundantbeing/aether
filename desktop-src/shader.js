@@ -763,10 +763,16 @@ float curtains(vec2 p, float t) {
   }
   return v;
 }
+float darkness() {
+  if (C_LIVING < 0.5) return 1.0;
+  float h = C_HOUR;
+  return clamp(max(smoothstep(17.0, 20.5, h), smoothstep(7.5, 4.5, h)), 0.0, 1.0);
+}
 float sky(vec2 p, float t) {
-  float v = 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y);
-  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y);
-  return v + curtains(p, t);
+  float dark = darkness();
+  float v = mix(0.16 + 0.12 * smoothstep(-0.2, 0.5, p.y), 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y), dark);
+  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y) * dark;
+  return v + curtains(p, t) * mix(0.28, 1.0, dark);
 }
 float range(float x) { return -0.1 + 0.11 * ridge(x * 1.5 + 2.0, 11.0); }
 float engine(vec2 p, float t) {
