@@ -536,7 +536,8 @@ float engine(vec2 p, float t) {
   float tilt = -0.32;
   float cA = cos(tilt);
   float sA = sin(tilt);
-  float lon0 = 0.26 + t * 0.006;
+  float living = step(0.5, C_LIVING);
+  float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
