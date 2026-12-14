@@ -44,3 +44,37 @@ class Life {
 }
 
 export const life = new Life()
+
+function watch(atom, fn) {
+  if (!atom) return () => {}
+  if (typeof atom.listen === 'function') return atom.listen(fn)
+  if (typeof atom.subscribe === 'function') return atom.subscribe(fn)
+  return () => {}
+}
+
+function busySessions(state) {
+  const map = state.busyBySession && typeof state.busyBySession.get === 'function' ? state.busyBySession.get() : null
+  if (map && typeof map === 'object') return map
+  const focused = state.focusedSessionId && state.focusedSessionId.get()
+  return state.busy && state.busy.get() ? { [focused || 'focused']: true } : {}
+}
+
+export function wireLife(ctx, sdk) {
+  const state = sdk.host && sdk.host.state
+  if (!state) return
+  let was = busySessions(state)
+  const read = () => {
+    const now = busySessions(state)
+    for (const id of Object.keys(now)) if (now[id] && !was[id]) life.pulse('send', id)
+    was = { ...now }
+    const any = Object.values(now).some(Boolean)
+    const awaiting = Boolean(state.awaitingResponse && state.awaitingResponse.get())
+    life.hold('think', any && (awaiting || !life.target.stream))
+    if (!any) life.hold('stream', false)
+  }
+  const offs = [watch(state.busyBySession, read), watch(state.busy, read), watch(state.awaitingResponse, read)]
+  ctx.onDispose(() => {
+    for (const off of offs) off()
+    life.reset()
+  })
+}
