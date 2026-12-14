@@ -124,6 +124,23 @@ export const CSS = `
 .ae-select option { color: var(--ui-text-primary); background: var(--ui-bg-elevated, var(--ui-bg-chrome, Canvas)); }
 .ae-select-trigger { min-width: 9.5rem; }
 .ae-select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-sched { display: flex; flex-direction: column; gap: 4px; }
+.ae-sched-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; padding: 14px; border-radius: 14px;
+  background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
+.ae-tl { position: relative; height: 34px; border-radius: 10px; overflow: hidden; background: var(--ui-bg-quaternary); margin-bottom: 14px; overflow: visible; }
+.ae-tl-part { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 rgba(0,0,0,0.25); }
+.ae-tl-part:first-child { border-radius: 10px 0 0 10px; }
+.ae-tl-now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ui-text-primary);
+  box-shadow: 0 0 0 2px var(--ui-bg-elevated, rgba(0,0,0,0.4)); }
+.ae-tl-hours { position: absolute; left: 0; right: 0; top: 38px; display: flex; justify-content: space-between;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.625rem; color: var(--ui-text-tertiary); }
+.ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
+.ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
+.ae-time { min-width: 0; color-scheme: light dark; }
+@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
