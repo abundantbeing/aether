@@ -638,6 +638,7 @@ float engine(vec2 p, float t) {
   return clamp(v, 0.0, 1.0);
 }`,
   skyline: `
+#define SNOW_V 0.42
 float engine(vec2 p, float t) {
   float street = -0.3;
   float y = p.y;
