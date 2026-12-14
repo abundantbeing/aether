@@ -221,6 +221,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#ffffff"},
         "schedule_hint": "morning",
     },
+    {
+        "name": "Hyperborea",
+        "description": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+        "background": "#04101c", "accent": "#5ef0b4",
+        "scene": {"engine": "pines", "colors": ["#030a14", "#0a2a3a", "#1f7a6e", "#7ef0c4", "#f0fff8"],
+                  "speed": 0.7, "intensity": 1.0, "density": 0.6},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.08},
+        "touches": {"chatbox_snow": True, "frost": True, "icicles": True, "snow_color": "#f0fff8"},
+        "schedule_hint": "night",
+    },
 ]
 
 
