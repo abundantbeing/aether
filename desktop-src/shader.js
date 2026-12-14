@@ -563,6 +563,7 @@ float engine(vec2 p, float t) {
     float day = smoothstep(-0.08, 0.22, light);
     float relief = fbm(w3.xz * 7.0 + w3.y * 4.0);
     float ice = smoothstep(1.12, 1.22, abs(lat));
+    if (k > 0.5 && k < 1.5) ice = max(ice, smoothstep(0.88, 1.02, abs(lat)) * mix(0.55, 1.0, land));
     float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
     float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
     float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
