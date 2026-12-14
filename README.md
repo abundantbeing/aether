@@ -173,7 +173,7 @@ Use the same Hermes profile for installation and Desktop. No API keys or extra s
 - **From another app.** Ask from Telegram or the CLI and the theme is saved; Hermes Desktop applies it the next time it connects to that profile.
 - **The status chip.** While a scene is on, the status bar shows its name. Click it for motion, scene strength, the gallery, Off and all of Aether's settings.
 - **Settings, one click away.** The **Settings** button at the top of the gallery opens Settings, Plugins, Aether directly.
-- **Settings, Plugins, Aether.** Motion, scene strength, frosted glass behind the sidebar, reduced motion, pointer reaction (Auto, Lens, Ripples, Gravity well, Repel, Wind or Off), pausing in the background, quality, and whether theme changes are announced.
+- **Settings, Plugins, Aether.** Motion, Living scenes (Off, Ambient or Reactive), snow and frost on the app, seasonal weather, the theme schedule, scene strength, frosted glass behind the sidebar, reduced motion, pointer reaction (Auto, Lens, Ripples, Gravity well, Repel, Wind or Off), pausing in the background, quality, and whether theme changes are announced.
 
 ![The /aether slash command applying Event Horizon](docs/screenshots/slash-command.png)
 
