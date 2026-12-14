@@ -325,6 +325,7 @@ class Backdrop {
       this.resize()
       surface.resize()
     }
+    this.onKey = () => surface.typed()
     // Pointer reaction: the target follows the mouse; the drawn point eases toward it each frame, and
     // its strength fades out after a short rest so a reader's still cursor never warps the page. The
     // velocity is the eased point's own, so it dies as the point settles. Clicks go in a small ring
@@ -424,6 +425,7 @@ class Backdrop {
       }
       document.body.prepend(this.layer)
       surface.mount(this.layer, null, this.frostLeft)
+      this.offKey = this.ctx ? this.ctx.addEventListener(window, 'keydown', this.onKey, { passive: true, capture: true }) : null
       this.offResize = this.ctx ? this.ctx.addEventListener(window, 'resize', this.onResize) : null
       this.offPointer = this.ctx ? this.ctx.addEventListener(window, 'pointermove', this.onPointer, { passive: true }) : null
       this.offClick = this.ctx ? this.ctx.addEventListener(window, 'pointerdown', this.onClick, { passive: true, capture: true }) : null
@@ -605,6 +607,7 @@ class Backdrop {
     if (this.offClick) this.offClick()
     if (this.offBlur) this.offBlur()
     if (this.offFocus) this.offFocus()
+    if (this.offKey) this.offKey()
     surface.dispose()
     document.documentElement.removeAttribute(ATTR)
     document.documentElement.removeAttribute(GLASS_ATTR)
@@ -613,6 +616,7 @@ class Backdrop {
     this.offClick = null
     this.offBlur = null
     this.offFocus = null
+    this.offKey = null
     this.layer = null
     this.style = null
     this.record = null

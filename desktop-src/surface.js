@@ -521,7 +521,8 @@ class Surface {
     if (!f || Math.abs(f.rect.width - rect.width) > 1 || Math.abs(f.rect.height - rect.height) > 1) this.frost = this.buildFrost(rect)
     else f.rect = rect
     const fr = this.frost
-    const keep = 1
+    const typing = performance.now() - this.typedAt < 1500 ? 1 : 0
+    const keep = 1 - 0.7 * typing
     const up = Math.min(1, dt * 0.29)
     const down = Math.min(1, dt * 1.4)
     for (let i = 0; i < fr.v.length; i++) {
