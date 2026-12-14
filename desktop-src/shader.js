@@ -596,6 +596,16 @@ float engine(vec2 p, float t) {
   float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
   float flare = graze;
   v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
+  if (L_SEND > 0.001) {
+    float a = 1.0 - L_SEND;
+    vec2 head = vec2(-1.1 + a * 2.6, 0.44 - a * 0.22);
+    vec2 back = normalize(vec2(-2.6, 0.22));
+    vec2 rel = p - head;
+    float along = dot(rel, back);
+    float across = abs(rel.x * back.y - rel.y * back.x);
+    float tail = step(0.0, along) * exp(-along * 7.0) * exp(-across * 260.0 / (1.0 + max(along, 0.0) * 6.0));
+    v += (exp(-length(rel) * 180.0) + 0.55 * tail) * smoothstep(0.0, 0.15, L_SEND);
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   skyline: `
