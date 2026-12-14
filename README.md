@@ -5,7 +5,8 @@
 <p align="center">
   <b>Living themes for Hermes Desktop.</b><br>
   Describe any world and Hermes paints it behind your chats: a full palette and a moving scene, with Undo.<br>
-  Eighteen scenes, ten finishes, a colour editor, Randomize, and motion that reacts to your pointer.
+  Twenty-six scenes, ten finishes, a colour editor and Randomize. Scenes that answer what Hermes is doing,<br>
+  a winter collection with snow on the chat box, and a theme schedule that follows your day.
 </p>
 
 <p align="center">
