@@ -297,6 +297,7 @@ def _living(raw: Any, notes: List[str]) -> Optional[Dict[str, str]]:
 
 
 TOUCHES = ("chatbox_snow", "frost", "icicles", "garland")
+SCHEDULE_HINTS = ("morning", "evening", "night")
 
 
 def _touches(raw: Any, notes: List[str]) -> Optional[Dict[str, Any]]:
@@ -398,6 +399,10 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     weather = _weather(spec.get("weather"), scene["engine"], notes)
     if weather:
         scene["weather"] = weather
+    hint = str(spec.get("schedule_hint") or "").strip().lower()
+    if hint and hint not in SCHEDULE_HINTS:
+        notes.append(f"schedule_hint {hint!r} ignored: use morning, evening or night")
+        hint = ""
     living = _living(spec.get("living"), notes)
     if living:
         scene["living"] = living
@@ -425,9 +430,11 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     if typography:
         theme["typography"] = typography
 
+    if hint:
+        scene["schedule_hint"] = hint
     stamp = now if now is not None else time.time()
     stored_spec = {k: spec[k] for k in ("name", "description", "background", "accent", "foreground",
-                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches", "living")
+                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches", "living", "schedule_hint")
                    if k in spec}
     return {
         "slug": slug,
