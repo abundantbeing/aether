@@ -2,6 +2,7 @@ import { sdk } from '../sdk.js'
 
 import { POINTER_CHOICES, POINTER_MODES, pointerChoice } from '../pointer.js'
 import { $settings, reducedMotion, updateSettings } from '../state.js'
+import { ScheduleSection } from './schedule.jsx'
 import { Styles } from './styles.js'
 
 const MOTION = [
@@ -119,6 +120,7 @@ export function SettingsPage() {
         label="Seasonal weather"
         onChange={value => updateSettings({ seasonal: value })}
       />
+      <ScheduleSection />
       <sdk.ListRow
         action={
           <sdk.SegmentedControl
