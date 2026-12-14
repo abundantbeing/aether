@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg'
+  'marble', 'plasma', 'svg', 'hearth'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1029,6 +1029,54 @@ float engine(vec2 p, float t) {
   float v = sin(q.x * 1.3 + t * 0.45) + sin(q.y * 1.7 - t * 0.38) + sin((q.x + q.y) * 1.1 + t * 0.3)
           + sin(length(q + vec2(sin(t * 0.21), cos(t * 0.27))) * 2.4 - t * 0.55);
   return 0.5 + 0.125 * v;
+}`,
+  hearth: `
+#define SNOW_V 0.82
+float engine(vec2 p, float t) {
+  float X = (p.x - 0.42) / 0.85;
+  float fy = (p.y + 0.5) / 0.85;
+  float ax = abs(X);
+  float heat = 1.0 + 0.55 * N_THINK + 0.45 * N_DONE + 0.15 * L_STREAM;
+  float fl = 0.75 + 0.25 * noise(vec2(t * 3.0, 1.3));
+  float gd = length(vec2(X, (fy - 0.18) * 1.2));
+  float glow = exp(-gd * 2.6) * fl * heat;
+  float row = floor(fy / 0.05);
+  float bx = X / 0.13 + mod(row, 2.0) * 0.5;
+  float my = fy / 0.05 - row;
+  float v = (fract(bx) < 0.05 || my < 0.12) ? 0.05 : 0.11 + 0.04 * hash(vec2(floor(bx), row));
+  v += 0.4 * glow;
+  if (fy < 0.05) v = 0.12 + 0.36 * glow * (1.0 - fy * 6.0);
+  if (fy > 0.58 && fy < 0.63 && ax < 0.52) v = fy > 0.62 ? 0.32 + 0.2 * glow : 0.2 + 0.25 * glow;
+  float arch = 0.48 - pow(X / 0.34, 2.0) * 0.09;
+  if (ax < 0.43 && fy < arch + 0.07 && fy > 0.05 && fy < 0.58) {
+    if (ax >= 0.34 || fy >= arch) {
+      float ang = (atan(fy - 0.2, X) + 3.2) * 5.0;
+      v = 0.18 + 0.06 * hash(vec2(floor(ang), 2.0)) + 0.28 * glow;
+      if (abs(fract(ang) - 0.5) > 0.46) v -= 0.06;
+    } else {
+      v = 0.05 + 0.14 * exp(-gd * 3.0) * fl * heat;
+      float lean = L_GUST * 0.22 * (fy - 0.12) + 0.02 * sin(t * 1.7);
+      float bx2 = X - lean - 0.03 * (noise(vec2(X * 5.0, fy * 3.0 - t * 2.2)) - 0.5);
+      float h = (0.33 + 0.06 * noise(vec2(X * 5.0 + t * 0.4, t * 0.6))) * heat;
+      if (fy > 0.09 && fy < 0.13 && ax < 0.2) v = max(v, 0.55 + 0.2 * noise(vec2(X * 20.0, t * 3.0)));
+      if (fy > 0.08 && fy < 0.1 + h * 1.25 && ax < 0.34) {
+        float base = clamp(1.0 - (fy - 0.1) / h, 0.0, 1.0);
+        float width = (0.19 + 0.03 * N_DONE) * pow(base, 0.5) + 0.01;
+        float n = fbm(vec2(X * 7.0, fy * 4.5 - t * 3.3));
+        float heatField = (1.0 - abs(bx2) / width) * 0.9 + base * 0.5 - 0.5 + (n - 0.5) * (1.8 - base * 0.7);
+        if (heatField > 0.0) v = max(v, clamp(0.36 + 0.75 * heatField, 0.0, 1.0));
+      }
+      float l1 = abs(fy - 0.1 - 0.12 * X);
+      float l2 = abs(fy - 0.1 + 0.12 * X);
+      if ((l1 < 0.019 && ax < 0.19) || (l2 < 0.017 && ax < 0.17)) {
+        float up = l1 < 0.019 && ax < 0.19 ? fy - 0.1 - 0.12 * X : fy - 0.1 + 0.12 * X;
+        v = up > 0.011 ? 0.5 + 0.25 * noise(vec2(X * 30.0, t * 2.0)) * fl : 0.08;
+      }
+    }
+  }
+  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 - L_GUST * 0.4, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
+  if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
+  return clamp(v, 0.0, 1.0);
 }`,
   svg: `
 float engine(vec2 p, float t) {
