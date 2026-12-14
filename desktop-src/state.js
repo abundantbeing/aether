@@ -157,7 +157,7 @@ export function forgetRecord(slug) {
 }
 
 export function isAetherName(name) {
-  return typeof name === 'string' && Boolean($catalog.get()[name])
+  return Boolean(slugIn($catalog.get(), name))
 }
 
 export function previousTheme() {
