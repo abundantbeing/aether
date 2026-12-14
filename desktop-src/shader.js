@@ -676,7 +676,8 @@ float engine(vec2 p, float t) {
       float sy = street + 0.04 + 0.12 * hash(vec2(bid, 3.0));
       float tube = (1.0 - smoothstep(0.02, 0.05, abs(fx - 0.82))) * step(abs(y - sy - 0.07), 0.07);
       float pulse = 0.75 + 0.25 * step(0.25, fract(t * 0.25 + hash(vec2(bid, 1.0))));
-      v = max(tone + lit, sign * tube * pulse * 0.95);
+      float sweep = N_DONE * exp(-abs(y - street - (1.0 - N_DONE) * 0.75) * 50.0) * win * 0.5;
+      v = max(tone + lit + sweep, sign * tube * max(pulse, N_SEND) * 0.95);
       v *= 0.55 + 0.45 * step(0.04, fx) * step(fx, 0.96);
     }
   }
