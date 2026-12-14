@@ -1,0 +1,349 @@
+import { life } from './life.js'
+
+const COL = 3
+const FILL_SECONDS = 150
+
+function hash(a, b) {
+  let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
+function smooth(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+function valueNoise(x, y) {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const xf = x - xi
+  const yf = y - yi
+  const u = xf * xf * (3 - 2 * xf)
+  const v = yf * yf * (3 - 2 * yf)
+  const a = hash(xi, yi)
+  const b = hash(xi + 1, yi)
+  const c = hash(xi, yi + 1)
+  const d = hash(xi + 1, yi + 1)
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+}
+
+function hexToRgb(hex) {
+  const h = String(hex || '#ffffff').replace('#', '')
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0').slice(0, 6)
+  return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16))
+}
+
+function mixHex(a, b, t) {
+  const x = hexToRgb(a)
+  const y = hexToRgb(b)
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(', ')})`
+}
+
+export function touchesFor(record, weather) {
+  const own = (record && record.scene && record.scene.touches) || null
+  if (own) return { chatbox: own.chatbox_snow !== false, frost: Boolean(own.frost), icicles: Boolean(own.icicles), garland: Boolean(own.garland), color: own.snow_color || '', full: true }
+  if (weather === 'snow') return { chatbox: true, frost: false, icicles: false, garland: false, color: '', full: false }
+  return null
+}
+
+function snowColours(record, touches) {
+  const light = record && record.appearance === 'light'
+  const colors = (record && record.scene && record.scene.colors) || []
+  const brightest = light ? colors[0] || '#ffffff' : colors[colors.length - 1] || '#ffffff'
+  const snow = touches.color || (light ? mixHex(brightest, '#ffffff', 0.7) : mixHex(brightest, '#ffffff', 0.55))
+  const deep = light ? colors[Math.min(1, colors.length - 1)] || '#c8c8c8' : colors[Math.min(2, colors.length - 1)] || '#6070a0'
+  return {
+    snow,
+    shade: light ? mixHex(touches.color || '#ffffff', deep, 0.32) : mixHex(touches.color || brightest, deep, 0.55),
+    edge: light ? mixHex(deep, '#000000', 0.12) : '',
+    rim: '#ffffff',
+    light
+  }
+}
+
+class Ledge {
+  constructor(el, session) {
+    this.el = el
+    this.session = session
+    this.n = 0
+    this.h = new Float32Array(0)
+    this.pend = new Float32Array(0)
+    this.cap = new Float32Array(0)
+    this.left = 0
+    this.top = 0
+    this.width = 0
+    this.radius = 0
+    this.radiusAt = 0
+    this.visible = false
+    this.flakes = []
+  }
+
+  findFrame() {
+    const own = this.el.getBoundingClientRect()
+    const same = (a, b) => Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5 && Math.abs(a.width - b.width) < 0.5
+    let node = this.el.parentElement
+    for (let k = 0; node && k < 3 && same(node.getBoundingClientRect(), own); k++) node = node.parentElement
+    if (!node) return this.el
+    const box = node.getBoundingClientRect()
+    if (own.top - box.top > 24 || own.top < box.top - 0.5 || box.width - own.width > 48 || box.width < own.width - 0.5) return this.el
+    for (let k = 0; k < 2 && node.parentElement && same(node.parentElement.getBoundingClientRect(), box); k++) node = node.parentElement
+    return node
+  }
+
+  measure(now) {
+    if (!this.radiusAt || now - this.radiusAt > 1000) {
+      this.frame = this.findFrame()
+      const style = getComputedStyle(this.frame)
+      this.radius = parseFloat(style.borderTopLeftRadius) || parseFloat(getComputedStyle(this.el).borderTopLeftRadius) || 0
+      this.radiusAt = now
+    }
+    const r = (this.frame || this.el).getBoundingClientRect()
+    this.visible = r.width > 40 && r.bottom > 0 && r.top < window.innerHeight
+    if (!this.visible) return
+    this.radius = Math.min(r.width / 4, this.radius)
+    this.left = r.left
+    this.top = r.top
+    if (Math.abs(r.width - this.width) > 0.5) this.resize(r.width)
+  }
+
+  resize(width) {
+    const n = Math.max(4, Math.round(width / COL) + 1)
+    const old = this.h
+    const h = new Float32Array(n)
+    for (let i = 0; i < n && old.length; i++) h[i] = old[Math.min(old.length - 1, Math.round((i / (n - 1)) * (old.length - 1)))]
+    this.n = n
+    this.h = h
+    this.pend = new Float32Array(n)
+    this.width = width
+    const top = width < 260 ? 5.5 : width < 420 ? 7.5 : 9.5
+    this.cap = new Float32Array(n)
+    const r = Math.max(this.radius, 6)
+    for (let i = 0; i < n; i++) {
+      const dx = Math.min(i * COL, width - i * COL)
+      this.cap[i] = top * smooth(r * 0.15, r * 0.95 + 3, dx) * (0.8 + 0.2 * valueNoise(i * 0.09, 3.7))
+    }
+    for (let i = 0; i < n; i++) this.h[i] = Math.min(this.h[i], this.cap[i])
+  }
+
+  base(i) {
+    const dx = Math.min(i * COL, this.width - i * COL)
+    const r = this.radius
+    if (dx >= r) return this.top
+    const k = r - dx
+    return this.top + r - Math.sqrt(Math.max(0, r * r - k * k))
+  }
+
+  fill(share, seed) {
+    for (let i = 0; i < this.n; i++) this.h[i] = this.cap[i] * share * (0.86 + 0.14 * valueNoise(i * 0.21, seed))
+  }
+
+  colAt(x) {
+    return Math.round((x - this.left) / COL)
+  }
+}
+
+class Surface {
+  constructor() {
+    this.ctx = null
+    this.canvas = null
+    this.g = null
+    this.frostEl = null
+    this.ledges = new Map()
+    this.particles = []
+    this.frost = null
+    this.icicles = []
+    this.touches = null
+    this.colours = null
+    this.record = null
+    this.quality = 'balanced'
+    this.moving = true
+    this.w = 0
+    this.h = 0
+    this.dpr = 1
+    this.bandTop = 0
+    this.paneLeft = 0
+    this.paneRight = 0
+    this.typedAt = 0
+    this.lastPointer = { x: -1, y: -1, at: 0 }
+    this.dirty = true
+  }
+
+  attach(ctx) {
+    this.ctx = ctx
+  }
+
+  mount(layer, before, frostEl) {
+    this.frostEl = frostEl
+    if (this.canvas && this.canvas.isConnected) return
+    this.canvas = document.createElement('canvas')
+    this.canvas.className = 'aether-surface'
+    layer.insertBefore(this.canvas, before)
+    this.g = this.canvas.getContext('2d')
+    this.resize()
+  }
+
+  addLedge(key, el, session) {
+    this.ledges.set(key, new Ledge(el, session))
+    this.dirty = true
+  }
+
+  removeLedge(key) {
+    this.ledges.delete(key)
+    this.dirty = true
+  }
+
+  configure(record, settings, weather) {
+    const living = settings.living && settings.living !== 'off'
+    const touches = living && settings.touches !== false ? touchesFor(record, weather) : null
+    const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches)
+    this.record = record
+    this.touches = touches
+    this.colours = touches ? snowColours(record, touches) : null
+    this.quality = settings.quality || 'balanced'
+    if (this.canvas) this.canvas.style.display = touches ? '' : 'none'
+    if (changed) {
+      this.particles = []
+      this.frost = null
+      this.icicles = []
+      for (const ledge of this.ledges.values()) {
+        ledge.width = 0
+        ledge.h = new Float32Array(0)
+        ledge.started = false
+      }
+    }
+    this.dirty = true
+  }
+
+  resize() {
+    if (!this.canvas) return
+    this.dpr = Math.min(2, window.devicePixelRatio || 1)
+    this.w = window.innerWidth
+    this.h = window.innerHeight
+    this.canvas.width = Math.round(this.w * this.dpr)
+    this.canvas.height = Math.round(this.h * this.dpr)
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    const style = getComputedStyle(this.canvas)
+    const px = name => parseFloat(style.getPropertyValue(name)) || 0
+    this.bandTop = px('--titlebar-band-height')
+    this.paneLeft = px('--workspace-left')
+    this.paneRight = this.w - px('--workspace-right')
+    this.frost = null
+    this.icicles = []
+    this.dirty = true
+  }
+
+  active() {
+    return Boolean(this.touches && this.canvas)
+  }
+
+  typed() {
+    this.typedAt = performance.now()
+  }
+
+  ledgeAt(x, y, above) {
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible || x < ledge.left || x > ledge.left + ledge.width) continue
+      if (y > ledge.top - above && y < ledge.top + 6) return ledge
+    }
+    return null
+  }
+
+  pointer(x, y) {
+    const now = performance.now()
+    const last = this.lastPointer
+    this.lastPointer = { x, y, at: now }
+    if (!this.active() || last.x < 0) return
+  }
+
+  step(dt) {
+    if (!this.active()) return
+    const now = performance.now()
+    for (const ledge of this.ledges.values()) {
+      ledge.measure(now)
+      if (!ledge.visible || !ledge.n) continue
+      if (!ledge.started) {
+        ledge.started = true
+        if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40)
+      }
+      this.stepLedge(ledge, dt)
+    }
+  }
+
+  stepLedge(ledge, dt) {
+    if (!this.touches.chatbox) return
+    const grow = this.moving ? dt / FILL_SECONDS : 0
+    const h = ledge.h
+    const pend = ledge.pend
+    const cap = ledge.cap
+    for (let i = 0; i < ledge.n; i++) {
+      const settle = Math.min(pend[i], dt * 5)
+      pend[i] -= settle
+      h[i] = Math.min(cap[i], h[i] + settle + cap[i] * grow * (0.4 + 1.2 * valueNoise(i * 0.27, 1.3)))
+    }
+    for (let i = 0; i < ledge.n - 1; i++) {
+      const d = h[i] - h[i + 1]
+      if (d > 1.1) {
+        const m = (d - 1.1) * 0.5
+        h[i] -= m
+        h[i + 1] += m
+      } else if (d < -1.1) {
+        const m = (-d - 1.1) * 0.5
+        h[i + 1] -= m
+        h[i] += m
+      }
+    }
+    for (let i = 0; i < ledge.n; i++) h[i] = Math.min(h[i], cap[i])
+  }
+
+  draw() {
+    const g = this.g
+    if (!g) return
+    g.clearRect(0, 0, this.w, this.h)
+    if (!this.active()) return
+    const c = this.colours
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible || !ledge.n) continue
+      this.drawPile(ledge)
+    }
+  }
+
+  drawPile(ledge) {
+    const g = this.g
+    const c = this.colours
+    const h = ledge.h
+    let tallest = 0
+    for (let i = 0; i < ledge.n; i++) tallest = Math.max(tallest, h[i])
+    if (tallest < 0.35) return
+    const x = i => ledge.left + Math.min(i * COL, ledge.width)
+    const top = i => ledge.base(i) - h[i]
+    g.beginPath()
+    g.moveTo(x(0), ledge.base(0))
+    g.lineTo(x(0), top(0))
+    for (let i = 1; i < ledge.n; i++) {
+      const mx = (x(i - 1) + x(i)) / 2
+      const my = (top(i - 1) + top(i)) / 2
+      g.quadraticCurveTo(x(i - 1), top(i - 1), mx, my)
+    }
+    g.lineTo(x(ledge.n - 1), top(ledge.n - 1))
+    for (let i = ledge.n - 1; i >= 0; i--) g.lineTo(x(i), ledge.base(i))
+    g.closePath()
+    const gradient = g.createLinearGradient(0, ledge.top - tallest, 0, ledge.top + 1)
+    gradient.addColorStop(0, c.snow)
+    gradient.addColorStop(0.55, c.snow)
+    gradient.addColorStop(1, c.shade)
+    g.fillStyle = gradient
+    g.fill()
+  }
+
+  dispose() {
+    if (this.canvas) this.canvas.remove()
+    this.canvas = null
+    this.g = null
+    this.frost = null
+    this.particles = []
+    this.icicles = []
+  }
+}
+
+export const surface = new Surface()
