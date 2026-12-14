@@ -7,6 +7,7 @@
 // saved, so the editor says so and stays read-only.
 
 import { sdk } from '../sdk.js'
+import { useT } from '../i18n.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { randomHarmony } from '../harmony.js'
@@ -19,13 +20,9 @@ import { Styles } from './styles.js'
 const HEX = /^#[0-9a-f]{6}$/
 const MAX_STOPS = 5
 const MIN_STOPS = 2
-const FINISH_NAMES = {
-  none: 'Smooth', dither: 'Dither', halftone: 'Halftone', ascii: 'ASCII', braille: 'Braille',
-  grain: 'Grain', scanlines: 'Scanlines', crt: 'CRT', glitch: 'Glitch', pixel: 'Pixel'
-}
 const PICKER_ORDER = ['none', 'dither', 'halftone', 'ascii', 'braille', 'pixel', 'crt', 'scanlines', 'glitch', 'grain']
 const SIZED = new Set(['dither', 'pixel', 'halftone', 'ascii', 'braille', 'scanlines', 'crt'])
-const PATTERNS = [['bayer2', 'Bayer 2'], ['bayer4', 'Bayer 4'], ['bayer8', 'Bayer 8'], ['noise', 'Blue noise']]
+const PATTERNS = ['bayer2', 'bayer4', 'bayer8', 'noise']
 const FINISH_BY_STYLE = Object.fromEntries(FINISHES.map(f => [f.style, f]))
 
 function startingColours(record) {
@@ -40,18 +37,11 @@ function startingFinish(record) {
 
 const sameFinish = (a, b) => a.style === b.style && a.pixel === b.pixel && a.pattern === b.pattern
 
-function finishWord(style) {
-  const name = FINISH_NAMES[style] || style
-  return name === name.toUpperCase() ? name : name.toLowerCase()
-}
-
-function autoLabel(record, coloursChanged, finishChanged, style) {
+function autoLabel(record, coloursChanged, finishChanged, style, tr) {
   if (record.source !== 'preset') return record.label
-  if (finishChanged && !coloursChanged) return `${record.label}, ${finishWord(style)}`
-  return `${record.label} (custom)`
+  if (finishChanged && !coloursChanged) return tr('editor.withFinish', { name: record.label, finish: tr(`editor.finishWords.${style}`) })
+  return tr('editor.custom', { name: record.label })
 }
-
-const sentence = text => text.charAt(0).toUpperCase() + text.slice(1) + '.'
 
 function asHex(text) {
   const raw = String(text || '').trim().toLowerCase()
@@ -60,12 +50,13 @@ function asHex(text) {
 }
 
 function Swatch({ disabled, label, onChange, onRemove, value }) {
+  const tr = useT()
   const [text, setText] = useState(value)
   useEffect(() => setText(value), [value])
   return (
     <div className="ae-sw">
       <input
-        aria-label={`${label}: pick a colour`}
+        aria-label={tr('editor.pick', { label })}
         className="ae-sw-pick"
         disabled={disabled}
         onChange={event => onChange(event.target.value.toLowerCase())}
@@ -74,7 +65,7 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
       />
       <span className="ae-sw-label">{label}</span>
       <sdk.Input
-        aria-label={`${label}: hex value`}
+        aria-label={tr('editor.hex', { label })}
         className="ae-sw-hex"
         disabled={disabled}
         onBlur={() => setText(value)}
@@ -87,7 +78,7 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
         value={text}
       />
       {onRemove ? (
-        <button aria-label={`Remove ${label.toLowerCase()}`} className="ae-sw-x" disabled={disabled} onClick={onRemove} type="button">
+        <button aria-label={tr('editor.remove', { label })} className="ae-sw-x" disabled={disabled} onClick={onRemove} type="button">
           <sdk.Codicon name="close" />
         </button>
       ) : null}
@@ -96,6 +87,7 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
 }
 
 function FinishPicker({ disabled, finish, onChange, start }) {
+  const tr = useT()
   const pick = style => {
     if (style === finish.style) return
     // Back to the theme's own finish keeps its own size and pattern; a new one starts from its defaults.
@@ -104,8 +96,8 @@ function FinishPicker({ disabled, finish, onChange, start }) {
   }
   return (
     <fieldset className="ae-ed-group" disabled={disabled}>
-      <legend className="ae-ed-legend">Finish</legend>
-      <div aria-label="Finish" className="ae-fin" role="group">
+      <legend className="ae-ed-legend">{tr('editor.finish')}</legend>
+      <div aria-label={tr('editor.finish')} className="ae-fin" role="group">
         {PICKER_ORDER.filter(style => FINISH_BY_STYLE[style]).map(style => (
           <button
             aria-pressed={finish.style === style}
@@ -113,18 +105,18 @@ function FinishPicker({ disabled, finish, onChange, start }) {
             disabled={disabled}
             key={style}
             onClick={() => pick(style)}
-            title={sentence(FINISH_BY_STYLE[style].description)}
+            title={tr(`editor.finishNotes.${style}`)}
             type="button"
           >
-            {FINISH_NAMES[style] || style}
+            {tr(`editor.finishes.${style}`)}
           </button>
         ))}
       </div>
       {SIZED.has(finish.style) ? (
         <label className="ae-fin-row">
-          <span className="ae-sw-label">Size</span>
+          <span className="ae-sw-label">{tr('editor.size')}</span>
           <input
-            aria-label="Finish size"
+            aria-label={tr('editor.finishSize')}
             className="ae-fin-range"
             disabled={disabled}
             max={24}
@@ -139,9 +131,9 @@ function FinishPicker({ disabled, finish, onChange, start }) {
       ) : null}
       {finish.style === 'dither' ? (
         <div className="ae-fin-row">
-          <span className="ae-sw-label">Pattern</span>
-          <div aria-label="Dither pattern" className="ae-fin" role="group">
-            {PATTERNS.map(([id, name]) => (
+          <span className="ae-sw-label">{tr('editor.pattern')}</span>
+          <div aria-label={tr('editor.ditherPattern')} className="ae-fin" role="group">
+            {PATTERNS.map(id => (
               <button
                 aria-pressed={finish.pattern === id}
                 className="ae-fin-opt"
@@ -150,7 +142,7 @@ function FinishPicker({ disabled, finish, onChange, start }) {
                 onClick={() => onChange({ ...finish, pattern: id })}
                 type="button"
               >
-                {name}
+                {tr(`editor.patterns.${id}`)}
               </button>
             ))}
           </div>
@@ -161,6 +153,7 @@ function FinishPicker({ disabled, finish, onChange, start }) {
 }
 
 function Editor({ base }) {
+  const tr = useT()
   const agent = sdk.useValue($agentHalf)
   const start = useMemo(() => startingColours(base), [base])
   const startFinish = useMemo(() => startingFinish(base), [base])
@@ -176,7 +169,7 @@ function Editor({ base }) {
 
   const coloursChanged = textChosen || JSON.stringify(colours) !== JSON.stringify(start)
   const finishChanged = !sameFinish(finish, startFinish)
-  const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style)
+  const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style, tr)
 
   const params = useMemo(() => {
     const out = { base: base.slug, background: colours.background, accent: colours.accent, scene_colors: colours.stops }
@@ -204,7 +197,7 @@ function Editor({ base }) {
           setError('')
           setStatus('ready')
         } else {
-          setError((out && out.error) || 'These colours could not be checked.')
+          setError((out && out.error) || tr('editor.checkFailed'))
           setStatus('error')
         }
       } catch {
@@ -239,7 +232,7 @@ function Editor({ base }) {
     const roll = randomHarmony({ background: start.background, accent: start.accent, stops: start.stops })
     setColours(current => ({ ...current, background: roll.background, accent: roll.accent, stops: roll.stops }))
     setTextChosen(false)
-    setHarmony(`${roll.label} colours around ${roll.hue}.`)
+    setHarmony(tr('editor.harmonyNote', { harmony: tr(`editor.harmonies.${roll.harmony}`), hue: tr(`editor.hues.${roll.hue}`) }))
   }
   const setStop = (index, hex) => set({ stops: colours.stops.map((stop, i) => (i === index ? hex : stop)) })
   const removeStop = index => set({ stops: colours.stops.filter((_, i) => i !== index) })
@@ -257,7 +250,7 @@ function Editor({ base }) {
       const out = await saveColours(params)
       if (out && out.ok) closeEditor()
       else {
-        setError((out && out.error) || 'The theme could not be saved.')
+        setError((out && out.error) || tr('editor.saveFailed'))
         setStatus('error')
       }
     } catch {
@@ -269,16 +262,16 @@ function Editor({ base }) {
   const changed = coloursChanged || finishChanged || label !== null
   const updating = Boolean(fresh && result.replaces)
   const banner = readOnly
-    ? 'Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save.'
+    ? tr('editor.needsAgent')
     : null
 
   return (
     <sdk.DialogContent banner={banner} bannerTone="warn" fitContent>
       <Styles />
       <sdk.DialogHeader>
-        <sdk.DialogTitle>Customise: {base.label}</sdk.DialogTitle>
+        <sdk.DialogTitle>{tr('editor.title', { name: base.label })}</sdk.DialogTitle>
         <sdk.DialogDescription>
-          Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move.
+          {tr('editor.desc')}
         </sdk.DialogDescription>
       </sdk.DialogHeader>
       <div className="ae-ed">
@@ -303,18 +296,18 @@ function Editor({ base }) {
               ))
             ) : status === 'ready' ? (
               <div className="ae-ed-note" data-tone="ok">
-                Readable as it is: nothing had to move.
+                {tr('editor.readable')}
               </div>
             ) : status === 'checking' && !readOnly ? (
               <div className="ae-ed-note" data-tone="quiet">
-                Checking readability...
+                {tr('editor.checking')}
               </div>
             ) : null}
           </div>
         </div>
         <div className="ae-ed-fields">
           <label className="ae-ed-name">
-            <span className="ae-ed-legend">Name</span>
+            <span className="ae-ed-legend">{tr('editor.name')}</span>
             <sdk.Input disabled={readOnly} maxLength={40} onChange={event => setLabel(event.target.value)} value={name} />
           </label>
           <sdk.Button
@@ -322,18 +315,18 @@ function Editor({ base }) {
             disabled={readOnly}
             onClick={randomize}
             size="sm"
-            title={`New colours for ${base.label} from one colour harmony, keeping its light and dark`}
+            title={tr('editor.rollTitle', { name: base.label })}
             variant="secondary"
           >
-            <sdk.Codicon name="sparkle" /> Randomize colours
+            <sdk.Codicon name="sparkle" /> {tr('editor.roll')}
           </sdk.Button>
           <fieldset className="ae-ed-group" disabled={readOnly}>
-            <legend className="ae-ed-legend">Theme</legend>
-            <Swatch disabled={readOnly} label="Background" onChange={hex => set({ background: hex })} value={colours.background} />
-            <Swatch disabled={readOnly} label="Accent" onChange={hex => set({ accent: hex })} value={colours.accent} />
+            <legend className="ae-ed-legend">{tr('editor.theme')}</legend>
+            <Swatch disabled={readOnly} label={tr('editor.background')} onChange={hex => set({ background: hex })} value={colours.background} />
+            <Swatch disabled={readOnly} label={tr('editor.accent')} onChange={hex => set({ accent: hex })} value={colours.accent} />
             <Swatch
               disabled={readOnly}
-              label={textChosen ? 'Text' : 'Text (automatic)'}
+              label={tr(textChosen ? 'editor.text' : 'editor.textAuto')}
               onChange={hex => {
                 setTextChosen(true)
                 set({ foreground: hex })
@@ -342,12 +335,12 @@ function Editor({ base }) {
             />
           </fieldset>
           <fieldset className="ae-ed-group" disabled={readOnly}>
-            <legend className="ae-ed-legend">Scene, calm to bright</legend>
+            <legend className="ae-ed-legend">{tr('editor.scene')}</legend>
             {colours.stops.map((stop, i) => (
               <Swatch
                 disabled={readOnly}
                 key={i}
-                label={`Scene colour ${i + 1}`}
+                label={tr('editor.sceneColour', { n: i + 1 })}
                 onChange={hex => setStop(i, hex)}
                 onRemove={colours.stops.length > MIN_STOPS ? () => removeStop(i) : null}
                 value={stop}
@@ -355,7 +348,7 @@ function Editor({ base }) {
             ))}
             {colours.stops.length < MAX_STOPS ? (
               <sdk.Button disabled={readOnly} onClick={addStop} size="sm" variant="ghost">
-                <sdk.Codicon name="add" /> Add a scene colour
+                <sdk.Codicon name="add" /> {tr('editor.addScene')}
               </sdk.Button>
             ) : null}
           </fieldset>
@@ -363,13 +356,13 @@ function Editor({ base }) {
       </div>
       <sdk.DialogFooter>
         <sdk.Button disabled={readOnly || !changed} onClick={reset} variant="ghost">
-          Reset
+          {tr('editor.reset')}
         </sdk.Button>
         <sdk.Button onClick={() => closeEditor()} variant="secondary">
-          Cancel
+          {tr('common.cancel')}
         </sdk.Button>
         <sdk.Button disabled={readOnly || status === 'saving' || status === 'error'} onClick={save}>
-          {status === 'saving' ? 'Saving...' : updating ? 'Update and apply' : 'Save and apply'}
+          {tr(status === 'saving' ? 'editor.saving' : updating ? 'editor.update' : 'editor.save')}
         </sdk.Button>
       </sdk.DialogFooter>
     </sdk.DialogContent>
