@@ -42,6 +42,10 @@ function mixHex(a, b, t) {
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(', ')})`
 }
 
+function rgba(hex, alpha) {
+  return `rgba(${hexToRgb(hex).join(', ')}, ${alpha})`
+}
+
 export function touchesFor(record, weather) {
   const own = (record && record.scene && record.scene.touches) || null
   if (own) return { chatbox: own.chatbox_snow !== false, frost: Boolean(own.frost), icicles: Boolean(own.icicles), garland: Boolean(own.garland), color: own.snow_color || '', full: true }
@@ -486,6 +490,23 @@ class Surface {
     gradient.addColorStop(1, c.shade)
     g.fillStyle = gradient
     g.fill()
+    g.save()
+    g.clip()
+    g.lineWidth = 1.1
+    g.strokeStyle = c.light ? rgba(c.edge, 0.35) : 'rgba(255,255,255,0.8)'
+    g.beginPath()
+    let pen = false
+    for (let i = 0; i < ledge.n; i++) {
+      if (h[i] < 0.9) {
+        pen = false
+        continue
+      }
+      if (!pen) g.moveTo(x(i), top(i) + 0.55)
+      else g.lineTo(x(i), top(i) + 0.55)
+      pen = true
+    }
+    g.stroke()
+    g.restore()
   }
 
   dispose() {
