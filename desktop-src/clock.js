@@ -30,3 +30,7 @@ export function readClock(date = new Date(), timeZone = '') {
   if (offset < -12) offset += 24
   return { ...p, hour, utc, offset, doy: dayOfYear(p.year, p.month, p.day) }
 }
+
+export function isWinter(clock) {
+  return clock.month === 12 || clock.month <= 2
+}
