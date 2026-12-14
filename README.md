@@ -99,7 +99,7 @@ Settings, Plugins, Aether, **Living scenes** has three positions, and it starts 
 - **Ambient** gives each scene weather and the time of day. Snow, rain or a storm comes on some days where the scene suits it (and from December to February, snow more often, unless you turn Seasonal weather off), and Earthrise turns to face where you are, lit by the real sun for your clock, with city lights on the night side.
 - **Reactive** also answers what Hermes is doing in the chat you are watching: you send and a gust passes through; while it thinks the scene surges (the temple's rays reach further, the aurora ripples, spiral arms wind into the black hole's disk, After Hours lights up floor by floor); a tool call sends a glint or a beacon across it; and the reply landing gets a flare (a lensing ripple, a sweep of light up the city, the sun warming over the temple).
 
-Every reaction is built into the scene, never laid over the text, and the readability floor holds through all of them.
+Every reaction is painted into the scene itself, behind the same glass as the rest of it, and settles back within a second or two.
 
 ![Event Horizon, After Hours and Hestia at rest, while Hermes thinks, while it answers and after the reply](docs/screenshots/living-reactions.png)
 
