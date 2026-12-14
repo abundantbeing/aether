@@ -25,6 +25,7 @@ import { CLICK_SLOTS, modeIndex } from './pointer.js'
 import { effectiveMotion, QUALITY } from './state.js'
 import { readClock } from './clock.js'
 import { life } from './life.js'
+import { surface } from './surface.js'
 import { pickWeather, WEATHER_KINDS } from './weather.js'
 
 const LAYER_ID = 'aether-backdrop'
@@ -124,6 +125,9 @@ const CSS = `
 #${LAYER_ID} > .aether-scene[data-ready] { opacity: 1; }
 #${LAYER_ID} > .aether-scene[data-leaving] { transition: none; }
 #${LAYER_ID} > canvas.aether-scene[data-crisp] { image-rendering: pixelated; }
+#${LAYER_ID} > .aether-surface {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
 #${LAYER_ID} > .aether-veil {
   position: absolute; inset: 0;
   /* Calm edges for the title bar and status bar (small, dimmer text), the focus area behind the
@@ -317,7 +321,10 @@ class Backdrop {
     this.clock = readClock()
     this.clockAt = 0
     this.weather = 'clear'
-    this.onResize = () => this.resize()
+    this.onResize = () => {
+      this.resize()
+      surface.resize()
+    }
     // Pointer reaction: the target follows the mouse; the drawn point eases toward it each frame, and
     // its strength fades out after a short rest so a reader's still cursor never warps the page. The
     // velocity is the eased point's own, so it dies as the point settles. Clicks go in a small ring
@@ -341,6 +348,7 @@ class Backdrop {
       if (this.layer) this.layer.toggleAttribute('data-paused', Boolean(this.settings && this.settings.pauseUnfocused) && !document.hasFocus())
     }
     this.onPointer = event => {
+      surface.pointer(event.clientX, event.clientY)
       this.pointerTarget = { x: event.clientX, y: event.clientY, at: performance.now() }
       if (this.pointerNow.x < 0) this.pointerNow = { x: event.clientX, y: event.clientY, s: 0, vx: 0, vy: 0 }
     }
@@ -349,6 +357,7 @@ class Backdrop {
   /** Listeners and timers go through ctx so the plugin host retires them on unload. */
   attach(ctx) {
     this.ctx = ctx
+    surface.attach(ctx)
   }
 
   show(record, settings) {
@@ -379,6 +388,7 @@ class Backdrop {
     this.clock = readClock()
     this.clockAt = performance.now()
     this.weather = settings.living === 'off' ? 'clear' : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false)
+    surface.configure(record, settings, this.weather)
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
     this.mode = modeIndex(settings, record.scene.engine)
     // Battery keeps the cheapest path: the pointer reaction stays, click rings do not.
@@ -409,8 +419,10 @@ class Backdrop {
         glint.className = 'aether-glint'
         frost.append(glint)
         this.layer.append(frost)
+        if (side === 'left') this.frostLeft = frost
       }
       document.body.prepend(this.layer)
+      surface.mount(this.layer, null, this.frostLeft)
       this.offResize = this.ctx ? this.ctx.addEventListener(window, 'resize', this.onResize) : null
       this.offPointer = this.ctx ? this.ctx.addEventListener(window, 'pointermove', this.onPointer, { passive: true }) : null
       this.offClick = this.ctx ? this.ctx.addEventListener(window, 'pointerdown', this.onClick, { passive: true, capture: true }) : null
@@ -476,8 +488,11 @@ class Backdrop {
     const motion = effectiveMotion(this.settings)
     const q = QUALITY[this.settings.quality] || QUALITY.balanced
     const speed = (this.record.scene.speed ?? 1) * (motion === 'calm' ? 0.45 : 1)
+    surface.moving = motion !== 'still'
     if (motion === 'still' || speed === 0) {
       this.paintOnce()
+      surface.step(0)
+      surface.draw()
       // An SVG with a finish is rasterised from an animating image; give it a moment to load.
       if (this.record.scene.engine === 'svg' && this.ctx) this.ctx.setTimeout(() => this.paintOnce(), 300)
       return
@@ -490,6 +505,8 @@ class Backdrop {
       this.time += dt * speed
       this.stepPointer(dt)
       this.stepLife(dt)
+      surface.step(dt)
+      surface.draw()
       if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute('data-ready', '')
     }, fps, Boolean(this.settings.pauseUnfocused))
   }
@@ -587,6 +604,7 @@ class Backdrop {
     if (this.offClick) this.offClick()
     if (this.offBlur) this.offBlur()
     if (this.offFocus) this.offFocus()
+    surface.dispose()
     document.documentElement.removeAttribute(ATTR)
     document.documentElement.removeAttribute(GLASS_ATTR)
     this.offResize = null
