@@ -268,7 +268,7 @@ float engine(vec2 p, float t) {
   float k = (a + t * 0.01) / 6.28318 * 180.0;
   float id = floor(k);
   float h = hash(vec2(id, 3.7));
-  float len = 0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3);
+  float len = (0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3)) * (1.0 + 0.45 * N_THINK);
   float line = 1.0 - smoothstep(0.05 + 0.05 * h, 0.14 + 0.06 * h, abs(fract(k) - 0.5));
   float r0 = R + 0.06;
   float reach = smoothstep(r0, r0 + 0.02, r) * (1.0 - smoothstep(r0 + len * 0.7, r0 + len, r));
