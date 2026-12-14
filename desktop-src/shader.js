@@ -35,6 +35,22 @@ uniform vec3 u_pointer;
 uniform float u_pmode;
 uniform vec2 u_pvel;
 uniform vec3 u_click0, u_click1, u_click2, u_click3;
+uniform vec4 u_life;
+uniform vec4 u_life2;
+uniform vec4 u_clock;
+uniform vec4 u_weather;
+#define L_SEND u_life.x
+#define L_THINK u_life.y
+#define L_TOOL u_life.z
+#define L_DONE u_life.w
+#define L_STREAM u_life2.x
+#define L_GUST u_life2.y
+#define L_FLASH u_life2.z
+#define L_TOOLX u_life2.w
+#define C_HOUR u_clock.x
+#define C_DECL u_clock.y
+#define C_OFFSET u_clock.z
+#define C_LIVING u_clock.w
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 

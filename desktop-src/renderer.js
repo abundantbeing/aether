@@ -59,6 +59,9 @@ export class SceneRenderer {
     this.pvel = [0, 0] // eased pointer velocity, field units per second
     this.clicks = new Float32Array(CLICK_SLOTS * 3).fill(0) // x, y, age (seconds) per slot
     for (let i = 0; i < CLICK_SLOTS; i++) this.clicks[i * 3 + 2] = 99
+    this.life = new Float32Array(8)
+    this.clock = new Float32Array([12, 0, 0, 0])
+    this.weather = new Float32Array(4)
     this.gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -107,7 +110,8 @@ export class SceneRenderer {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`aether link ${key}: ${gl.getProgramInfoLog(p)}`)
     const names = ['u_res', 'u_time', 'u_c0', 'u_c1', 'u_c2', 'u_c3', 'u_c4', 'u_n', 'u_scale', 'u_intensity',
       'u_density', 'u_seed', 'u_dir', 'u_cell', 'u_levels', 'u_pattern', 'u_glyphs', 'u_glyphCount', 'u_tex',
-      'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3']
+      'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3',
+      'u_life', 'u_life2', 'u_clock', 'u_weather']
     const loc = {}
     for (const n of names) loc[n] = gl.getUniformLocation(p, n)
     const entry = { program: p, loc, pos: gl.getAttribLocation(p, 'a_pos') }
@@ -203,6 +207,13 @@ export class SceneRenderer {
     gl.uniform3f(loc.u_click1, k[3], k[4], k[5])
     gl.uniform3f(loc.u_click2, k[6], k[7], k[8])
     gl.uniform3f(loc.u_click3, k[9], k[10], k[11])
+    const l = this.life
+    gl.uniform4f(loc.u_life, l[0], l[1], l[2], l[3])
+    gl.uniform4f(loc.u_life2, l[4], l[5], l[6], l[7])
+    const c = this.clock
+    gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3])
+    const w = this.weather
+    gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3])
     if (this.glyphTex && loc.u_glyphs) {
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, this.glyphTex)
@@ -258,6 +269,33 @@ export class SceneRenderer {
     this.clicks[i] = (x - cssW / 2) / h
     this.clicks[i + 1] = (cssH - y - cssH / 2) / h
     this.clicks[i + 2] = age
+  }
+
+  setLife(v, toolX) {
+    const l = this.life
+    l[0] = v.send
+    l[1] = v.think
+    l[2] = v.tool
+    l[3] = v.done
+    l[4] = v.stream
+    l[5] = v.gust
+    l[6] = v.flash
+    l[7] = toolX
+  }
+
+  setClock(hour, declination, offset, living) {
+    const c = this.clock
+    c[0] = hour
+    c[1] = declination
+    c[2] = offset
+    c[3] = living ? 1 : 0
+  }
+
+  setWeather(kind, density, wind) {
+    const w = this.weather
+    w[0] = kind
+    w[1] = density
+    w[2] = wind
   }
 
   dispose() {
