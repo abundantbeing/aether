@@ -539,6 +539,11 @@ float engine(vec2 p, float t) {
   float living = step(0.5, C_LIVING);
   float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
+  if (living > 0.5) {
+    float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;
+    vec3 sw = vec3(cos(C_DECL) * sin(ls), sin(C_DECL), cos(C_DECL) * cos(ls));
+    L = vec3(sw.x, sw.y * cA - sw.z * sA, sw.y * sA + sw.z * cA);
+  }
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
   v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.12 + 0.88 * smoothstep(-0.35, 0.55, side)) * 0.92;
@@ -574,7 +579,8 @@ float engine(vec2 p, float t) {
   vec2 dir = normalize(L.xy + vec2(0.0001));
   vec2 fp = c + dir * R;
   float fd = length(p - fp);
-  float flare = 1.0;
+  float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
+  float flare = graze;
   v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
   return clamp(v, 0.0, 1.0);
 }`,
