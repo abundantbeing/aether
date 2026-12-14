@@ -1084,7 +1084,7 @@ float field(vec2 sp) {
   interact(p, lift);
   p /= u_scale;
   float t = u_time + u_seed * 7.31;
-  float v = clamp(engine(p, t) + lift, 0.0, 1.0);
+  float v = clamp(weatherLayer(engine(p, t), p, t) + lift, 0.0, 1.0);
   return (u_invert > 0.5 ? 1.0 - v : v) * u_intensity;
 }
 `
