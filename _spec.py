@@ -51,6 +51,12 @@ ENGINES: Dict[str, Tuple[str, Dict[str, float]]] = {
     "marble": ("veined stone that slowly flows", {"speed": 0.4, "scale": 1.0, "intensity": 0.75, "density": 0.5}),
     "plasma": ("interfering colour waves, psychedelic", {"speed": 0.7, "scale": 1.0, "intensity": 0.8, "density": 0.5}),
     "svg": ("your own SVG scene animated with CSS (see the skill)", {"speed": 1.0, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "hearth": ("a fire in a stone hearth, warm light on the brick, embers rising", {"speed": 0.8, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "drift": ("a blizzard over layered ranges, made for light ink-on-paper themes", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "pines": ("a pine ridge over a snowfield under an aurora; density under 0.35 swaps the aurora for a low moon", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.6}),
+    "lanterns": ("gold lanterns rising over a sleeping town, a garland of lights across the sky", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "fireworks": ("fireworks over a city skyline at midnight", {"speed": 0.8, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "cabin": ("a pine grove with a cabin at its edge, its window lit, in soft ink; made for light themes", {"speed": 0.6, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
 }
 
 FINISHES: Dict[str, str] = {
