@@ -507,6 +507,17 @@ class Surface {
     }
     g.stroke()
     g.restore()
+    const t = performance.now() / 1000
+    g.fillStyle = c.rim
+    for (let i = 2; i < ledge.n - 2; i++) {
+      if (h[i] < 2 || hash(i, Math.floor(t * 2.2 + i * 0.37)) < 0.985) continue
+      const sx = x(i)
+      const sy = top(i) + 1
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(t * 9 + i)
+      g.fillRect(sx - 0.5, sy - 1.5, 1, 3)
+      g.fillRect(sx - 1.5, sy - 0.5, 3, 1)
+    }
+    g.globalAlpha = 1
   }
 
   dispose() {
