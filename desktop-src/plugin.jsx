@@ -24,8 +24,9 @@ import {
   updateSettings
 } from './state.js'
 import { refreshFromBase, wireCommunity } from './community.js'
-import { applyRecord, bindSync, registerThemes, sync, turnOff, wireSync } from './sync.js'
+import { applyRecord, bindSync, openSettings, registerThemes, sync, turnOff, wireSync } from './sync.js'
 import { wireLife } from './life.js'
+import { resumeSchedule, setSchedule, wireSchedule } from './schedule.js'
 import { ThemeCardDirective } from './ui/card.jsx'
 import { StatusChip } from './ui/chip.jsx'
 import { EditorHost } from './ui/editor.jsx'
@@ -138,6 +139,21 @@ function paletteCommands() {
         updateSettings({ motion: next })
         sdk.host.notify({ kind: 'info', title: 'Aether', message: `Motion: ${next}`, durationMs: 2500 })
       }
+    },
+    {
+      id: 'aether.schedule',
+      label: 'Aether: Theme schedule...',
+      keywords: ['time', 'day', 'night', 'morning', 'evening', 'auto', 'switch'],
+      run: () => {
+        setSchedule({ on: true })
+        openSettings()
+      }
+    },
+    {
+      id: 'aether.schedule-resume',
+      label: 'Aether: Resume the theme schedule',
+      keywords: ['time', 'schedule', 'resume'],
+      run: () => resumeSchedule()
     },
     {
       id: 'aether.describe',
