@@ -563,7 +563,7 @@ float engine(vec2 p, float t) {
   }
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.3 + 0.7 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * L_THINK);
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.3 + 0.7 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * N_THINK);
   if (d < 1.0) {
     float nz = sqrt(1.0 - d * d);
     vec3 n = vec3(q, nz);
@@ -599,28 +599,28 @@ float engine(vec2 p, float t) {
     float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.2 * (1.0 - day));
     float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
     float night = smoothstep(0.08, -0.14, light);
-    float wave = L_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - L_TOOL) * 3.2) * 2.2, 2.0));
+    float wave = N_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - N_TOOL) * 3.2) * 2.2, 2.0));
     float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
-    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.95 + 0.3 * L_THINK + 0.9 * wave);
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.95 + 0.3 * N_THINK + 0.9 * wave);
     float bolt = k > 2.5 ? L_FLASH * smoothstep(0.66, 0.8, cn) * smoothstep(0.78, 0.92, noise(w3.xz * 46.0 + floor(t * 7.0) * 3.1)) : 0.0;
-    float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * L_DONE);
+    float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * N_DONE);
     v = lit + dusk + cities + bolt * 0.6 + rim * 0.55 + 0.02;
   }
   vec2 dir = normalize(L.xy + vec2(0.0001));
   vec2 fp = c + dir * R;
   float fd = length(p - fp);
   float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
-  float flare = graze * (1.0 + 1.4 * L_DONE);
+  float flare = graze * (1.0 + 1.4 * N_DONE);
   v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
-  if (L_SEND > 0.001) {
-    float a = 1.0 - L_SEND;
+  if (N_SEND > 0.001) {
+    float a = 1.0 - N_SEND;
     vec2 head = vec2(-1.1 + a * 2.6, 0.44 - a * 0.22);
     vec2 back = normalize(vec2(-2.6, 0.22));
     vec2 rel = p - head;
     float along = dot(rel, back);
     float across = abs(rel.x * back.y - rel.y * back.x);
     float tail = step(0.0, along) * exp(-along * 7.0) * exp(-across * 260.0 / (1.0 + max(along, 0.0) * 6.0));
-    v += (exp(-length(rel) * 180.0) + 0.55 * tail) * smoothstep(0.0, 0.15, L_SEND);
+    v += (exp(-length(rel) * 180.0) + 0.55 * tail) * smoothstep(0.0, 0.15, N_SEND);
   }
   return clamp(v, 0.0, 1.0);
 }`,
