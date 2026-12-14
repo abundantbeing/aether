@@ -1005,9 +1005,9 @@ float rainfall(vec2 p, float t, float heavy) {
 
 float snowfall(vec2 p, float t, float dens) {
   float w = u_weather.z + L_GUST * 1.6;
-  float a = flakeLayer(p, t, 11.0, 0.1, w * 1.4, dens * 0.45, 5.0, 1.0);
-  float b = flakeLayer(p, t, 20.0, 0.06, w, dens, 0.0, 0.9) * 0.85;
-  float c = flakeLayer(p, t, 34.0, 0.035, w * 0.6, dens * 0.7, 11.0, 0.75) * 0.6;
+  float a = flakeLayer(p, t, 26.0, 0.1, w * 1.4, dens * 0.35, 5.0, 1.0);
+  float b = flakeLayer(p, t, 44.0, 0.06, w, dens * 0.35, 0.0, 0.9) * 0.85;
+  float c = flakeLayer(p, t, 70.0, 0.035, w * 0.6, dens * 0.25, 11.0, 0.75) * 0.6;
   return max(a, max(b, c));
 }
 
