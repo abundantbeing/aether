@@ -23,7 +23,8 @@ export const DEFAULT_SETTINGS = {
   sidebarGlass: true, // frosted glass behind the side panels
   quality: 'balanced', // battery | balanced | high
   toast: true,
-  living: 'off'
+  living: 'off',
+  touches: true
 }
 
 const presetMap = Object.fromEntries(PRESETS.map(r => [r.slug, r]))
