@@ -293,6 +293,16 @@ class Surface {
     const last = this.lastPointer
     this.lastPointer = { x, y, at: now }
     if (!this.active() || last.x < 0) return
+    const dt = Math.max(1, now - last.at)
+    const vx = (x - last.x) / dt
+    if (Math.abs(vx) > 0.6) {
+      const ledge = this.ledgeAt(x, y, 20)
+      if (ledge) {
+        const from = Math.min(last.x, x)
+        const to = Math.max(last.x, x)
+        for (let px = from; px <= to; px += 10) this.burst(ledge, px, 12, vx * 260)
+      }
+    }
   }
 
   step(dt) {
