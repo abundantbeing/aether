@@ -32,7 +32,7 @@ PRESET_SPECS: List[Dict[str, Any]] = [
     },
     {
         "name": "Aether",
-        "description": "Northern lights pouring over a mountain lake, mirrored in still water",
+        "description": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
         "background": "#03060f", "accent": "#5ef0b4", "secondary": "#7c8cff",
         "scene": {"engine": "aurora", "colors": ["#03060f", "#0b2340", "#1f7a6e", "#5ef0b4", "#d8fff0"],
                   "speed": 0.7, "intensity": 1.0},
