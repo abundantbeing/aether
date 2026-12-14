@@ -4,6 +4,7 @@
 import { useState } from 'react'
 
 import { sdk } from '../sdk.js'
+import { describe, useT } from '../i18n.js'
 
 import { $active, $settings, openEditor } from '../state.js'
 import { openSettings, turnOff } from '../sync.js'
@@ -12,17 +13,18 @@ import { Styles } from './styles.js'
 import { SLOT_NAMES, formatMinutes, resumeSchedule, scheduleNow } from '../schedule.js'
 
 function ScheduleLine({ settings, onResume }) {
+  const tr = useT()
   if (!settings.schedule || !settings.schedule.on) return null
   const now = scheduleNow()
-  const names = now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES
+  const names = (now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map(part => tr(`parts.${part.toLowerCase()}`))
   const next = names[(now.index + 1) % names.length]
   return (
     <div className="ae-pop-sched">
       <sdk.Codicon name="clock" />
-      <span>{now.held ? `Schedule paused until ${formatMinutes(now.end)}` : `${next} theme at ${formatMinutes(now.end)}`}</span>
+      <span>{now.held ? tr('chip.paused', { time: formatMinutes(now.end) }) : tr('chip.next', { part: next, time: formatMinutes(now.end) })}</span>
       {now.held ? (
         <sdk.Button onClick={onResume} size="sm" variant="ghost">
-          Resume
+          {tr('common.resume')}
         </sdk.Button>
       ) : null}
     </div>
@@ -30,6 +32,7 @@ function ScheduleLine({ settings, onResume }) {
 }
 
 export function StatusChip() {
+  const tr = useT()
   const active = sdk.useValue($active)
   const settings = sdk.useValue($settings)
   // controlled, so choosing an action closes the menu instead of leaving it over the gallery or the editor
@@ -42,7 +45,7 @@ export function StatusChip() {
   return (
     <sdk.Popover onOpenChange={setOpen} open={open}>
       <sdk.PopoverTrigger asChild>
-        <button aria-label={`Aether theme: ${active.label}`} className="ae-chip" type="button">
+        <button aria-label={tr('chip.aria', { name: active.label })} className="ae-chip" type="button">
           <Styles />
           <span className="ae-dot" data-on="" />
           {active.label}
@@ -51,23 +54,23 @@ export function StatusChip() {
       <sdk.PopoverContent align="end" side="top">
         <div className="ae-pop">
           <div className="ae-pop-title">{active.label}</div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--ui-text-secondary)' }}>{active.description}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ui-text-secondary)' }}>{describe(active, tr)}</div>
           <MotionControl compact />
           <StrengthControl />
           <ScheduleLine settings={settings} onResume={run(resumeSchedule)} />
           <div style={{ display: 'flex', gap: 6 }}>
             <sdk.Button onClick={run(() => openEditor(active.slug))} size="sm" variant="secondary">
-              Customise
+              {tr('common.customise')}
             </sdk.Button>
             <sdk.Button onClick={run(() => sdk.host.navigate('/aether'))} size="sm" variant="secondary">
-              Gallery
+              {tr('common.gallery')}
             </sdk.Button>
             <sdk.Button onClick={run(() => turnOff())} size="sm" variant="ghost">
-              Off
+              {tr('common.off')}
             </sdk.Button>
           </div>
           <sdk.Button className="ae-pop-settings" onClick={run(openSettings)} size="sm" variant="ghost">
-            <sdk.Codicon name="settings-gear" /> All Aether settings
+            <sdk.Codicon name="settings-gear" /> {tr('chip.allSettings')}
           </sdk.Button>
         </div>
       </sdk.PopoverContent>
