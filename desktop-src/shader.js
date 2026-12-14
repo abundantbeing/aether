@@ -624,7 +624,7 @@ float engine(vec2 p, float t) {
   vec2 fp = c + dir * R;
   float fd = length(p - fp);
   float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
-  float flare = graze * (1.0 + 1.4 * N_DONE);
+  float flare = graze + (1.5 + graze) * N_DONE;
   v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
   if (N_SEND > 0.001) {
     float a = 1.0 - N_SEND;
