@@ -3,6 +3,7 @@
 // Attributes are untrusted model output: an unknown name renders nothing.
 
 import { sdk } from '../sdk.js'
+import { describe, useT } from '../i18n.js'
 
 import { slugIn } from '../names.js'
 import { $catalog, $themeName } from '../state.js'
@@ -11,6 +12,7 @@ import { ScenePreview } from './preview.jsx'
 import { Styles } from './styles.js'
 
 export function ThemeCardDirective({ attrs }) {
+  const tr = useT()
   const catalog = sdk.useValue($catalog)
   const current = sdk.useValue($themeName)
   const slug = attrs && typeof attrs.name === 'string' ? attrs.name.trim() : ''
@@ -23,22 +25,22 @@ export function ThemeCardDirective({ attrs }) {
       <ScenePreview animate={on} record={record} />
       <div className="ae-inline-row">
         <strong style={{ fontSize: '0.875rem' }}>{record.label}</strong>
-        <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>{record.description}</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>{describe(record, tr)}</span>
       </div>
       <div className="ae-inline-row">
         {on ? (
           <sdk.Button onClick={() => undo(record.slug)} size="sm" variant="secondary">
-            Undo
+            {tr('common.undo')}
           </sdk.Button>
         ) : (
           <sdk.Button onClick={() => applyRecord(record, { origin: 'user' })} size="sm">
-            Apply
+            {tr('common.apply')}
           </sdk.Button>
         )}
         <sdk.Button onClick={() => sdk.host.navigate('/aether')} size="sm" variant="ghost">
-          Gallery
+          {tr('common.gallery')}
         </sdk.Button>
-        {on ? <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>On now</span> : null}
+        {on ? <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>{tr('common.onNow')}</span> : null}
       </div>
     </div>
   )
