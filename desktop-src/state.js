@@ -25,7 +25,8 @@ export const DEFAULT_SETTINGS = {
   toast: true,
   living: 'off',
   touches: true,
-  seasonal: true
+  seasonal: true,
+  schedule: null
 }
 
 const presetMap = Object.fromEntries(PRESETS.map(r => [r.slug, r]))
