@@ -361,6 +361,7 @@ class Surface {
     }
     this.stepParticles(dt)
     this.stepFrost(dt)
+    this.stepIcicles(dt, now)
   }
 
   stepLedge(ledge, dt) {
@@ -548,6 +549,21 @@ class Surface {
     }
   }
 
+  stepIcicles(dt, now) {
+    if (!this.touches.icicles || this.paneRight - this.paneLeft < 80) {
+      this.icicles = []
+      return
+    }
+    if (!this.icicles.length) {
+      for (let x = this.paneLeft + 14; x < this.paneRight - 14; x += 12 + Math.random() * 16) {
+        this.icicles.push({ x, max: 3 + Math.random() * 11, len: this.touches.full ? 2 + Math.random() * 6 : 0, w: 1.6 + Math.random() * 2.2, drip: Math.random() * 9 })
+      }
+    }
+    for (const c of this.icicles) {
+      c.len += (c.max - c.len) * Math.min(1, dt * 0.08)
+    }
+  }
+
   draw() {
     const g = this.g
     if (!g) return
@@ -578,6 +594,7 @@ class Surface {
       }
     }
     g.globalAlpha = 1
+    this.drawIcicles()
   }
 
   drawPile(ledge) {
@@ -663,6 +680,21 @@ class Surface {
     this.g.globalAlpha = this.colours.light ? 0.9 : 0.85
     this.g.drawImage(f.tmp, f.rect.left, f.rect.top)
     this.g.globalAlpha = 1
+  }
+
+  drawIcicles() {
+    if (!this.icicles.length) return
+    const g = this.g
+    g.fillStyle = this.colours.light ? 'rgba(150,170,210,0.85)' : 'rgba(220,235,255,0.75)'
+    for (const c of this.icicles) {
+      if (c.len < 0.5) continue
+      g.beginPath()
+      g.moveTo(c.x - c.w, this.bandTop)
+      g.lineTo(c.x + c.w, this.bandTop)
+      g.lineTo(c.x, this.bandTop + c.len)
+      g.closePath()
+      g.fill()
+    }
   }
 
   dispose() {
