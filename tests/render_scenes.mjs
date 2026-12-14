@@ -1,6 +1,5 @@
 // Renders arbitrary scenes to PNG for art direction: node tests/render_scenes.mjs <scenes.json> <out-dir> [w h time]
-// scenes.json: [{ "name": "...", "scene": { engine, colors, finish, ... }, "life": {...}, "clock": [hour, declination, offset],
-//   "weather": ["snow", density, wind], "time": 23.7 }, ...]
+// scenes.json: [{ "name": "...", "scene": { engine, colors, finish, ... } }, ...]
 import { build } from 'esbuild'
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
