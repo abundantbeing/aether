@@ -338,6 +338,7 @@ class Surface {
         for (let px = from; px <= to; px += 10) this.burst(ledge, px, 12, vx * 260)
       }
     }
+    if (this.frost) this.wipeFrost(x, y)
   }
 
   step(dt) {
@@ -526,6 +527,23 @@ class Surface {
     for (let i = 0; i < fr.v.length; i++) {
       const target = fr.target[i] * keep
       fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down)
+    }
+  }
+
+  wipeFrost(x, y) {
+    const f = this.frost
+    const sx = x - f.rect.left
+    const sy = y - f.rect.top
+    if (sx < -20 || sy < -20 || sx > f.rect.width + 20 || sy > f.rect.height + 20) return
+    const r = 4
+    const ci = Math.floor(sx / f.cs)
+    const cj = Math.floor(sy / f.cs)
+    for (let j = cj - r; j <= cj + r; j++) {
+      for (let i = ci - r; i <= ci + r; i++) {
+        if (i < 0 || j < 0 || i >= f.cols || j >= f.rows) continue
+        const d = Math.hypot(i - ci, j - cj) / r
+        if (d < 1) f.v[j * f.cols + i] *= d * d
+      }
     }
   }
 
