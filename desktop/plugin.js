@@ -2,7 +2,7 @@
 import * as sdk from "@hermes/plugin-sdk";
 
 // desktop-src/plugin.jsx
-import { useEffect as useEffect4 } from "react";
+import { useEffect as useEffect5 } from "react";
 
 // desktop-src/pointer.js
 var POINTER_MODES = [
@@ -32,22 +32,105 @@ var AUTO = {
   dunes: "wind",
   streaks: "wind"
 };
-function autoMode(engine) {
-  return AUTO[engine] || "lens";
+function autoMode(engine2) {
+  return AUTO[engine2] || "lens";
 }
 function pointerChoice(settings) {
   if (!settings || settings.pointer === false || settings.pointerMode === "off") return "off";
   return POINTER_CHOICES.some((c) => c.id === settings.pointerMode) ? settings.pointerMode : "auto";
 }
-function modeIndex(settings, engine) {
+function modeIndex(settings, engine2) {
   const choice = pointerChoice(settings);
   if (choice === "off") return -1;
-  const id = choice === "auto" ? autoMode(engine) : choice;
+  const id = choice === "auto" ? autoMode(engine2) : choice;
   const mode = POINTER_MODES.find((m) => m.id === id) || POINTER_MODES[0];
   return mode.index;
 }
 var CLICK_SLOTS = 4;
 var CLICK_LIFE = 2.4;
+
+// desktop-src/earth.generated.js
+var EARTH_SIZE = [1024, 512];
+var EARTH_LAND = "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AP8ALQICFv8A/wCaCRkA/wArAQEEART/AP8AmQsZAP8ALgEBFP8A/wCaCxoA/wAtEAEE/wD/AJsMGgD/ACsEARH/AP8AnAwaAP8AKwIBE/8A/wCdAQEHHAD/ACoBAQcBDf8A/wChAx4A/wAuFf8AKgH/AHIBIgD/AC4Y/wD/AL0A/wAuGP8A/wC9AP8AKwEEFf8A/wC+AP8AKhr/AP8AvwD/ACoBAhX/AIQB/wA8AP8AKgQBEv8AhgH/ADsA/wAqF/8AhQP/ADoA/wAqAwEFAQz/AP8AwwD/ACsBARH/AP8AxQD/ACwBAQ//AP8AxgD/ACwQ/wD/AJ8BJwD/AC0P/wD/AMcA/wAvDhgDAQT/AP8ApgD/ACsBAQECAgEKFgEBAgED/wD/AKgA/wAsAQEQ/wD/AMUA/wAuBAMFAQH/AP8AxwD/ADABAQMCAQEG/wD/AMQA/wAwBwIF/wD/AMUA/wAwAwEDBAX/AP8AwwD/ADIBAQIBAgEH/wD/AMIA/wA2AQEBAQEBB1UC/wD/AGkA/wA2ElIB/wD/AGgA/wA3AgEEAQP/AP8AwQD/ADsBAQL/AP8AxAD/AEEB/wD/AMEA/wD/AP8A/wAEAP8A/wD/AP8ABAD/AP8A/wD/AAQA/wD/AP8A/wAEAP8A/wD/AP8ABAD/AP8A/wD/AAQA/wD/AP8A/wAEAP8A/wD/AP8ABAD/AP8A/wD/AAQA/wD/AP8A/wAEAP8A/wD/AP8ABAD/AP8A/wD/AAQA/wD/AP8A/wAEAP8AfwH/AP8AgwD/AP8A/wD/AAQA/wD/AP8A/wAEAP8A/wD/AP8ABAD/AFoC/wD/AKcA/wBXAf8A/wCrAP8A/wD/AP8ABAD/AGAB/wD/AKIA/wBbBAIB/wD/AKEA/wBYAwEC/wD/AKUA/wBPAQQGAgL/AP8ApQD/AEsCBQQBAQEBBAH/AP8ApAD/AEwBAQb/AP8ArwD/AEsH/wDUAdsA/wBFAQUG/wDOA+AA/wBJB/8ASQWHAhkFvQD/AEYGAQICAQEB/wA/D38NDwouCwIDfQD/AEQBAQUDAf8AQhRPARAHAgQBCAIXCA4YAQMFCBxzAP8APgIEBf8ARAEEEFdREw8GJQICZwD/AD0CAgf/AD4CBhxGVgMLAkc5ASsA/wA9AQICAQT/AD0FAQEBMDCwAgRgAP8AQgX/ADdKHb9eAP8AQwX/ADJPGcQJAQcBSgD/AEIHAgH/ABQDE1IZzwEDAwNIAP8ANAYIC/8AEgMRVRffRAD/ADIBAgYDEQEB/wAPBg1TFus7AP8AKwEJBwIR3wIvCwECBFUNAQTwOQD/ACsCCQcCErMBIAElAg8TAVEP+jcA/wA3BwIRngEHAhABAwEICAYPAgIHAwQBDnIHAQH8AwMwAP8AKQYKBQMQmgIBAwcDEC0FCgh2CP8CECMA/wAxDgISkQMEBRTACP8AFSEA/wAtEgIRjAoDFALBCv8AGQEBGwDhAgMDAwM7BAIBBQgEDpHfCf8AHhoA4QsBA0QCAgUFEY3fBAEC/wAfHADxAggDNAcIEX8BCuMD/wAgHwDaAx8CAgUkBBEWhOYD/wAZAQkdAJYDQxIBDgEKAgMMAQEECQQBAQcbAgF//wD/AAwkAJYGQAIHLQcMBQEDJXIBC/8A/wAGAQIoAJoFBAcCAQYCBAMicnMCEf8A/wABKwCJAQoBDgQSAwYEGnNyAQkDAv8A/wAEKgB/AhUBEhMGBB1pAQN9/wD/AAQDAS0AfEgiZn//AP8ABTIAcW8Ba4D/AP8AAzMAZeJ0/wD/ABUyAFoBAgEC4HT/AP8AHDIAWAMD3HP/AP8AJDEAVwIJwoX/AP8AKDEAPgIDBhABCMR9/wD/ADAvAD4UCNRw/wD/ADUICR4APdsHEUgGHv8A/wA5LQBIygILVQ8X/wD/ADoDAgEEJABEzgUNGAUwEhb/AP8ANAEMAQIlAC4GEs8iBzMTF/8A/wAzNAAtCxjJAwEXBwMDLxUTBwv/AP8AITcAMgkc0Q0EBgUsFh0CCP8A/wAcOQBIAhDLHgINBBcXJQES/wD/AA83AFTUGgINBREYKf8A/wAdPQBY0gsCEQIDCQ8OKP8A/wAwNwBP71EHAf8A/wA0NwAuBg//AAJG/wD/AEI2AEr7Qv8A/wBJMgA+AQr8JxEI/wD/AE4vAE3/AAQTGQT/AP8ATQYFKgBI/wAID/8A/wB/JQAXCCH/ABMI/wD/AIchAB8TBAMD/wD/AP8ArhkALP8A/wD/AMkOACz/AP8A/wDVAgAAGBj/AP8A/wDTAAAxEP8A/wD/AMIAAP8A/wD/AP8ABAAA/wD/AP8A/wAEAAD/AP8A/wD/AAQAAP8A/wD/AP8ABAAA/wD/AP8A/wAEAAD/AP8A/wD/AAQAAP8A/wD/AP8ABAAA/wD/AP8A/wAEAAD/AP8A/wD/AAQAAP8A/wD/AP8ABAAA/wD/AP8A/wAEAAD/AP8A/wD/AAQAAP8A/wD/AP8ABAAA/wD/AP8A/wAEAA==";
+var EARTH_CITIES = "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";
+
+// desktop-src/earth.js
+var cached = null;
+function decode(text) {
+  const raw = atob(text);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function unpackLand(w, h) {
+  const runs = decode(EARTH_LAND);
+  const land = new Uint8Array(w * h);
+  let at = 0;
+  for (let row = 0; row < h; row++) {
+    let col = 0;
+    let cur = 0;
+    for (; ; ) {
+      const n = runs[at++];
+      if (n === 0 && col >= w) break;
+      if (n === void 0) break;
+      for (let k = 0; k < n && col < w; k++) land[row * w + col++] = cur;
+      cur ^= 1;
+    }
+  }
+  return land;
+}
+function seeded(i, k) {
+  let h = Math.imul(i * 374761393 + k * 668265263, 1274126177);
+  h ^= h >>> 13;
+  h = Math.imul(h, 1103515245);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+function spreadCities(w, h, land) {
+  const glow = new Float32Array(w * h);
+  const add = (x, y, a) => {
+    const ix = (Math.round(x) % w + w) % w;
+    const iy = Math.round(y);
+    if (iy < 0 || iy >= h) return;
+    glow[iy * w + ix] = Math.min(1, glow[iy * w + ix] + a);
+  };
+  const bytes = decode(EARTH_CITIES);
+  const sx = w / 256;
+  const sy = h / 256;
+  for (let i = 0; i + 2 < bytes.length; i += 3) {
+    const cx = bytes[i] * sx;
+    const cy = bytes[i + 1] * sy;
+    const m = bytes[i + 2];
+    const r = m + 1;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const d = dx * dx + dy * dy;
+        if (d <= r * r) add(cx + dx, cy + dy, (0.2 + 0.15 * m) * Math.exp(-d / (m + 0.6)));
+      }
+    }
+    for (let k = 0; k < m * 9; k++) {
+      const tx = cx + (seeded(i, k) - 0.5) * 9 * m;
+      const ty = cy + (seeded(k, i) - 0.5) * 5 * m;
+      const ix = (Math.round(tx) % w + w) % w;
+      const iy = Math.round(ty);
+      if (iy >= 0 && iy < h && land[iy * w + ix]) add(tx, ty, 0.22);
+    }
+  }
+  return glow;
+}
+function earthPixels() {
+  if (cached) return cached;
+  const [w, h] = EARTH_SIZE;
+  const land = unpackLand(w, h);
+  const glow = spreadCities(w, h, land);
+  const data = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    data[i * 4] = land[i] * 255;
+    data[i * 4 + 1] = Math.round(glow[i] * 255);
+    data[i * 4 + 3] = 255;
+  }
+  cached = { width: w, height: h, data };
+  return cached;
+}
 
 // desktop-src/shader.js
 var VERTEX = `
@@ -71,6 +154,27 @@ uniform vec3 u_pointer;
 uniform float u_pmode;
 uniform vec2 u_pvel;
 uniform vec3 u_click0, u_click1, u_click2, u_click3;
+uniform vec4 u_life;
+uniform vec4 u_life2;
+uniform vec4 u_clock;
+uniform vec4 u_weather;
+uniform vec4 u_react;
+#define L_SEND u_life.x
+#define L_THINK u_life.y
+#define L_TOOL u_life.z
+#define L_DONE u_life.w
+#define L_STREAM u_life2.x
+#define L_GUST u_life2.y
+#define L_FLASH u_life2.z
+#define L_TOOLX u_life2.w
+#define C_HOUR u_clock.x
+#define C_DECL u_clock.y
+#define C_OFFSET u_clock.z
+#define C_LIVING u_clock.w
+#define N_SEND (u_react.x < 0.5 ? L_SEND : 0.0)
+#define N_THINK (u_react.y < 0.5 ? L_THINK : 0.0)
+#define N_TOOL (u_react.z < 0.5 ? L_TOOL : 0.0)
+#define N_DONE (u_react.w < 0.5 ? L_DONE : 0.0)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -146,6 +250,17 @@ float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 float bayer2s(vec2 a) { return bayer2(a); }
 float ign(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
+
+float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
+  float yy = p.y + t * speed;
+  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
+  vec2 g = vec2(xx, yy) * cells;
+  vec2 id = floor(g);
+  if (hash(id + seed) > dens) return 0.0;
+  vec2 c = vec2(0.2) + 0.6 * vec2(hash(id + seed + 3.1), hash(id + seed + 7.7));
+  float r = (0.08 + 0.1 * hash(id + seed + 1.3)) * rad;
+  return smoothstep(r, r * 0.55, length(fract(g) - c));
+}
 `;
 var ENGINE_SRC = {
   radiance: `
@@ -270,13 +385,13 @@ float engine(vec2 p, float t) {
   float k = (a + t * 0.01) / 6.28318 * 180.0;
   float id = floor(k);
   float h = hash(vec2(id, 3.7));
-  float len = 0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3);
+  float len = (0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3)) * (1.0 + 0.45 * N_THINK);
   float line = 1.0 - smoothstep(0.05 + 0.05 * h, 0.14 + 0.06 * h, abs(fract(k) - 0.5));
   float r0 = R + 0.06;
   float reach = smoothstep(r0, r0 + 0.02, r) * (1.0 - smoothstep(r0 + len * 0.7, r0 + len, r));
   float sheaf = 0.4 + 0.9 * smoothstep(0.45, 0.95, noise(vec2(a * 2.6, 1.7 + t * 0.02)));
   float shimmer = 0.6 + 0.4 * sin(t * (0.4 + h) + h * 30.0);
-  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h), 0.74);
+  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h) * (1.0 + 0.8 * N_THINK), 0.74 + 0.14 * N_THINK);
 
   // An astrolabe circle with fine ticks, two small bodies on slow orbits.
   float rO = R + 0.19;
@@ -342,7 +457,7 @@ float engine(vec2 p, float t) {
     cov = max(cov, c);
   }
   // Entablature and pediment, lifted on the light.
-  float L = 0.034 + 0.006 * sin(t * 0.4);
+  float L = 0.034 + 0.006 * sin(t * 0.4) + 0.016 * N_SEND;
   float yA = 0.078 + L;
   float c = 1.0 - smoothstep(-px, px, tBox(q, vec2(0.0, yA + 0.011), vec2(0.225, 0.011)));
   stone = mix(stone, 0.08 + 0.5 * exp(-abs(q.y - yA) * 900.0) + 0.4 * exp(-abs(q.y - yA - 0.022) * 900.0) + 0.2 * exp(-abs(q.y - yA - 0.011) * 900.0), c);
@@ -364,10 +479,11 @@ float engine(vec2 p, float t) {
   float emblem = length(q - vec2(0.0, yP + 0.024));
   float pedVal = 0.08 + 0.1 * smoothstep(0.7, 1.0, 0.5 + 0.5 * sin((q.x + q.y) * 640.0)) + 0.5 * exp(-abs(inner) * 800.0)
     + 0.6 * (1.0 - smoothstep(0.007, 0.0085, emblem)) + 0.4 * exp(-abs(emblem - 0.012) * 1600.0);
+  pedVal += N_TOOL * 0.7 * exp(-abs(q.x + 0.26 - 0.52 * fract(t * 0.45)) * 70.0) * exp(-abs(inner) * 300.0);
   stone = mix(stone, pedVal, c);
   cov = max(cov, c);
   v = mix(v, stone, cov);
-  v += 0.1 * exp(-r * 4.0);
+  v += 0.1 * exp(-r * 4.0) + 0.32 * N_DONE * exp(-r * 5.0);
 
   // Feathers drifting down past the temple, swaying as they fall.
   for (int f = 0; f < 5; f++) {
@@ -514,7 +630,9 @@ float disk(vec2 q, float t) {
   float swirl = fbm(vec2(rd * 10.0, a * 2.0 + t * 0.9 / (rd + 0.15)));
   float lanes = 0.5 + 0.5 * sin(rd * 120.0 + swirl * 7.0);
   float heat = pow(1.0 - clamp((rd - inner) / (outer - inner), 0.0, 1.0), 1.7);
-  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes);
+  float arms = pow(0.5 + 0.5 * sin(a * 2.0 - log(rd + 0.02) * 7.0 - t * 2.4), 6.0);
+  float hot = exp(-length(q - vec2(cos(t * 1.9), sin(t * 1.9)) * (inner + 0.07)) * 16.0);
+  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes) * (1.0 + 0.85 * N_THINK * arms) + band * 1.8 * N_TOOL * hot;
 }
 float engine(vec2 p, float t) {
   vec2 c = vec2(0.3, 0.04);
@@ -523,7 +641,7 @@ float engine(vec2 p, float t) {
   float la = atan(q.y, q.x);
   float rs = 0.12;
   vec2 bent = q * (1.0 + rs * rs * 1.8 / max(r * r, 0.0004));
-  float v = 0.03 + 0.6 * stars(bent + c, 36.0, t, 6.0, 0.3);
+  float v = mix(0.03, 0.0, step(0.5, C_LIVING)) + 0.6 * stars(bent + c, 36.0, t, 6.0, mix(0.3, 0.2, step(0.5, C_LIVING)));
   // The far side of the disk, bent by gravity into a thin ring over and under the shadow.
   float ringR = 0.15 + max(r - rs * 1.12, 0.0) * 3.2;
   float ring = disk(vec2(cos(la), sin(la)) * ringR, t);
@@ -537,40 +655,107 @@ float engine(vec2 p, float t) {
   float visible = q.y < 0.0 ? 1.0 : step(rs * 1.02, r);
   v = max(v, front * visible * 1.15);
   v += 0.1 * exp(-r * 5.0) * (1.0 - smoothstep(rs * 0.98, rs * 1.02, r) * 0.0);
+  float wave = rs * 1.1 + (1.0 - N_DONE) * 0.9;
+  v += 0.4 * N_DONE * exp(-abs(r - wave) * 38.0) * smoothstep(rs, rs * 1.2, r);
+  if (N_SEND > 0.001) {
+    vec2 head = c + vec2(-0.9, 0.35) * pow(N_SEND, 1.6);
+    v += smoothstep(0.0, 0.2, N_SEND) * (exp(-length(p - head) * 160.0) + 0.3 * exp(-length(p - head) * 40.0));
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   planet: `
+#define NO_WEATHER_LAYER
+vec2 earthAt(vec2 ll) {
+  vec2 uv = vec2(fract(ll.x / 6.2831853 + 0.5), clamp(0.5 - ll.y / 3.1415927, 0.002, 0.998));
+  return texture2D(u_tex, uv).rg;
+}
+
 float engine(vec2 p, float t) {
   vec2 c = vec2(-0.12, -1.06);
   float R = 0.93;
   vec2 q = (p - c) / R;
   float d = length(q);
+  float tilt = -0.32;
+  float cA = cos(tilt);
+  float sA = sin(tilt);
+  float living = step(0.5, C_LIVING);
+  float k = u_weather.x;
+  float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
-  float v = 0.03 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.2, d);
-  float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 26.0) * step(1.0, d) * (0.2 + 0.8 * smoothstep(-0.3, 0.6, side)) * 0.95;
-  if (d < 1.0) {
-    vec3 n = vec3(q, sqrt(1.0 - d * d));
-    float rot = t * 0.01;
-    vec3 s = vec3(n.x * cos(rot) + n.z * sin(rot), n.y, -n.x * sin(rot) + n.z * cos(rot));
-    vec2 uv = vec2(atan(s.x, s.z), asin(s.y)) * 1.6;
-    float land = smoothstep(0.48, 0.56, fbm(uv * 1.3 + 3.0));
-    float cloud = smoothstep(0.5, 0.8, fbm(uv * 2.2 + vec2(t * 0.012, 0.0)));
-    float light = dot(n, L);
-    float day = smoothstep(-0.05, 0.25, light);
-    float surface = mix(0.16, 0.3, land) + 0.45 * cloud;
-    float lit = surface * (0.3 + 0.7 * max(light, 0.0)) * day;
-    vec2 cell = floor(uv * 60.0);
-    float city = land * step(0.82, hash(cell)) * smoothstep(0.1, -0.15, light) * (0.6 + 0.4 * sin(t + hash(cell) * 9.0));
-    float rim = pow(1.0 - n.z, 3.0) * (0.35 + 0.65 * smoothstep(-0.2, 0.5, light));
-    v = lit + city * 0.7 + rim * 0.6 + 0.02;
+  if (living > 0.5) {
+    float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;
+    vec3 sw = vec3(cos(C_DECL) * sin(ls), sin(C_DECL), cos(C_DECL) * cos(ls));
+    L = vec3(sw.x, sw.y * cA - sw.z * sA, sw.y * sA + sw.z * cA);
+    float lz = max(L.z, -0.42);
+    vec2 lxy = L.xy / max(length(L.xy), 0.0001);
+    if (length(L.xy) < 0.0001) lxy = vec2(0.6, 0.8);
+    L = vec3(lxy * sqrt(1.0 - lz * lz), lz);
   }
-  vec2 fp = c + normalize(L.xy) * R;
+  float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
+  float side = dot(normalize(vec3(q, 0.0001)), L);
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.3 + 0.7 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * N_THINK);
+  if (d < 1.0) {
+    float nz = sqrt(1.0 - d * d);
+    vec3 n = vec3(q, nz);
+    float wy = q.y * cA + nz * sA;
+    float wz = -q.y * sA + nz * cA;
+    float lat = asin(clamp(wy, -1.0, 1.0));
+    float lon = atan(q.x, wz) + lon0;
+    vec3 w3 = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.008;
+    vec2 e = earthAt(vec2(lon, lat) + jitter);
+    float land = smoothstep(0.3, 0.7, e.x);
+    float light = dot(n, L);
+    float day = smoothstep(-0.08, 0.22, light);
+    float relief = fbm(w3.xz * 7.0 + w3.y * 4.0);
+    float ice = smoothstep(1.12, 1.22, abs(lat));
+    if (k > 0.5 && k < 1.5) ice = max(ice, smoothstep(0.88, 1.02, abs(lat)) * mix(0.55, 1.0, land));
+    float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
+    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
+    float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
+    ground = mix(ground, 0.72, ice);
+    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : 0.0);
+    float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
+    if (k > 1.5) {
+      vec2 cy = vec2(w3.x - 0.25, w3.y - 0.52);
+      float r = length(cy);
+      float an = atan(cy.y, cy.x);
+      cn = max(cn, (0.4 + 0.3 * sin(an * 2.0 - r * 16.0 + t * 0.4)) * exp(-r * (k > 2.5 ? 5.0 : 7.0)) + 0.35 * exp(-r * 9.0));
+    }
+    float cloud = smoothstep(0.52 - cov, 0.8 - cov, cn);
+    vec3 h = normalize(L + vec3(0.0, 0.0, 1.0));
+    float glint = (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * pow(max(dot(n, h), 0.0), 70.0) * 0.45;
+    float surface = max(ground * (1.0 - 0.3 * cloud), 0.84 * cloud) + glint;
+    float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.2 * (1.0 - day));
+    float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
+    float night = smoothstep(0.08, -0.14, light);
+    float wave = N_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - N_TOOL) * 3.2) * 2.2, 2.0));
+    float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (1.25 + 0.35 * N_THINK + 0.9 * wave) + 0.18 * smoothstep(0.2, 0.9, e.y) * night * exp(-d * d * 1.5);
+    float bolt = k > 2.5 ? L_FLASH * smoothstep(0.66, 0.8, cn) * smoothstep(0.78, 0.92, noise(w3.xz * 46.0 + floor(t * 7.0) * 3.1)) : 0.0;
+    float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 0.5 * N_DONE);
+    v = lit + dusk + cities + bolt * 0.6 + rim * 0.55 + 0.02;
+  }
+  vec2 dir = normalize(L.xy + vec2(0.0001));
+  vec2 fp = c + dir * R;
   float fd = length(p - fp);
-  v += 0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0);
+  float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
+  float flare = graze * (1.0 + 1.4 * N_DONE);
+  v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
+  if (N_SEND > 0.001) {
+    float a = 1.0 - N_SEND;
+    vec2 head = vec2(-1.1 + a * 2.6, 0.44 - a * 0.22);
+    vec2 back = normalize(vec2(-2.6, 0.22));
+    vec2 rel = p - head;
+    float along = dot(rel, back);
+    float across = abs(rel.x * back.y - rel.y * back.x);
+    float tail = step(0.0, along) * exp(-along * 7.0) * exp(-across * 260.0 / (1.0 + max(along, 0.0) * 6.0));
+    v += (exp(-length(rel) * 180.0) + 0.55 * tail) * smoothstep(0.0, 0.15, N_SEND);
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   skyline: `
+#define SNOW_V 0.42
 float engine(vec2 p, float t) {
   float street = -0.3;
   float y = p.y;
@@ -590,6 +775,9 @@ float engine(vec2 p, float t) {
     float fx = fract(bx);
     float h = street + 0.07 + 0.05 * (2.0 - fi) + (0.42 - fi * 0.09) * pow(hash(vec2(bid, fi)), 1.2);
     float spire = step(0.8, hash(vec2(bid, fi + 9.0))) * step(abs(fx - 0.5), 0.06) * 0.08;
+    float tipY = h + 0.08 * step(0.8, hash(vec2(bid, fi + 9.0)));
+    float beacon = (N_TOOL * step(0.5, fract(t * 1.6 + hash(vec2(bid, fi)) * 0.5)) + N_DONE) * step(1.5, fi + step(0.8, hash(vec2(bid, fi + 9.0))) * 2.0);
+    v = max(v, beacon * 0.95 * exp(-length(vec2((fx - 0.5) * w * 1.2, y - tipY - 0.006)) * 260.0));
     if (y < h + spire) {
       float tone = 0.2 - fi * 0.075;
       vec2 wc = vec2(fx * 4.0, (y - street) * (60.0 + fi * 18.0));
@@ -597,6 +785,7 @@ float engine(vec2 p, float t) {
       vec2 wf = fract(wc);
       float win = step(0.22, wf.x) * step(wf.x, 0.78) * step(0.28, wf.y) * step(wf.y, 0.78) * step(y, h - 0.01);
       float on = step(0.66, hash(wid + bid * 13.0 + fi));
+      on = max(on, N_THINK * step(wid.y, mod(t * 7.0 + hash(vec2(bid, fi)) * 8.0, 34.0)) * step(0.45, hash(wid + bid * 5.0 + fi)));
       float warm = step(0.5, hash(wid + bid * 7.0));
       float flick = 0.9 + 0.1 * sin(t * 0.4 + hash(wid) * 40.0);
       float lit = win * on * flick * mix(0.62, 0.72, warm) * (0.75 + 0.12 * fi);
@@ -604,7 +793,8 @@ float engine(vec2 p, float t) {
       float sy = street + 0.04 + 0.12 * hash(vec2(bid, 3.0));
       float tube = (1.0 - smoothstep(0.02, 0.05, abs(fx - 0.82))) * step(abs(y - sy - 0.07), 0.07);
       float pulse = 0.75 + 0.25 * step(0.25, fract(t * 0.25 + hash(vec2(bid, 1.0))));
-      v = max(tone + lit, sign * tube * pulse * 0.95);
+      float sweep = N_DONE * exp(-abs(y - street - (1.0 - N_DONE) * 0.75) * 22.0) * win * 0.85;
+      v = max(tone + lit + sweep, sign * tube * max(pulse, N_SEND) * 0.95);
       v *= 0.55 + 0.45 * step(0.04, fx) * step(fx, 0.96);
     }
   }
@@ -694,19 +884,26 @@ float curtains(vec2 p, float t) {
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float x = p.x * (0.9 + 0.25 * fi) + fi * 1.7;
-    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
+    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi + N_SEND * 1.4) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
     float d = p.y - y0;
     float curtain = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.0 + fi * 1.2));
-    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * 0.3));
-    float edge = exp(-abs(d) * 40.0) * 0.55;
-    v += (curtain * rays + edge) * (0.85 - 0.2 * fi);
+    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * (0.3 + 1.4 * N_THINK)));
+    float fold = N_TOOL * exp(-pow((p.x + 1.2 - 2.4 * fract(t * 0.35 + fi * 0.13)) * 6.0, 2.0));
+    float edge = exp(-abs(d) * 40.0) * (0.55 + 0.5 * N_THINK + 0.9 * fold);
+    v += (curtain * rays * (1.0 + 0.6 * fold) + edge) * (0.85 - 0.2 * fi) * (1.0 + 0.45 * N_DONE);
   }
   return v;
 }
+float darkness() {
+  if (C_LIVING < 0.5) return 1.0;
+  float h = C_HOUR;
+  return clamp(max(smoothstep(17.0, 20.5, h), smoothstep(7.5, 4.5, h)), 0.0, 1.0);
+}
 float sky(vec2 p, float t) {
-  float v = 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y);
-  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y);
-  return v + curtains(p, t);
+  float dark = darkness();
+  float v = mix(0.16 + 0.12 * smoothstep(-0.2, 0.5, p.y), 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y), dark);
+  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y) * dark;
+  return v + curtains(p, t) * mix(0.28, 1.0, dark);
 }
 float range(float x) { return -0.1 + 0.11 * ridge(x * 1.5 + 2.0, 11.0); }
 float engine(vec2 p, float t) {
@@ -976,6 +1173,255 @@ float engine(vec2 p, float t) {
           + sin(length(q + vec2(sin(t * 0.21), cos(t * 0.27))) * 2.4 - t * 0.55);
   return 0.5 + 0.125 * v;
 }`,
+  hearth: `
+#define SNOW_V 0.82
+float engine(vec2 p, float t) {
+  float X = (p.x - 0.42) / 0.85;
+  float fy = (p.y + 0.5) / 0.85;
+  float ax = abs(X);
+  float heat = 1.0 + 0.55 * N_THINK + 0.45 * N_DONE + 0.15 * L_STREAM;
+  float fl = 0.75 + 0.25 * noise(vec2(t * 3.0, 1.3));
+  float gd = length(vec2(X, (fy - 0.18) * 1.2));
+  float glow = exp(-gd * 2.6) * fl * heat;
+  float row = floor(fy / 0.05);
+  float bx = X / 0.13 + mod(row, 2.0) * 0.5;
+  float my = fy / 0.05 - row;
+  float v = (fract(bx) < 0.05 || my < 0.12) ? 0.05 : 0.11 + 0.04 * hash(vec2(floor(bx), row));
+  v += 0.4 * glow;
+  if (fy < 0.05) v = 0.12 + 0.36 * glow * (1.0 - fy * 6.0);
+  if (fy > 0.58 && fy < 0.63 && ax < 0.52) v = fy > 0.62 ? 0.32 + 0.2 * glow : 0.2 + 0.25 * glow;
+  float arch = 0.48 - pow(X / 0.34, 2.0) * 0.09;
+  if (ax < 0.43 && fy < arch + 0.07 && fy > 0.05 && fy < 0.58) {
+    if (ax >= 0.34 || fy >= arch) {
+      float ang = (atan(fy - 0.2, X) + 3.2) * 5.0;
+      v = 0.18 + 0.06 * hash(vec2(floor(ang), 2.0)) + 0.28 * glow;
+      if (abs(fract(ang) - 0.5) > 0.46) v -= 0.06;
+    } else {
+      v = 0.05 + 0.14 * exp(-gd * 3.0) * fl * heat;
+      float lean = L_GUST * 0.22 * (fy - 0.12) + 0.02 * sin(t * 1.7);
+      float bx2 = X - lean - 0.03 * (noise(vec2(X * 5.0, fy * 3.0 - t * 2.2)) - 0.5);
+      float h = (0.33 + 0.06 * noise(vec2(X * 5.0 + t * 0.4, t * 0.6))) * heat;
+      if (fy > 0.09 && fy < 0.13 && ax < 0.2) v = max(v, 0.55 + 0.2 * noise(vec2(X * 20.0, t * 3.0)));
+      if (fy > 0.08 && fy < 0.1 + h * 1.25 && ax < 0.34) {
+        float base = clamp(1.0 - (fy - 0.1) / h, 0.0, 1.0);
+        float width = (0.19 + 0.03 * N_DONE) * pow(base, 0.5) + 0.01;
+        float n = fbm(vec2(X * 7.0, fy * 4.5 - t * 3.3));
+        float heatField = (1.0 - abs(bx2) / width) * 0.9 + base * 0.5 - 0.5 + (n - 0.5) * (1.8 - base * 0.7);
+        if (heatField > 0.0) v = max(v, clamp(0.36 + 0.75 * heatField, 0.0, 1.0));
+      }
+      float l1 = abs(fy - 0.1 - 0.12 * X);
+      float l2 = abs(fy - 0.1 + 0.12 * X);
+      if ((l1 < 0.019 && ax < 0.19) || (l2 < 0.017 && ax < 0.17)) {
+        float up = l1 < 0.019 && ax < 0.19 ? fy - 0.1 - 0.12 * X : fy - 0.1 + 0.12 * X;
+        v = up > 0.011 ? 0.5 + 0.25 * noise(vec2(X * 30.0, t * 2.0)) * fl : 0.08;
+      }
+    }
+  }
+  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 - L_GUST * 0.4, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
+  if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
+  return clamp(v, 0.0, 1.0);
+}`,
+  drift: `
+#define NO_WEATHER_LAYER
+float range(float x, float scale, float shift, float seed) { return ridge(x * scale + shift, seed); }
+float engine(vec2 p, float t) {
+  float v = 0.05 + 0.07 * noise(vec2(p.x * 3.0 + t * 0.1, p.y * 4.0)) - 0.04 * N_DONE;
+  float h0 = 0.12 + 0.2 * range(p.x, 0.65, 2.0, 2.0);
+  float h1 = 0.0 + 0.2 * range(p.x, 1.05, 5.0, 5.0);
+  float h2 = -0.14 + 0.2 * range(p.x, 1.6, 9.0, 9.0);
+  if (p.y < h0) v = 0.3 - 0.45 * smoothstep(h0 - 0.05, h0 - 0.012, p.y) * 0.4 * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  if (p.y < h1) v = 0.55 - 0.45 * smoothstep(h1 - 0.05, h1 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  else if (p.y < h1 + 0.07 && N_THINK > 0.05 && noise(vec2(p.x * 10.0 - t * 1.8, p.y * 22.0)) > 0.62) v = max(v, 0.24 * N_THINK * (1.0 - (p.y - h1) / 0.07));
+  if (p.y < h2) v = 0.82 - 0.45 * smoothstep(h2 - 0.05, h2 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  float w = 1.2 + 1.6 * L_GUST + u_weather.z;
+  float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
+  float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
+  if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
+  return clamp(v, 0.0, 1.0);
+}`,
+  pines: `
+#define SNOW_V 0.85
+float curtainLine(float x, float t, float i) {
+  float X = x * (0.9 + 0.25 * i) + i * 1.7;
+  return 0.17 - 0.06 * i + 0.09 * sin(X * 1.3 + t * 0.2 + i) + 0.12 * (fbm(vec2(X * 0.8, t * 0.05 + i * 3.0)) - 0.5);
+}
+float curtains(vec2 p, float t, float amp, float wave) {
+  float v = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float i = float(k);
+    float d = p.y - curtainLine(p.x, t, i) - wave;
+    if (d < -0.012) {
+      v += exp(d * 40.0) * 0.55 * (0.85 - 0.2 * i);
+      continue;
+    }
+    float X = p.x * (0.9 + 0.25 * i) + i * 1.7;
+    float cur = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.4 + i * 1.2) / (0.8 + 0.25 * amp));
+    float rays = 0.45 + 0.55 * noise(vec2(X * 18.0 + i * 7.0, t * 0.3));
+    v += (cur * rays + exp(-abs(d) * 40.0) * 0.42) * (0.85 - 0.2 * i);
+  }
+  return v * amp * 0.58;
+}
+float pine(vec2 p, float base, float n, float seed) {
+  float cell = floor(p.x * n);
+  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
+  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
+  if (p.y < base || p.y > base + ht) return -1.0;
+  float w = (base + ht - p.y) * 0.36;
+  float dx = abs(p.x - cx);
+  if (dx > w) return -1.0;
+  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+}
+float engine(vec2 p, float t) {
+  float aurora = step(0.35, u_density);
+  float v = 0.05 + 0.08 * smoothstep(0.5, -0.2, p.y) + 0.7 * stars(p, 30.0, t, 3.0, 0.3) * smoothstep(-0.1, 0.35, p.y);
+  float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
+  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
+  float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
+  float ground = -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(p.x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+  if (aurora > 0.5) {
+    if (p.y > ground) v += curtains(p, t, amp, wave);
+    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
+  } else {
+    v = 0.33;
+    float md = length(p - vec2(0.42, 0.24));
+    if (md < 0.07) v = 1.0;
+    else if (md < 0.1 + 0.04 * N_THINK) v = 0.6;
+    if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
+    if (p.y < ground) {
+      v = 0.7;
+      if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
+    }
+  }
+  float tree = pine(p, ground - 0.01, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora));
+  if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
+  return clamp(v, 0.0, 1.0);
+}`,
+  lanterns: `
+#define SNOW_V 0.6
+float engine(vec2 p, float t) {
+  float v = 0.1 + 0.12 * exp(-(p.y + 0.5) * 2.0) + 0.05 * noise(vec2(p.x * 6.0, p.y * 6.0 + t * 0.04));
+  float hill = -0.27 + 0.04 * sin(p.x * 3.0) + 0.02 * sin(p.x * 9.0);
+  if (p.y < hill) {
+    v = 0.04;
+    vec2 cell = floor(p * 110.0);
+    float h = hash(cell);
+    if (h > 0.965 || (N_TOOL > 0.1 && h > 0.9 && hash(vec2(cell.x, 3.0)) < N_TOOL)) v = 0.72;
+  }
+  float gy = p.y - t * 0.03 * (1.0 + 0.8 * N_THINK);
+  float cx = p.x + (0.015 + 0.03 * N_SEND) * sin(t * 0.7 + p.y * 8.0);
+  vec2 g = vec2(cx, gy) * 7.0;
+  if (hash(floor(g)) < 0.13 + 0.25 * N_DONE && p.y > hill + 0.03) {
+    vec2 d = fract(g) - 0.5;
+    if (abs(d.x) < 0.09 && abs(d.y) < 0.13) v = 0.96;
+    else v = max(v, 0.5 * exp(-dot(d, d) * 24.0));
+  }
+  float yg = 0.36 - 0.09 * (1.0 - pow(p.x / 0.9, 2.0));
+  if (abs(p.y - yg) < 0.004) v = 0.3;
+  float bx = p.x / 0.07;
+  float i = floor(bx);
+  if (length(vec2((fract(bx) - 0.5) * 0.07, p.y - (yg - 0.012))) < 0.011) {
+    float chase = mod(i + floor(t * 8.0), 4.0) < 0.5 ? 1.0 : 0.0;
+    float idle = hash(vec2(i, floor(t * 1.5))) > 0.3 ? 1.0 : 0.0;
+    v = mix(idle, chase, step(0.25, N_THINK)) > 0.5 ? 0.98 : 0.5;
+  }
+  return clamp(v, 0.0, 1.0);
+}`,
+  fireworks: `
+#define SNOW_V 0.55
+float burst(vec2 p, vec2 at, float age, float size, float n, float gold) {
+  if (age < 0.0 || age > 2.6) return 0.0;
+  float r = size * 0.3 * (1.0 - exp(-age * 2.2));
+  vec2 d = p - at + vec2(0.0, 0.04 * age * age);
+  float ang = atan(d.y, d.x);
+  float k = floor(ang / 6.2831853 * n + 0.5);
+  float sa = k * 6.2831853 / n;
+  vec2 dir = vec2(cos(sa), sin(sa));
+  float fade = 1.0 - age / 2.6;
+  float head = length(d - dir * r);
+  if (head < 0.008) return gold > 0.5 ? 0.76 : 1.0 - 0.25 * (1.0 - fade);
+  float along = dot(d, dir);
+  float perp = abs(d.x * dir.y - d.y * dir.x);
+  return perp < 0.003 && along > r * 0.55 && along < r ? 0.55 * fade : 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0) + 0.6 * stars(p, 34.0, t, 2.0, 0.25);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float cyc = floor(t / 3.1 + fk * 0.5);
+    float age = (fract(t / 3.1 + fk * 0.5)) * 3.1;
+    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.12 + 0.2 * hash(vec2(cyc, fk + 5.0)));
+    v = max(v, burst(p, at, age, 0.7 + 0.4 * hash(vec2(cyc, 9.0)), 22.0, 0.0));
+  }
+  if (N_SEND > 0.0) {
+    float a = (1.0 - N_SEND) * 1.5;
+    vec2 at = vec2(L_TOOLX * 0.2, 0.22);
+    if (a < 0.9) {
+      vec2 rk = vec2(at.x + 0.02 * sin(a * 9.0), -0.35 + (at.y + 0.35) * a / 0.9);
+      if (length(p - rk) < 0.006) v = max(v, 0.85);
+      else if (abs(p.x - rk.x) < 0.003 && p.y < rk.y && p.y > rk.y - 0.08) v = max(v, 0.5 * (1.0 - (rk.y - p.y) / 0.08));
+    } else {
+      v = max(v, burst(p, at, a - 0.9, 0.9, 28.0, 0.0));
+    }
+  }
+  if (N_TOOL > 0.0) v = max(v, burst(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.35, 14.0, 0.0));
+  if (N_DONE > 0.0) v = max(v, burst(p, vec2(-L_TOOLX * 0.3, 0.18), (1.0 - N_DONE) * 2.6, 1.3, 32.0, 1.0));
+  float col = floor(p.x * 14.0 + 40.0);
+  float roof = -0.36 + 0.09 * hash(vec2(col, 4.0)) + (hash(vec2(col, 9.0)) > 0.7 ? 0.06 : 0.0);
+  if (p.y < roof) {
+    v = 0.03;
+    if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
+  }
+  if (p.y < -0.36) v = 0.02;
+  return clamp(v, 0.0, 1.0);
+}`,
+  cabin: `
+#define SNOW_V 0.3
+float pine(vec2 p, float base, float n, float seed) {
+  float cell = floor(p.x * n);
+  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
+  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
+  if (p.y < base || p.y > base + ht) return -1.0;
+  float w = (base + ht - p.y) * 0.36;
+  float dx = abs(p.x - cx);
+  if (dx > w) return -1.0;
+  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.04 + 0.05 * noise(vec2(p.x * 3.0, p.y * 4.0)) + 0.06 * smoothstep(0.1, 0.5, p.y);
+  float ridgeLine = -0.03 + 0.12 * ridge(p.x * 1.2 + 3.0, 3.0);
+  if (p.y < ridgeLine) v = 0.22 + 0.04 * noise(p * 20.0);
+  float ground = -0.2 + 0.025 * sin(p.x * 3.0);
+  if (p.y < ground) v = 0.06 + 0.04 * noise(p * 12.0);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float tree = pine(p, mix(-0.08, -0.21, fk), mix(6.0, 9.0, fk), mix(2.0, 7.0, fk));
+    if (tree >= 0.0) {
+      v = tree > 0.5 ? 0.08 : mix(0.55, 0.85, fk);
+      if (N_SEND > 0.05 && noise(vec2(p.x * 45.0, p.y * 45.0 - t * 5.0)) > 1.0 - 0.3 * N_SEND) v = 0.04;
+    }
+  }
+  float cx = 0.38;
+  float cb = -0.205;
+  float hw = 0.1;
+  float ax = abs(p.x - cx);
+  if (ax < hw && p.y > cb && p.y < cb + 0.085) {
+    v = 0.86;
+    if (abs(p.x - cx + 0.035) < 0.02 && p.y > cb + 0.03 && p.y < cb + 0.06) {
+      float lit = clamp(N_THINK * 1.2 + 0.1, 0.0, 1.0) * (N_TOOL > 0.2 ? 0.55 + 0.45 * sin(t * 40.0) : 1.0);
+      v = lit > 0.4 ? 0.02 : 0.55;
+    }
+    if (abs(p.x - cx - 0.045) < 0.016 && p.y < cb + 0.055) v = 0.7;
+  }
+  float roof = cb + 0.085 + (hw + 0.02 - ax) * 0.55;
+  if (ax < hw + 0.02 && p.y >= cb + 0.085 && p.y < roof) v = p.y > roof - 0.013 ? 0.03 : 0.72;
+  if (p.x > cx + 0.04 && p.x < cx + 0.065 && p.y > cb + 0.1 && p.y < cb + 0.17) v = 0.85;
+  if (N_DONE > 0.03 && p.y > cb + 0.17) {
+    float sy = p.y - (cb + 0.17);
+    float sx = p.x - (cx + 0.052) - 0.035 * sin(sy * 16.0 - t * 2.0) * min(1.0, sy * 6.0);
+    if (abs(sx) < 0.01 + sy * 0.08 && sy < 0.32 * N_DONE + 0.04 && noise(vec2(p.x * 26.0, p.y * 26.0 - t * 2.5)) > 0.35) v = max(v, 0.5 * N_DONE);
+  }
+  return clamp(v, 0.0, 1.0);
+}`,
   svg: `
 float engine(vec2 p, float t) {
   vec2 uv = gl_FragCoord.xy / u_res;
@@ -984,6 +1430,74 @@ float engine(vec2 p, float t) {
 }`
 };
 var FIELD = `
+#ifndef SNOW_V
+#define SNOW_V 0.9
+#endif
+
+#ifndef RAIN_V
+#define RAIN_V 0.5
+#endif
+
+float rainfall(vec2 p, float t, float heavy) {
+  float slant = 0.18 + 0.25 * u_weather.z + 0.6 * L_GUST;
+  float rx = p.x + p.y * slant;
+  float v = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float fl = float(i);
+    float gx = rx * mix(44.0, 72.0, fl);
+    float ix = floor(gx);
+    float r = hash(vec2(ix, fl * 9.0 + 1.0));
+    float yy = fract(p.y * mix(1.7, 2.4, fl) + t * mix(1.4, 2.1, fl) + r * 7.0);
+    float len = 0.1 + 0.12 * hash(vec2(ix, 5.0));
+    float on = step(r, 0.3 * heavy) * step(abs(fract(gx) - 0.5), mix(0.07, 0.05, fl)) * step(yy, len);
+    v = max(v, on * mix(1.0, 0.7, fl) * (1.0 - yy / len * 0.6));
+  }
+  return v;
+}
+
+float snowfall(vec2 p, float t, float dens) {
+  float w = u_weather.z + L_GUST * 1.6;
+  float a = flakeLayer(p, t, 26.0, 0.1, w * 1.4, dens * 0.35, 5.0, 1.0);
+  float b = flakeLayer(p, t, 44.0, 0.06, w, dens * 0.35, 0.0, 0.9) * 0.85;
+  float c = flakeLayer(p, t, 70.0, 0.035, w * 0.6, dens * 0.25, 11.0, 0.75) * 0.6;
+  return max(a, max(b, c));
+}
+
+float weatherLayer(float v, vec2 p, float t) {
+#ifdef NO_WEATHER_LAYER
+  return v;
+#endif
+  float k = u_weather.x;
+  if (k < 0.5) return v;
+  if (k < 1.5) return max(v, SNOW_V * snowfall(p, t, u_weather.y));
+  v = max(v, RAIN_V * rainfall(p, t, k > 2.5 ? 1.7 : 1.0));
+  return k > 2.5 ? v + 0.38 * L_FLASH : v;
+}
+
+vec2 reactWarp(float id, float s, vec2 p, float t) {
+  if (s < 0.001) return p;
+  if (abs(id - 1.0) < 0.5) return p - vec2(s * 0.05 * (0.4 + noise(p * 3.0 + t)), 0.0);
+  if (abs(id - 3.0) < 0.5) {
+    vec2 d = p - vec2(0.0, -0.5);
+    float r = length(d) + 0.0001;
+    return p + d / r * sin(r * 40.0 - (1.0 - s) * 30.0) * 0.006 * s;
+  }
+  if (abs(id - 8.0) < 0.5) return p * (1.0 - 0.025 * s * (0.5 + 0.5 * sin(t * 1.6)));
+  return p;
+}
+
+float reactLight(float id, float s, vec2 p, float v, float t) {
+  if (s < 0.001) return v;
+  if (abs(id - 2.0) < 0.5) return v * (1.0 + 0.25 * s);
+  if (abs(id - 4.0) < 0.5) return v + s * 0.35 * exp(-length(p - vec2(0.0, 0.3)) * 4.0);
+  if (abs(id - 5.0) < 0.5) return v + s * 0.35 * exp(-pow((p.x + p.y * 0.4 + 1.2 - (1.0 - s) * 2.6) * 14.0, 2.0));
+  if (abs(id - 6.0) < 0.5) return max(v, step(0.985, hash(floor(p * 90.0) + floor(t * 12.0))) * s);
+  if (abs(id - 7.0) < 0.5) return v + 0.2 * s * (1.0 - v);
+  if (abs(id - 9.0) < 0.5) return v * (1.0 - 0.12 * s * noise(vec2(t * 9.0, 0.0)));
+  if (abs(id - 10.0) < 0.5) return v + s * 0.25 * exp(-pow((p.y + 0.5 - (1.0 - s) * 1.2) * 12.0, 2.0));
+  return v;
+}
+
 // One click ring: x, y and z = age in seconds. Returns the wave at p; dir is the outward direction.
 float clickRing(vec2 p, vec3 c, out vec2 dir) {
   vec2 d = p - c.xy;
@@ -1049,7 +1563,16 @@ float field(vec2 sp) {
   interact(p, lift);
   p /= u_scale;
   float t = u_time + u_seed * 7.31;
-  float v = clamp(engine(p, t) + lift, 0.0, 1.0);
+  vec2 q = reactWarp(u_react.x, L_SEND, p, t);
+  q = reactWarp(u_react.y, L_THINK, q, t);
+  q = reactWarp(u_react.z, L_TOOL, q, t);
+  q = reactWarp(u_react.w, L_DONE, q, t);
+  float v = engine(q, t);
+  v = reactLight(u_react.x, L_SEND, p, v, t);
+  v = reactLight(u_react.y, L_THINK, p, v, t);
+  v = reactLight(u_react.z, L_TOOL, p, v, t);
+  v = reactLight(u_react.w, L_DONE, p, v, t);
+  v = clamp(weatherLayer(v, p, t) + lift, 0.0, 1.0);
   return (u_invert > 0.5 ? 1.0 - v : v) * u_intensity;
 }
 `;
@@ -1151,8 +1674,8 @@ void main() {
   gl_FragColor = vec4(mix(u_c0, ramp(mix(0.45, 1.0, t)), m), 1.0);
 }`
 };
-function fragmentSource(engine, finish) {
-  const e = ENGINE_SRC[engine] ? engine : "nebula";
+function fragmentSource(engine2, finish) {
+  const e = ENGINE_SRC[engine2] ? engine2 : "nebula";
   const f = FINISH_MAIN[finish] ? finish : "none";
   return COMMON + ENGINE_SRC[e] + FIELD + FINISH_MAIN[f];
 }
@@ -1209,6 +1732,10 @@ var SceneRenderer = class {
     this.pvel = [0, 0];
     this.clicks = new Float32Array(CLICK_SLOTS * 3).fill(0);
     for (let i = 0; i < CLICK_SLOTS; i++) this.clicks[i * 3 + 2] = 99;
+    this.life = new Float32Array(8);
+    this.clock = new Float32Array([12, 0, 0, 0]);
+    this.weather = new Float32Array(4);
+    this.react = new Float32Array(4);
     this.gl = canvas.getContext("webgl", {
       alpha: false,
       antialias: false,
@@ -1233,8 +1760,8 @@ var SceneRenderer = class {
   get ok() {
     return Boolean(this.gl) && !this.lost;
   }
-  program(engine, finish) {
-    const key = `${engine}:${finish}`;
+  program(engine2, finish) {
+    const key = `${engine2}:${finish}`;
     if (this.programs.has(key)) return this.programs.get(key);
     const gl = this.gl;
     const compile = (type, src) => {
@@ -1250,7 +1777,7 @@ var SceneRenderer = class {
     };
     const p = gl.createProgram();
     gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragmentSource(engine, finish)));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragmentSource(engine2, finish)));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`aether link ${key}: ${gl.getProgramInfoLog(p)}`);
     const names = [
@@ -1280,7 +1807,12 @@ var SceneRenderer = class {
       "u_click0",
       "u_click1",
       "u_click2",
-      "u_click3"
+      "u_click3",
+      "u_life",
+      "u_life2",
+      "u_clock",
+      "u_weather",
+      "u_react"
     ];
     const loc = {};
     for (const n of names) loc[n] = gl.getUniformLocation(p, n);
@@ -1308,6 +1840,19 @@ var SceneRenderer = class {
     this.entry = this.program(scene.engine, finish);
     if (finish === "ascii" && !this.glyphTex) this.glyphTex = this.texture(buildGlyphAtlas(), false);
     if (scene.engine === "svg") this.loadSvg(scene.svg);
+    if (scene.engine === "planet" && !this.earthTex) this.earthTex = this.earthTexture();
+  }
+  earthTexture() {
+    const gl = this.gl;
+    const { width, height, data } = earthPixels();
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
   }
   loadSvg(svg) {
     if (!svgLooksSafe(svg)) return;
@@ -1350,8 +1895,8 @@ var SceneRenderer = class {
     gl.uniform2f(loc.u_res, this.canvas.width, this.canvas.height);
     gl.uniform1f(loc.u_time, time);
     for (let i = 0; i < 5; i++) {
-      const c = rgb[Math.min(i, rgb.length - 1)];
-      gl.uniform3f(loc[`u_c${i}`], c[0], c[1], c[2]);
+      const c2 = rgb[Math.min(i, rgb.length - 1)];
+      gl.uniform3f(loc[`u_c${i}`], c2[0], c2[1], c2[2]);
     }
     gl.uniform1f(loc.u_n, rgb.length);
     gl.uniform1f(loc.u_scale, scene.scale || 1);
@@ -1371,11 +1916,25 @@ var SceneRenderer = class {
     gl.uniform3f(loc.u_click1, k[3], k[4], k[5]);
     gl.uniform3f(loc.u_click2, k[6], k[7], k[8]);
     gl.uniform3f(loc.u_click3, k[9], k[10], k[11]);
+    const l = this.life;
+    gl.uniform4f(loc.u_life, l[0], l[1], l[2], l[3]);
+    gl.uniform4f(loc.u_life2, l[4], l[5], l[6], l[7]);
+    const c = this.clock;
+    gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3]);
+    const w = this.weather;
+    gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3]);
+    const r = this.react;
+    gl.uniform4f(loc.u_react, r[0], r[1], r[2], r[3]);
     if (this.glyphTex && loc.u_glyphs) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.glyphTex);
       gl.uniform1i(loc.u_glyphs, 0);
       gl.uniform1f(loc.u_glyphCount, GLYPHS.length);
+    }
+    if (scene.engine === "planet" && this.earthTex && loc.u_tex) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.earthTex);
+      gl.uniform1i(loc.u_tex, 1);
     }
     if (scene.engine === "svg" && loc.u_tex) {
       if (!this.rasterizeSvg()) return false;
@@ -1422,6 +1981,37 @@ var SceneRenderer = class {
     this.clicks[i] = (x - cssW / 2) / h;
     this.clicks[i + 1] = (cssH - y - cssH / 2) / h;
     this.clicks[i + 2] = age;
+  }
+  setLife(v, toolX) {
+    const l = this.life;
+    l[0] = v.send;
+    l[1] = v.think;
+    l[2] = v.tool;
+    l[3] = v.done;
+    l[4] = v.stream;
+    l[5] = v.gust;
+    l[6] = v.flash;
+    l[7] = toolX;
+  }
+  setClock(hour, declination, offset, living) {
+    const c = this.clock;
+    c[0] = hour;
+    c[1] = declination;
+    c[2] = offset;
+    c[3] = living ? 1 : 0;
+  }
+  setWeather(kind, density, wind) {
+    const w = this.weather;
+    w[0] = kind;
+    w[1] = density;
+    w[2] = wind;
+  }
+  setReactions(send, think, tool, done) {
+    const r = this.react;
+    r[0] = send;
+    r[1] = think;
+    r[2] = tool;
+    r[3] = done;
   }
   dispose() {
     this.canvas.removeEventListener("webglcontextlost", this.onLost);
@@ -1871,8 +2461,8 @@ var PRESETS = [
         "pattern": "bayer8"
       },
       "glass": {
-        "tint": 0.58,
-        "focus": 0.18
+        "tint": 0.64,
+        "focus": 0.26
       }
     },
     "order": 2
@@ -3978,6 +4568,1250 @@ var PRESETS = [
       }
     },
     "order": 17
+  },
+  {
+    "slug": "aether-solstice",
+    "label": "Solstice",
+    "description": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-solstice",
+      "label": "Solstice",
+      "description": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+      "colors": {
+        "background": "#0b0b24",
+        "foreground": "#f2f2f2",
+        "card": "#13142d",
+        "cardForeground": "#f2f2f2",
+        "muted": "#1b1c34",
+        "mutedForeground": "#9496a2",
+        "popover": "#191a33",
+        "popoverForeground": "#f2f2f2",
+        "primary": "#ffcd42",
+        "primaryForeground": "#161616",
+        "secondary": "#252430",
+        "secondaryForeground": "#f5ebd2",
+        "accent": "#1b1b2c",
+        "accentForeground": "#f2f2f2",
+        "border": "#262840",
+        "input": "#303249",
+        "ring": "#ffcd42",
+        "midground": "#ffcd42",
+        "midgroundForeground": "#161616",
+        "composerRing": "#fed261",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#060619",
+        "sidebarBorder": "#262840",
+        "userBubble": "#322e34",
+        "userBubbleBorder": "#564b3e"
+      },
+      "darkColors": {
+        "background": "#0b0b24",
+        "foreground": "#f2f2f2",
+        "card": "#13142d",
+        "cardForeground": "#f2f2f2",
+        "muted": "#1b1c34",
+        "mutedForeground": "#9496a2",
+        "popover": "#191a33",
+        "popoverForeground": "#f2f2f2",
+        "primary": "#ffcd42",
+        "primaryForeground": "#161616",
+        "secondary": "#252430",
+        "secondaryForeground": "#f5ebd2",
+        "accent": "#1b1b2c",
+        "accentForeground": "#f2f2f2",
+        "border": "#262840",
+        "input": "#303249",
+        "ring": "#ffcd42",
+        "midground": "#ffcd42",
+        "midgroundForeground": "#161616",
+        "composerRing": "#fed261",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#060619",
+        "sidebarBorder": "#262840",
+        "userBubble": "#322e34",
+        "userBubbleBorder": "#564b3e"
+      },
+      "terminal": {
+        "foreground": "#f2f2f2",
+        "cursor": "#ffcd42",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#3a3d53",
+        "brightBlack": "#66697b",
+        "white": "#9496a2",
+        "brightWhite": "#f2f2f2"
+      },
+      "darkTerminal": {
+        "foreground": "#f2f2f2",
+        "cursor": "#ffcd42",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#3a3d53",
+        "brightBlack": "#66697b",
+        "white": "#9496a2",
+        "brightWhite": "#f2f2f2"
+      }
+    },
+    "scene": {
+      "engine": "temple",
+      "colors": [
+        "#07071a",
+        "#12144a",
+        "#3a3fa8",
+        "#dfe2ff",
+        "#ffcd42"
+      ],
+      "speed": 0.5,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.6,
+        "focus": 0.2
+      },
+      "weather": {
+        "default": "snow",
+        "allow": [
+          "clear",
+          "snow"
+        ],
+        "density": 0.1
+      },
+      "living": {
+        "send": "gust",
+        "thinking": "auto",
+        "tool": "auto",
+        "done": "auto"
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": true,
+        "icicles": true,
+        "garland": false,
+        "snow_color": "#eef0ff"
+      },
+      "schedule_hint": "night"
+    },
+    "order": 18,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-hestia",
+    "label": "Hestia",
+    "description": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-hestia",
+      "label": "Hestia",
+      "description": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+      "colors": {
+        "background": "#140907",
+        "foreground": "#f4ede3",
+        "card": "#1d120f",
+        "cardForeground": "#f4ede3",
+        "muted": "#251916",
+        "mutedForeground": "#9b918a",
+        "popover": "#231714",
+        "popoverForeground": "#f4ede3",
+        "primary": "#f2a04a",
+        "primaryForeground": "#161616",
+        "secondary": "#2d1a10",
+        "secondaryForeground": "#f5ddc4",
+        "accent": "#24140d",
+        "accentForeground": "#f4ede3",
+        "border": "#302421",
+        "input": "#3a2e2a",
+        "ring": "#f2a04a",
+        "midground": "#f2a04a",
+        "midgroundForeground": "#161616",
+        "composerRing": "#f3aa60",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#0d0504",
+        "sidebarBorder": "#302421",
+        "userBubble": "#392214",
+        "userBubbleBorder": "#5a391e"
+      },
+      "darkColors": {
+        "background": "#140907",
+        "foreground": "#f4ede3",
+        "card": "#1d120f",
+        "cardForeground": "#f4ede3",
+        "muted": "#251916",
+        "mutedForeground": "#9b918a",
+        "popover": "#231714",
+        "popoverForeground": "#f4ede3",
+        "primary": "#f2a04a",
+        "primaryForeground": "#161616",
+        "secondary": "#2d1a10",
+        "secondaryForeground": "#f5ddc4",
+        "accent": "#24140d",
+        "accentForeground": "#f4ede3",
+        "border": "#302421",
+        "input": "#3a2e2a",
+        "ring": "#f2a04a",
+        "midground": "#f2a04a",
+        "midgroundForeground": "#161616",
+        "composerRing": "#f3aa60",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#0d0504",
+        "sidebarBorder": "#302421",
+        "userBubble": "#392214",
+        "userBubbleBorder": "#5a391e"
+      },
+      "terminal": {
+        "foreground": "#f4ede3",
+        "cursor": "#f2a04a",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#443834",
+        "brightBlack": "#6f645e",
+        "white": "#9b918a",
+        "brightWhite": "#f4ede3"
+      },
+      "darkTerminal": {
+        "foreground": "#f4ede3",
+        "cursor": "#f2a04a",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#443834",
+        "brightBlack": "#6f645e",
+        "white": "#9b918a",
+        "brightWhite": "#f4ede3"
+      }
+    },
+    "scene": {
+      "engine": "hearth",
+      "colors": [
+        "#0d0605",
+        "#3a160b",
+        "#8a3414",
+        "#e07a2a",
+        "#ffd79a"
+      ],
+      "speed": 0.8,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 3,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.55,
+        "focus": 0.2
+      },
+      "weather": {
+        "default": "clear",
+        "allow": [
+          "clear"
+        ]
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": true,
+        "icicles": false,
+        "garland": false,
+        "snow_color": "#fff4ea"
+      },
+      "schedule_hint": "evening"
+    },
+    "order": 19,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-boreas",
+    "label": "Boreas",
+    "description": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+    "appearance": "light",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-boreas",
+      "label": "Boreas",
+      "description": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+      "colors": {
+        "background": "#eef1f8",
+        "foreground": "#0e1533",
+        "card": "#e6eaf2",
+        "cardForeground": "#0e1533",
+        "muted": "#d7dbe5",
+        "mutedForeground": "#545c75",
+        "popover": "#e9ecf4",
+        "popoverForeground": "#0e1533",
+        "primary": "#2b49c8",
+        "primaryForeground": "#ffffff",
+        "secondary": "#d8e1f5",
+        "secondaryForeground": "#142051",
+        "accent": "#e1e7f6",
+        "accentForeground": "#0e1533",
+        "border": "#cdd1dc",
+        "input": "#c2c7d4",
+        "ring": "#2b49c8",
+        "midground": "#2b49c8",
+        "midgroundForeground": "#ffffff",
+        "composerRing": "#2742b4",
+        "destructive": "#cf222e",
+        "destructiveForeground": "#ffffff",
+        "sidebarBackground": "#f4f6fa",
+        "sidebarBorder": "#cdd1dc",
+        "userBubble": "#d4def4",
+        "userBubbleBorder": "#b7c7ef"
+      },
+      "darkColors": {
+        "background": "#eef1f8",
+        "foreground": "#0e1533",
+        "card": "#e6eaf2",
+        "cardForeground": "#0e1533",
+        "muted": "#d7dbe5",
+        "mutedForeground": "#545c75",
+        "popover": "#e9ecf4",
+        "popoverForeground": "#0e1533",
+        "primary": "#2b49c8",
+        "primaryForeground": "#ffffff",
+        "secondary": "#d8e1f5",
+        "secondaryForeground": "#142051",
+        "accent": "#e1e7f6",
+        "accentForeground": "#0e1533",
+        "border": "#cdd1dc",
+        "input": "#c2c7d4",
+        "ring": "#2b49c8",
+        "midground": "#2b49c8",
+        "midgroundForeground": "#ffffff",
+        "composerRing": "#2742b4",
+        "destructive": "#cf222e",
+        "destructiveForeground": "#ffffff",
+        "sidebarBackground": "#f4f6fa",
+        "sidebarBorder": "#cdd1dc",
+        "userBubble": "#d4def4",
+        "userBubbleBorder": "#b7c7ef"
+      },
+      "terminal": {
+        "foreground": "#0e1533",
+        "cursor": "#2b49c8",
+        "red": "#ca3834",
+        "brightRed": "#b54d45",
+        "green": "#287e2f",
+        "brightGreen": "#407a42",
+        "yellow": "#926600",
+        "brightYellow": "#8e6720",
+        "blue": "#256ec5",
+        "brightBlue": "#3d70ae",
+        "magenta": "#8557c0",
+        "brightMagenta": "#7e5fac",
+        "cyan": "#007a82",
+        "brightCyan": "#107a81",
+        "black": "#afb4c3",
+        "brightBlack": "#7f869b",
+        "white": "#545c75",
+        "brightWhite": "#0e1533"
+      },
+      "darkTerminal": {
+        "foreground": "#0e1533",
+        "cursor": "#2b49c8",
+        "red": "#ca3834",
+        "brightRed": "#b54d45",
+        "green": "#287e2f",
+        "brightGreen": "#407a42",
+        "yellow": "#926600",
+        "brightYellow": "#8e6720",
+        "blue": "#256ec5",
+        "brightBlue": "#3d70ae",
+        "magenta": "#8557c0",
+        "brightMagenta": "#7e5fac",
+        "cyan": "#007a82",
+        "brightCyan": "#107a81",
+        "black": "#afb4c3",
+        "brightBlack": "#7f869b",
+        "white": "#545c75",
+        "brightWhite": "#0e1533"
+      }
+    },
+    "scene": {
+      "engine": "drift",
+      "colors": [
+        "#f4f6fb",
+        "#d5dcec",
+        "#8e9cc0",
+        "#3a4570",
+        "#0e1533"
+      ],
+      "speed": 0.7,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.6,
+        "focus": 0.25
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": true,
+        "icicles": false,
+        "garland": false,
+        "snow_color": "#ffffff"
+      },
+      "schedule_hint": "morning"
+    },
+    "order": 20,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-hyperborea",
+    "label": "Hyperborea",
+    "description": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-hyperborea",
+      "label": "Hyperborea",
+      "description": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+      "colors": {
+        "background": "#04101c",
+        "foreground": "#edf2e9",
+        "card": "#0c1925",
+        "cardForeground": "#edf2e9",
+        "muted": "#13202c",
+        "mutedForeground": "#8f9899",
+        "popover": "#121f2a",
+        "popoverForeground": "#edf2e9",
+        "primary": "#5ef0b4",
+        "primaryForeground": "#161616",
+        "secondary": "#0c2a2f",
+        "secondaryForeground": "#d4f2dd",
+        "accent": "#092028",
+        "accentForeground": "#edf2e9",
+        "border": "#1f2c37",
+        "input": "#293640",
+        "ring": "#5ef0b4",
+        "midground": "#5ef0b4",
+        "midgroundForeground": "#161616",
+        "composerRing": "#77f1ba",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#020913",
+        "sidebarBorder": "#1f2c37",
+        "userBubble": "#113638",
+        "userBubbleBorder": "#1f574f"
+      },
+      "darkColors": {
+        "background": "#04101c",
+        "foreground": "#edf2e9",
+        "card": "#0c1925",
+        "cardForeground": "#edf2e9",
+        "muted": "#13202c",
+        "mutedForeground": "#8f9899",
+        "popover": "#121f2a",
+        "popoverForeground": "#edf2e9",
+        "primary": "#5ef0b4",
+        "primaryForeground": "#161616",
+        "secondary": "#0c2a2f",
+        "secondaryForeground": "#d4f2dd",
+        "accent": "#092028",
+        "accentForeground": "#edf2e9",
+        "border": "#1f2c37",
+        "input": "#293640",
+        "ring": "#5ef0b4",
+        "midground": "#5ef0b4",
+        "midgroundForeground": "#161616",
+        "composerRing": "#77f1ba",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#020913",
+        "sidebarBorder": "#1f2c37",
+        "userBubble": "#113638",
+        "userBubbleBorder": "#1f574f"
+      },
+      "terminal": {
+        "foreground": "#edf2e9",
+        "cursor": "#5ef0b4",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#344049",
+        "brightBlack": "#616c71",
+        "white": "#8f9899",
+        "brightWhite": "#edf2e9"
+      },
+      "darkTerminal": {
+        "foreground": "#edf2e9",
+        "cursor": "#5ef0b4",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#344049",
+        "brightBlack": "#616c71",
+        "white": "#8f9899",
+        "brightWhite": "#edf2e9"
+      }
+    },
+    "scene": {
+      "engine": "pines",
+      "colors": [
+        "#030a14",
+        "#0a2a3a",
+        "#1f7a6e",
+        "#7ef0c4",
+        "#f0fff8"
+      ],
+      "speed": 0.7,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.6,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.61,
+        "focus": 0.2
+      },
+      "weather": {
+        "default": "snow",
+        "allow": [
+          "clear",
+          "snow"
+        ],
+        "density": 0.08
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": true,
+        "icicles": true,
+        "garland": false,
+        "snow_color": "#f0fff8"
+      },
+      "schedule_hint": "night"
+    },
+    "order": 21,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-saturnalia",
+    "label": "Saturnalia",
+    "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-saturnalia",
+      "label": "Saturnalia",
+      "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+      "colors": {
+        "background": "#08160f",
+        "foreground": "#f3eee3",
+        "card": "#111f17",
+        "cardForeground": "#f3eee3",
+        "muted": "#19261e",
+        "mutedForeground": "#95988e",
+        "popover": "#17241c",
+        "popoverForeground": "#f3eee3",
+        "primary": "#e3b24a",
+        "primaryForeground": "#161616",
+        "secondary": "#232918",
+        "secondaryForeground": "#f0e1c4",
+        "accent": "#192215",
+        "accentForeground": "#f3eee3",
+        "border": "#253129",
+        "input": "#2f3b32",
+        "ring": "#e3b24a",
+        "midground": "#e3b24a",
+        "midgroundForeground": "#161616",
+        "composerRing": "#e5b961",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#040e09",
+        "sidebarBorder": "#253129",
+        "userBubble": "#2e311c",
+        "userBubbleBorder": "#4f4926"
+      },
+      "darkColors": {
+        "background": "#08160f",
+        "foreground": "#f3eee3",
+        "card": "#111f17",
+        "cardForeground": "#f3eee3",
+        "muted": "#19261e",
+        "mutedForeground": "#95988e",
+        "popover": "#17241c",
+        "popoverForeground": "#f3eee3",
+        "primary": "#e3b24a",
+        "primaryForeground": "#161616",
+        "secondary": "#232918",
+        "secondaryForeground": "#f0e1c4",
+        "accent": "#192215",
+        "accentForeground": "#f3eee3",
+        "border": "#253129",
+        "input": "#2f3b32",
+        "ring": "#e3b24a",
+        "midground": "#e3b24a",
+        "midgroundForeground": "#161616",
+        "composerRing": "#e5b961",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#040e09",
+        "sidebarBorder": "#253129",
+        "userBubble": "#2e311c",
+        "userBubbleBorder": "#4f4926"
+      },
+      "terminal": {
+        "foreground": "#f3eee3",
+        "cursor": "#e3b24a",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#3a443c",
+        "brightBlack": "#676e64",
+        "white": "#95988e",
+        "brightWhite": "#f3eee3"
+      },
+      "darkTerminal": {
+        "foreground": "#f3eee3",
+        "cursor": "#e3b24a",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#3a443c",
+        "brightBlack": "#676e64",
+        "white": "#95988e",
+        "brightWhite": "#f3eee3"
+      }
+    },
+    "scene": {
+      "engine": "lanterns",
+      "colors": [
+        "#06120e",
+        "#0f2a20",
+        "#1f5a3a",
+        "#d9a63a",
+        "#ffe9a8"
+      ],
+      "speed": 0.7,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.6,
+        "focus": 0.2
+      },
+      "weather": {
+        "default": "snow",
+        "allow": [
+          "clear",
+          "snow"
+        ],
+        "density": 0.05
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": false,
+        "icicles": false,
+        "garland": true,
+        "snow_color": "#fffaf0"
+      },
+      "schedule_hint": "evening"
+    },
+    "order": 22,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-kairos",
+    "label": "Kairos",
+    "description": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-kairos",
+      "label": "Kairos",
+      "description": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+      "colors": {
+        "background": "#05052a",
+        "foreground": "#f2f2f2",
+        "card": "#0b0f33",
+        "cardForeground": "#f2f2f2",
+        "muted": "#12183b",
+        "mutedForeground": "#9094a6",
+        "popover": "#101639",
+        "popoverForeground": "#f2f2f2",
+        "primary": "#ffcd42",
+        "primaryForeground": "#161616",
+        "secondary": "#1d2036",
+        "secondaryForeground": "#f5ebd2",
+        "accent": "#131732",
+        "accentForeground": "#f2f2f2",
+        "border": "#1e2446",
+        "input": "#282f4f",
+        "ring": "#ffcd42",
+        "midground": "#ffcd42",
+        "midgroundForeground": "#161616",
+        "composerRing": "#fed261",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#03031e",
+        "sidebarBorder": "#1e2446",
+        "userBubble": "#2a2b3b",
+        "userBubbleBorder": "#4f4945"
+      },
+      "darkColors": {
+        "background": "#05052a",
+        "foreground": "#f2f2f2",
+        "card": "#0b0f33",
+        "cardForeground": "#f2f2f2",
+        "muted": "#12183b",
+        "mutedForeground": "#9094a6",
+        "popover": "#101639",
+        "popoverForeground": "#f2f2f2",
+        "primary": "#ffcd42",
+        "primaryForeground": "#161616",
+        "secondary": "#1d2036",
+        "secondaryForeground": "#f5ebd2",
+        "accent": "#131732",
+        "accentForeground": "#f2f2f2",
+        "border": "#1e2446",
+        "input": "#282f4f",
+        "ring": "#ffcd42",
+        "midground": "#ffcd42",
+        "midgroundForeground": "#161616",
+        "composerRing": "#fed261",
+        "destructive": "#f85149",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#03031e",
+        "sidebarBorder": "#1e2446",
+        "userBubble": "#2a2b3b",
+        "userBubbleBorder": "#4f4945"
+      },
+      "terminal": {
+        "foreground": "#f2f2f2",
+        "cursor": "#ffcd42",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#323959",
+        "brightBlack": "#606780",
+        "white": "#9094a6",
+        "brightWhite": "#f2f2f2"
+      },
+      "darkTerminal": {
+        "foreground": "#f2f2f2",
+        "cursor": "#ffcd42",
+        "red": "#e5534b",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#323959",
+        "brightBlack": "#606780",
+        "white": "#9094a6",
+        "brightWhite": "#f2f2f2"
+      }
+    },
+    "scene": {
+      "engine": "fireworks",
+      "colors": [
+        "#02021a",
+        "#0a0a5a",
+        "#0000f2",
+        "#ffcd42",
+        "#ffffff"
+      ],
+      "speed": 0.8,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.6,
+        "focus": 0.2
+      },
+      "weather": {
+        "default": "clear",
+        "allow": [
+          "clear",
+          "snow"
+        ]
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": false,
+        "icicles": false,
+        "garland": false,
+        "snow_color": "#ffffff"
+      },
+      "schedule_hint": "night"
+    },
+    "order": 23,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-pocket-winter",
+    "label": "Pocket Winter",
+    "description": "Snow in four shades of handheld green, pines and a low moon",
+    "appearance": "dark",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-pocket-winter",
+      "label": "Pocket Winter",
+      "description": "Snow in four shades of handheld green, pines and a low moon",
+      "colors": {
+        "background": "#0f380f",
+        "foreground": "#eeefe2",
+        "card": "#1b4019",
+        "cardForeground": "#eeefe2",
+        "muted": "#234721",
+        "mutedForeground": "#9eaf95",
+        "popover": "#21451f",
+        "popoverForeground": "#eeefe2",
+        "primary": "#9bbc0f",
+        "primaryForeground": "#161616",
+        "secondary": "#234912",
+        "secondaryForeground": "#dbe4be",
+        "accent": "#1c4311",
+        "accentForeground": "#eeefe2",
+        "border": "#30512c",
+        "input": "#3a5936",
+        "ring": "#9bbc0f",
+        "midground": "#9bbc0f",
+        "midgroundForeground": "#161616",
+        "composerRing": "#a4c340",
+        "destructive": "#ff6358",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#092909",
+        "sidebarBorder": "#30512c",
+        "userBubble": "#2b5013",
+        "userBubbleBorder": "#406515"
+      },
+      "darkColors": {
+        "background": "#0f380f",
+        "foreground": "#eeefe2",
+        "card": "#1b4019",
+        "cardForeground": "#eeefe2",
+        "muted": "#234721",
+        "mutedForeground": "#9eaf95",
+        "popover": "#21451f",
+        "popoverForeground": "#eeefe2",
+        "primary": "#9bbc0f",
+        "primaryForeground": "#161616",
+        "secondary": "#234912",
+        "secondaryForeground": "#dbe4be",
+        "accent": "#1c4311",
+        "accentForeground": "#eeefe2",
+        "border": "#30512c",
+        "input": "#3a5936",
+        "ring": "#9bbc0f",
+        "midground": "#9bbc0f",
+        "midgroundForeground": "#161616",
+        "composerRing": "#a4c340",
+        "destructive": "#ff6358",
+        "destructiveForeground": "#161616",
+        "sidebarBackground": "#092909",
+        "sidebarBorder": "#30512c",
+        "userBubble": "#2b5013",
+        "userBubbleBorder": "#406515"
+      },
+      "terminal": {
+        "foreground": "#eeefe2",
+        "cursor": "#9bbc0f",
+        "red": "#fb675d",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#446240",
+        "brightBlack": "#6f8668",
+        "white": "#9eaf95",
+        "brightWhite": "#eeefe2"
+      },
+      "darkTerminal": {
+        "foreground": "#eeefe2",
+        "cursor": "#9bbc0f",
+        "red": "#fb675d",
+        "brightRed": "#f18378",
+        "green": "#57ab5a",
+        "brightGreen": "#83c084",
+        "yellow": "#c69026",
+        "brightYellow": "#d5ac68",
+        "blue": "#539bf5",
+        "brightBlue": "#80b5f9",
+        "magenta": "#b083f0",
+        "brightMagenta": "#c3a3f6",
+        "cyan": "#39c5cf",
+        "brightCyan": "#7ad4db",
+        "black": "#446240",
+        "brightBlack": "#6f8668",
+        "white": "#9eaf95",
+        "brightWhite": "#eeefe2"
+      },
+      "typography": {
+        "fontSans": '"JetBrains Mono", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+      }
+    },
+    "scene": {
+      "engine": "pines",
+      "colors": [
+        "#0f380f",
+        "#306230",
+        "#8bac0f",
+        "#9bbc0f"
+      ],
+      "speed": 0.6,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.1,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "pixel",
+        "pixel": 5,
+        "levels": 0,
+        "pattern": "bayer4"
+      },
+      "glass": {
+        "tint": 0.55,
+        "focus": 0.18
+      },
+      "weather": {
+        "default": "snow",
+        "allow": [
+          "clear",
+          "snow"
+        ],
+        "density": 0.1
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": false,
+        "icicles": false,
+        "garland": false,
+        "snow_color": "#9bbc0f"
+      }
+    },
+    "order": 24,
+    "collection": "winter"
+  },
+  {
+    "slug": "aether-evergreen-folio",
+    "label": "Evergreen Folio",
+    "description": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal",
+    "appearance": "light",
+    "source": "preset",
+    "created_at": 0,
+    "updated_at": 0,
+    "theme": {
+      "name": "aether-evergreen-folio",
+      "label": "Evergreen Folio",
+      "description": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal",
+      "colors": {
+        "background": "#efe9dc",
+        "foreground": "#23302a",
+        "card": "#e8e3d6",
+        "cardForeground": "#23302a",
+        "muted": "#dbd7ca",
+        "mutedForeground": "#5a5f58",
+        "popover": "#eae5d8",
+        "popoverForeground": "#23302a",
+        "primary": "#4f6b58",
+        "primaryForeground": "#ffffff",
+        "secondary": "#dedcce",
+        "secondaryForeground": "#2c3c34",
+        "accent": "#e5e1d4",
+        "accentForeground": "#23302a",
+        "border": "#d2cec2",
+        "input": "#c9c6bb",
+        "ring": "#4f6b58",
+        "midground": "#4f6b58",
+        "midgroundForeground": "#ffffff",
+        "composerRing": "#496452",
+        "destructive": "#cd202d",
+        "destructiveForeground": "#ffffff",
+        "sidebarBackground": "#f5f1e8",
+        "sidebarBorder": "#d2cec2",
+        "userBubble": "#dbd9cb",
+        "userBubbleBorder": "#c3c7b8"
+      },
+      "darkColors": {
+        "background": "#efe9dc",
+        "foreground": "#23302a",
+        "card": "#e8e3d6",
+        "cardForeground": "#23302a",
+        "muted": "#dbd7ca",
+        "mutedForeground": "#5a5f58",
+        "popover": "#eae5d8",
+        "popoverForeground": "#23302a",
+        "primary": "#4f6b58",
+        "primaryForeground": "#ffffff",
+        "secondary": "#dedcce",
+        "secondaryForeground": "#2c3c34",
+        "accent": "#e5e1d4",
+        "accentForeground": "#23302a",
+        "border": "#d2cec2",
+        "input": "#c9c6bb",
+        "ring": "#4f6b58",
+        "midground": "#4f6b58",
+        "midgroundForeground": "#ffffff",
+        "composerRing": "#496452",
+        "destructive": "#cd202d",
+        "destructiveForeground": "#ffffff",
+        "sidebarBackground": "#f5f1e8",
+        "sidebarBorder": "#d2cec2",
+        "userBubble": "#dbd9cb",
+        "userBubbleBorder": "#c3c7b8"
+      },
+      "terminal": {
+        "foreground": "#23302a",
+        "cursor": "#4f6b58",
+        "red": "#c4322f",
+        "brightRed": "#b04841",
+        "green": "#21792a",
+        "brightGreen": "#3c763f",
+        "yellow": "#8c6100",
+        "brightYellow": "#886319",
+        "blue": "#1f69bf",
+        "brightBlue": "#396baa",
+        "magenta": "#8052bb",
+        "brightMagenta": "#7a5aa7",
+        "cyan": "#00757d",
+        "brightCyan": "#02757c",
+        "black": "#b7b7ab",
+        "brightBlack": "#84877e",
+        "white": "#5a5f58",
+        "brightWhite": "#23302a"
+      },
+      "darkTerminal": {
+        "foreground": "#23302a",
+        "cursor": "#4f6b58",
+        "red": "#c4322f",
+        "brightRed": "#b04841",
+        "green": "#21792a",
+        "brightGreen": "#3c763f",
+        "yellow": "#8c6100",
+        "brightYellow": "#886319",
+        "blue": "#1f69bf",
+        "brightBlue": "#396baa",
+        "magenta": "#8052bb",
+        "brightMagenta": "#7a5aa7",
+        "cyan": "#00757d",
+        "brightCyan": "#02757c",
+        "black": "#b7b7ab",
+        "brightBlack": "#84877e",
+        "white": "#5a5f58",
+        "brightWhite": "#23302a"
+      }
+    },
+    "scene": {
+      "engine": "cabin",
+      "colors": [
+        "#efe9dc",
+        "#d6cfbd",
+        "#9ba08b",
+        "#5d6e5f",
+        "#2f3a33"
+      ],
+      "speed": 0.6,
+      "scale": 1,
+      "intensity": 1,
+      "density": 0.5,
+      "direction": 0,
+      "seed": 7,
+      "invert": false,
+      "svg": null,
+      "finish": {
+        "style": "dither",
+        "pixel": 2,
+        "levels": 0,
+        "pattern": "bayer8"
+      },
+      "glass": {
+        "tint": 0.55,
+        "focus": 0.25
+      },
+      "weather": {
+        "default": "snow",
+        "allow": [
+          "clear",
+          "snow"
+        ],
+        "density": 0.08
+      },
+      "touches": {
+        "chatbox_snow": true,
+        "frost": true,
+        "icicles": false,
+        "garland": false,
+        "snow_color": "#fffdf8"
+      },
+      "schedule_hint": "morning"
+    },
+    "order": 25,
+    "collection": "winter"
   }
 ];
 var FINISHES = [
@@ -4055,7 +5889,11 @@ var DEFAULT_SETTINGS = {
   // frosted glass behind the side panels
   quality: "balanced",
   // battery | balanced | high
-  toast: true
+  toast: true,
+  living: "off",
+  touches: true,
+  seasonal: true,
+  schedule: null
 };
 var presetMap = Object.fromEntries(PRESETS.map((r) => [r.slug, r]));
 var $saved = sdk.atom({});
@@ -4077,10 +5915,15 @@ function closeEditor() {
 var $catalog = sdk.computed($saved, (saved) => ({ ...presetMap, ...saved }));
 var $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[name] || null);
 var storage = null;
+var LIVING = ["off", "ambient", "reactive"];
+function readSettings(saved) {
+  const merged = { ...DEFAULT_SETTINGS, ...saved && typeof saved === "object" ? saved : {} };
+  if (!LIVING.includes(merged.living)) merged.living = "off";
+  return merged;
+}
 function bindStorage(ctxStorage) {
   storage = ctxStorage;
-  const settings = storage.get(SETTINGS_KEY, null);
-  $settings.set({ ...DEFAULT_SETTINGS, ...settings && typeof settings === "object" ? settings : {} });
+  $settings.set(readSettings(storage.get(SETTINGS_KEY, null)));
   const saved = storage.get(SAVED_KEY, {});
   $saved.set(saved && typeof saved === "object" ? sanitizeSaved(saved) : {});
   const recolours = storage.get(RECOLOURS_KEY, {});
@@ -4092,9 +5935,9 @@ function accentParts(name) {
   return match ? { base: match[1], hex: `#${match[2]}` } : null;
 }
 function isRecolour(theme) {
-  const parts = theme && accentParts(theme.name);
+  const parts2 = theme && accentParts(theme.name);
   const colors = theme && theme.colors;
-  return Boolean(parts) && theme.accentOf === parts.base && typeof theme.label === "string" && colors && ["background", "foreground", "primary"].every((key) => typeof colors[key] === "string");
+  return Boolean(parts2) && theme.accentOf === parts2.base && typeof theme.label === "string" && colors && ["background", "foreground", "primary"].every((key) => typeof colors[key] === "string");
 }
 function sanitizeRecolours(map) {
   const out = {};
@@ -4201,6 +6044,953 @@ var QUALITY = {
   high: { fps: 30, scale: 0.75 }
 };
 
+// desktop-src/clock.js
+function parts(date, timeZone) {
+  try {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: timeZone || void 0,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    });
+    const out = {};
+    for (const p of fmt.formatToParts(date)) out[p.type] = p.value;
+    return { year: +out.year, month: +out.month, day: +out.day, hour: +out.hour, minute: +out.minute };
+  } catch {
+    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), hour: date.getHours(), minute: date.getMinutes() };
+  }
+}
+function dayOfYear(year, month, day) {
+  return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / 864e5);
+}
+function readClock(date = /* @__PURE__ */ new Date(), timeZone = "") {
+  const p = parts(date, timeZone);
+  const hour = p.hour + p.minute / 60;
+  const utc = date.getUTCHours() + date.getUTCMinutes() / 60;
+  let offset = hour - utc;
+  if (offset > 14) offset -= 24;
+  if (offset < -12) offset += 24;
+  return { ...p, hour, utc, offset, doy: dayOfYear(p.year, p.month, p.day) };
+}
+
+// desktop-src/life.js
+var FADE = { send: 1.5, tool: 1.3, done: 0.85, gust: 0.9, flash: 3.5 };
+var EASE = { think: 2.4, stream: 3 };
+var Life = class {
+  constructor() {
+    this.value = { send: 0, think: 0, tool: 0, stream: 0, done: 0, gust: 0, flash: 0 };
+    this.target = { think: 0, stream: 0 };
+    this.toolAt = 0;
+    this.origin = null;
+  }
+  pulse(name, origin) {
+    if (!(name in FADE)) return;
+    this.value[name] = 1;
+    if (origin) this.origin = origin;
+    if (name === "send") this.value.gust = 1;
+    if (name === "tool") {
+      this.value.flash = Math.max(this.value.flash, 0.6);
+      this.toolAt = Math.random() * 2 - 1;
+    }
+  }
+  hold(name, on) {
+    if (name in EASE) this.target[name] = on ? 1 : 0;
+  }
+  step(dt) {
+    const v = this.value;
+    for (const name in FADE) v[name] = Math.max(0, v[name] - dt * FADE[name]);
+    for (const name in EASE) v[name] += (this.target[name] - v[name]) * Math.min(1, dt * EASE[name]);
+  }
+  quiet() {
+    const v = this.value;
+    return v.send + v.think + v.tool + v.stream + v.done + v.gust + v.flash < 1e-3;
+  }
+  reset() {
+    for (const name in this.value) this.value[name] = 0;
+    this.target.think = 0;
+    this.target.stream = 0;
+    this.origin = null;
+  }
+};
+var life = new Life();
+function watch(atom, fn) {
+  if (!atom) return () => {
+  };
+  if (typeof atom.listen === "function") return atom.listen(fn);
+  if (typeof atom.subscribe === "function") return atom.subscribe(fn);
+  return () => {
+  };
+}
+function busySessions(state) {
+  const map = state.busyBySession && typeof state.busyBySession.get === "function" ? state.busyBySession.get() : null;
+  if (map && typeof map === "object") return map;
+  const focused = state.focusedSessionId && state.focusedSessionId.get();
+  return state.busy && state.busy.get() ? { [focused || "focused"]: true } : {};
+}
+function wireLife(ctx, sdk2) {
+  const state = sdk2.host && sdk2.host.state;
+  if (!state) return;
+  let was = busySessions(state);
+  const read = () => {
+    const now = busySessions(state);
+    for (const id of Object.keys(now)) if (now[id] && !was[id]) life.pulse("send", id);
+    was = { ...now };
+    const any = Object.values(now).some(Boolean);
+    const awaiting = Boolean(state.awaitingResponse && state.awaitingResponse.get());
+    life.hold("think", any && (awaiting || !life.target.stream));
+    if (!any) life.hold("stream", false);
+  };
+  const offs = [watch(state.busyBySession, read), watch(state.busy, read), watch(state.awaitingResponse, read)];
+  const on = (type, fn) => {
+    if (typeof ctx.onEvent === "function") ctx.onEvent(type, fn);
+    else if (sdk2.host && typeof sdk2.host.onEvent === "function") offs.push(sdk2.host.onEvent(type, fn));
+  };
+  const sessionOf = (event) => event && (event.session_id || event.payload && event.payload.session_id) || null;
+  on("message.start", (event) => {
+    life.origin = sessionOf(event) || life.origin;
+    life.hold("stream", true);
+    life.hold("think", false);
+  });
+  on("tool.start", (event) => life.pulse("tool", sessionOf(event)));
+  on("message.complete", (event) => {
+    life.hold("stream", false);
+    life.pulse("done", sessionOf(event));
+    read();
+  });
+  ctx.onDispose(() => {
+    for (const off of offs) off();
+    life.reset();
+  });
+}
+
+// desktop-src/surface.js
+var COL = 3;
+var FILL_SECONDS = 150;
+var GRAVITY = 420;
+var FLAKES = { battery: 0, balanced: 10, high: 18 };
+function hash(a, b) {
+  let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263);
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+function smooth(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+function valueNoise(x, y) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi);
+  const b = hash(xi + 1, yi);
+  const c = hash(xi, yi + 1);
+  const d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y) {
+  let s = 0;
+  let a = 0.5;
+  for (let i = 0; i < 3; i++) {
+    s += a * valueNoise(x, y);
+    x = x * 2.03 + 1.7;
+    y = y * 2.03 + 9.2;
+    a *= 0.5;
+  }
+  return s;
+}
+function hexToRgb2(hex) {
+  const h = String(hex || "#ffffff").replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "0").slice(0, 6);
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+}
+function mixHex(a, b, t) {
+  const x = hexToRgb2(a);
+  const y = hexToRgb2(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+function rgba(hex, alpha) {
+  return `rgba(${hexToRgb2(hex).join(", ")}, ${alpha})`;
+}
+function touchesFor(record, weather) {
+  const own = record && record.scene && record.scene.touches || null;
+  if (own) return { chatbox: own.chatbox_snow !== false, frost: Boolean(own.frost), icicles: Boolean(own.icicles), garland: Boolean(own.garland), color: own.snow_color || "", full: true };
+  if (weather === "snow") return { chatbox: true, frost: false, icicles: false, garland: false, color: "", full: false };
+  return null;
+}
+function snowColours(record, touches) {
+  const light = record && record.appearance === "light";
+  const colors = record && record.scene && record.scene.colors || [];
+  const brightest = light ? "#ffffff" : colors[colors.length - 1] || "#ffffff";
+  const snow = touches.color || (light ? "#ffffff" : mixHex(brightest, "#ffffff", 0.55));
+  const deep = light ? colors[Math.min(2, colors.length - 1)] || "#8a94a8" : colors[Math.min(2, colors.length - 1)] || "#6070a0";
+  return {
+    snow,
+    shade: light ? mixHex(mixHex(snow, "#9fb0c8", 0.45), deep, 0.18) : mixHex(touches.color || brightest, deep, 0.55),
+    shadow: light ? rgba(mixHex(deep, "#1a2233", 0.5), 0.28) : "",
+    rim: "#ffffff",
+    light
+  };
+}
+var Ledge = class {
+  constructor(el, session) {
+    this.el = el;
+    this.session = session;
+    this.n = 0;
+    this.h = new Float32Array(0);
+    this.pend = new Float32Array(0);
+    this.cap = new Float32Array(0);
+    this.left = 0;
+    this.top = 0;
+    this.width = 0;
+    this.radius = 0;
+    this.radiusAt = 0;
+    this.visible = false;
+    this.flakes = [];
+  }
+  findFrame() {
+    const own = this.el.getBoundingClientRect();
+    const same = (a, b) => Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5 && Math.abs(a.width - b.width) < 0.5;
+    let node = this.el.parentElement;
+    for (let k = 0; node && k < 3 && same(node.getBoundingClientRect(), own); k++) node = node.parentElement;
+    if (!node) return this.el;
+    const box = node.getBoundingClientRect();
+    if (own.top - box.top > 24 || own.top < box.top - 0.5 || box.width - own.width > 48 || box.width < own.width - 0.5) return this.el;
+    for (let k = 0; k < 2 && node.parentElement && same(node.parentElement.getBoundingClientRect(), box); k++) node = node.parentElement;
+    return node;
+  }
+  measure(now) {
+    if (!this.radiusAt || now - this.radiusAt > 1e3) {
+      this.frame = this.findFrame();
+      const style = getComputedStyle(this.frame);
+      this.radius = parseFloat(style.borderTopLeftRadius) || parseFloat(getComputedStyle(this.el).borderTopLeftRadius) || 0;
+      this.radiusAt = now;
+    }
+    const r = (this.frame || this.el).getBoundingClientRect();
+    this.visible = r.width > 40 && r.bottom > 0 && r.top < window.innerHeight;
+    if (!this.visible) return;
+    this.radius = Math.min(r.width / 4, this.radius);
+    this.left = r.left;
+    this.top = r.top;
+    if (Math.abs(r.width - this.width) > 0.5) this.resize(r.width);
+  }
+  resize(width) {
+    const n = Math.max(4, Math.round(width / COL) + 1);
+    const old = this.h;
+    const h = new Float32Array(n);
+    for (let i = 0; i < n && old.length; i++) h[i] = old[Math.min(old.length - 1, Math.round(i / (n - 1) * (old.length - 1)))];
+    this.n = n;
+    this.h = h;
+    this.pend = new Float32Array(n);
+    this.width = width;
+    const top = width < 260 ? 5.5 : width < 420 ? 7.5 : 9.5;
+    this.cap = new Float32Array(n);
+    const r = Math.max(this.radius, 6);
+    for (let i = 0; i < n; i++) {
+      const dx = Math.min(i * COL, width - i * COL);
+      this.cap[i] = top * smooth(r * 0.15, r * 0.95 + 3, dx) * (0.8 + 0.2 * valueNoise(i * 0.09, 3.7));
+    }
+    for (let i = 0; i < n; i++) this.h[i] = Math.min(this.h[i], this.cap[i]);
+  }
+  base(i) {
+    const dx = Math.min(i * COL, this.width - i * COL);
+    const r = this.radius;
+    if (dx >= r) return this.top;
+    const k = r - dx;
+    return this.top + r - Math.sqrt(Math.max(0, r * r - k * k));
+  }
+  fill(share, seed) {
+    for (let i = 0; i < this.n; i++) this.h[i] = this.cap[i] * share * (0.86 + 0.14 * valueNoise(i * 0.21, seed));
+  }
+  colAt(x) {
+    return Math.round((x - this.left) / COL);
+  }
+};
+var Surface = class {
+  constructor() {
+    this.ctx = null;
+    this.canvas = null;
+    this.g = null;
+    this.frostEl = null;
+    this.ledges = /* @__PURE__ */ new Map();
+    this.particles = [];
+    this.frost = null;
+    this.icicles = [];
+    this.touches = null;
+    this.colours = null;
+    this.record = null;
+    this.quality = "balanced";
+    this.moving = true;
+    this.w = 0;
+    this.h = 0;
+    this.dpr = 1;
+    this.bandTop = 0;
+    this.paneLeft = 0;
+    this.paneRight = 0;
+    this.typedAt = 0;
+    this.lastPointer = { x: -1, y: -1, at: 0 };
+    this.dirty = true;
+  }
+  attach(ctx) {
+    this.ctx = ctx;
+  }
+  mount(layer, before, frostEl) {
+    this.frostEl = frostEl;
+    if (this.canvas && this.canvas.isConnected) return;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "aether-surface";
+    layer.insertBefore(this.canvas, before);
+    this.g = this.canvas.getContext("2d");
+    this.resize();
+  }
+  addLedge(key, el, session) {
+    this.ledges.set(key, new Ledge(el, session));
+    this.dirty = true;
+  }
+  removeLedge(key) {
+    this.ledges.delete(key);
+    this.dirty = true;
+  }
+  configure(record, settings, weather) {
+    const living = settings.living && settings.living !== "off";
+    const touches = living && settings.touches !== false ? touchesFor(record, weather) : null;
+    const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches);
+    this.record = record;
+    this.touches = touches;
+    this.colours = touches ? snowColours(record, touches) : null;
+    this.quality = settings.quality || "balanced";
+    if (this.canvas) this.canvas.style.display = touches ? "" : "none";
+    if (changed) {
+      this.particles = [];
+      this.frost = null;
+      this.icicles = [];
+      for (const ledge of this.ledges.values()) {
+        ledge.width = 0;
+        ledge.h = new Float32Array(0);
+        ledge.started = false;
+      }
+    }
+    this.dirty = true;
+  }
+  resize() {
+    if (!this.canvas) return;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const style = getComputedStyle(this.canvas);
+    const px = (name) => parseFloat(style.getPropertyValue(name)) || 0;
+    this.bandTop = px("--titlebar-band-height");
+    this.paneLeft = px("--workspace-left");
+    this.paneRight = this.w - px("--workspace-right");
+    this.frost = null;
+    this.icicles = [];
+    this.dirty = true;
+  }
+  active() {
+    return Boolean(this.touches && this.canvas);
+  }
+  typed() {
+    this.typedAt = performance.now();
+  }
+  react(name, session) {
+    if (!this.active() || name !== "send") return;
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible) continue;
+      if (session && ledge.session && ledge.session !== session && this.ledges.size > 1) continue;
+      this.shake(ledge, 0.22);
+    }
+  }
+  shake(ledge, share) {
+    for (let i = 0; i < ledge.n; i += 2) {
+      const take = ledge.h[i] * share;
+      if (take < 0.4) continue;
+      ledge.h[i] -= take;
+      if (i + 1 < ledge.n) ledge.h[i + 1] *= 1 - share;
+      this.throwSnow(ledge.left + i * COL, ledge.base(i) - ledge.h[i], (Math.random() - 0.5) * 50, -40 - Math.random() * 60, Math.ceil(take));
+    }
+  }
+  throwSnow(x, y, vx, vy, count2) {
+    for (let k = 0; k < count2 && this.particles.length < 700; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 3,
+        y: y + Math.random() * 2,
+        vx: vx + (Math.random() - 0.5) * 60,
+        vy: vy - Math.random() * 50,
+        life: 1 + Math.random() * 0.6,
+        r: 0.7 + Math.random() * 1.2
+      });
+    }
+  }
+  ledgeAt(x, y, above) {
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible || x < ledge.left || x > ledge.left + ledge.width) continue;
+      if (y > ledge.top - above && y < ledge.top + 6) return ledge;
+    }
+    return null;
+  }
+  burst(ledge, x, radius, push) {
+    let moved = 0;
+    for (let i = 0; i < ledge.n; i++) {
+      const cx = ledge.left + i * COL;
+      const d = Math.abs(cx - x);
+      if (d > radius || ledge.h[i] < 0.3) continue;
+      const share = smooth(radius, radius * 0.3, d);
+      const take = ledge.h[i] * share;
+      ledge.h[i] -= take;
+      ledge.pend[i] = 0;
+      moved += take;
+      const up = -70 - Math.random() * 110;
+      this.throwSnow(cx, ledge.base(i) - ledge.h[i], push + (cx - x) * 2.2, up, Math.min(4, Math.ceil(take / 1.6)));
+    }
+    return moved;
+  }
+  click(x, y) {
+    if (!this.active()) return false;
+    const ledge = this.ledgeAt(x, y, 30);
+    if (!ledge) return false;
+    return this.burst(ledge, x, 38, 0) > 0;
+  }
+  pointer(x, y) {
+    const now = performance.now();
+    const last = this.lastPointer;
+    this.lastPointer = { x, y, at: now };
+    if (!this.active() || last.x < 0) return;
+    const dt = Math.max(1, now - last.at);
+    const vx = (x - last.x) / dt;
+    if (Math.abs(vx) > 0.6) {
+      const ledge = this.ledgeAt(x, y, 20);
+      if (ledge) {
+        const from = Math.min(last.x, x);
+        const to = Math.max(last.x, x);
+        for (let px = from; px <= to; px += 10) this.burst(ledge, px, 12, vx * 260);
+      }
+    }
+    if (this.frost) this.wipeFrost(x, y);
+  }
+  step(dt) {
+    if (!this.active()) return;
+    const now = performance.now();
+    if (life.value.send > 0.97 && !this.sent) {
+      this.sent = true;
+      this.react("send", life.origin);
+    } else if (life.value.send < 0.5) {
+      this.sent = false;
+    }
+    for (const ledge of this.ledges.values()) {
+      ledge.measure(now);
+      if (!ledge.visible || !ledge.n) continue;
+      if (!ledge.started) {
+        ledge.started = true;
+        if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40);
+      }
+      this.stepLedge(ledge, dt);
+    }
+    this.stepParticles(dt);
+    this.stepFrost(dt);
+    this.stepIcicles(dt, now);
+  }
+  stepLedge(ledge, dt) {
+    if (!this.touches.chatbox) return;
+    const grow = this.moving ? dt / FILL_SECONDS : 0;
+    const h = ledge.h;
+    const pend = ledge.pend;
+    const cap = ledge.cap;
+    for (let i = 0; i < ledge.n; i++) {
+      const settle = Math.min(pend[i], dt * 5);
+      pend[i] -= settle;
+      h[i] = Math.min(cap[i], h[i] + settle + cap[i] * grow * (0.4 + 1.2 * valueNoise(i * 0.27, 1.3)));
+    }
+    for (let i = 0; i < ledge.n - 1; i++) {
+      const d = h[i] - h[i + 1];
+      if (d > 1.1) {
+        const m = (d - 1.1) * 0.5;
+        h[i] -= m;
+        h[i + 1] += m;
+      } else if (d < -1.1) {
+        const m = (-d - 1.1) * 0.5;
+        h[i + 1] -= m;
+        h[i] += m;
+      }
+    }
+    for (let i = 0; i < ledge.n; i++) h[i] = Math.min(h[i], cap[i]);
+    this.stepFlakes(ledge, dt);
+  }
+  stepFlakes(ledge, dt) {
+    const want = this.moving ? Math.round((FLAKES[this.quality] ?? 10) * Math.min(1.6, ledge.width / 520)) : 0;
+    const flakes = ledge.flakes;
+    while (flakes.length < want) flakes.push(this.newFlake(ledge, true));
+    if (flakes.length > want) flakes.length = want;
+    const wind = 10 + 26 * life.value.gust;
+    for (const f of flakes) {
+      f.ph += dt;
+      f.x += (Math.sin(f.ph * 1.4 + f.seed) * 9 + wind * 0.4) * dt;
+      f.y += f.vy * dt;
+      const i = ledge.colAt(f.x);
+      if (i < 0 || i >= ledge.n) {
+        Object.assign(f, this.newFlake(ledge, false));
+        continue;
+      }
+      if (f.y >= ledge.base(i) - ledge.h[i] - 0.5) {
+        for (let k = -1; k <= 1; k++) if (i + k >= 0 && i + k < ledge.n) ledge.pend[i + k] += k ? 0.06 : 0.16;
+        Object.assign(f, this.newFlake(ledge, false));
+      }
+    }
+  }
+  newFlake(ledge, anywhere) {
+    return {
+      x: ledge.left + Math.random() * ledge.width,
+      y: ledge.top - (anywhere ? 10 + Math.random() * 150 : 110 + Math.random() * 60),
+      vy: 16 + Math.random() * 16,
+      ph: Math.random() * 6,
+      seed: Math.random() * 6,
+      r: 0.7 + Math.random() * 0.9
+    };
+  }
+  stepParticles(dt) {
+    const keep = [];
+    for (const p of this.particles) {
+      p.vy += GRAVITY * dt;
+      p.vx *= Math.pow(0.5, dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0 || p.y > this.h) continue;
+      if (p.vy > 0 && p.life < 1.1) {
+        const ledge = this.ledgeAt(p.x, p.y, 2);
+        if (ledge) {
+          const i = ledge.colAt(p.x);
+          if (i >= 0 && i < ledge.n && p.y >= ledge.base(i) - ledge.h[i]) {
+            ledge.pend[i] += 0.3;
+            continue;
+          }
+        }
+      }
+      keep.push(p);
+    }
+    this.particles = keep;
+  }
+  frostRect() {
+    if (!this.frostEl || !this.frostEl.isConnected) return null;
+    const r = this.frostEl.getBoundingClientRect();
+    return r.width > 20 && r.height > 20 ? r : null;
+  }
+  buildFrost(rect) {
+    const cs = 6;
+    const cols = Math.ceil(rect.width / cs);
+    const rows = Math.ceil(rect.height / cs);
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows) };
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const x = i / cols;
+        const y = j / rows;
+        const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1);
+        f.target[j * cols + i] = Math.min(1, Math.max(0, fbm(i * 0.35, j * 0.35) * 0.9 + 0.35 - edge * 2.6));
+      }
+    }
+    if (this.touches.full) f.v.set(f.target.map((t) => t * 0.85));
+    f.mask = document.createElement("canvas");
+    f.mask.width = cols;
+    f.mask.height = rows;
+    f.mctx = f.mask.getContext("2d");
+    f.image = f.mctx.createImageData(cols, rows);
+    f.tex = document.createElement("canvas");
+    f.tmp = document.createElement("canvas");
+    f.tex.width = f.tmp.width = Math.ceil(rect.width);
+    f.tex.height = f.tmp.height = Math.ceil(rect.height);
+    const tc = f.tex.getContext("2d");
+    tc.strokeStyle = "rgba(255,255,255,0.9)";
+    tc.lineWidth = 1;
+    const fern = (x, y, a, len, depth) => {
+      if (depth > 5 || len < 3) return;
+      const x2 = x + Math.cos(a) * len;
+      const y2 = y + Math.sin(a) * len;
+      tc.globalAlpha = 0.25 + 0.12 * (5 - depth);
+      tc.beginPath();
+      tc.moveTo(x, y);
+      tc.lineTo(x2, y2);
+      tc.stroke();
+      const forks = 2 + Math.floor(Math.random() * 2);
+      for (let q = 0; q < forks; q++) {
+        const at = 0.3 + Math.random() * 0.6;
+        fern(x + (x2 - x) * at, y + (y2 - y) * at, a + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5), len * 0.55, depth + 1);
+      }
+    };
+    for (let q = 0; q < 70; q++) {
+      const side = Math.random();
+      const w = rect.width;
+      const h = rect.height;
+      if (side < 0.3) fern(0, Math.random() * h, (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0);
+      else if (side < 0.6) fern(w, Math.random() * h, Math.PI + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0);
+      else if (side < 0.85) fern(Math.random() * w, h, -Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0);
+      else fern(Math.random() * w, 0, Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0);
+    }
+    tc.globalAlpha = 1;
+    return f;
+  }
+  stepFrost(dt) {
+    if (!this.touches.frost) {
+      this.frost = null;
+      return;
+    }
+    const rect = this.frostRect();
+    if (!rect) {
+      this.frost = null;
+      return;
+    }
+    const f = this.frost;
+    if (!f || Math.abs(f.rect.width - rect.width) > 1 || Math.abs(f.rect.height - rect.height) > 1) this.frost = this.buildFrost(rect);
+    else f.rect = rect;
+    const fr = this.frost;
+    const typing = performance.now() - this.typedAt < 1500 ? 1 : 0;
+    const keep = 1 - 0.7 * typing;
+    const up = Math.min(1, dt * 0.29);
+    const down = Math.min(1, dt * 1.4);
+    for (let i = 0; i < fr.v.length; i++) {
+      const target = fr.target[i] * keep;
+      fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down);
+    }
+  }
+  wipeFrost(x, y) {
+    const f = this.frost;
+    const sx = x - f.rect.left;
+    const sy = y - f.rect.top;
+    if (sx < -20 || sy < -20 || sx > f.rect.width + 20 || sy > f.rect.height + 20) return;
+    const r = 4;
+    const ci = Math.floor(sx / f.cs);
+    const cj = Math.floor(sy / f.cs);
+    for (let j = cj - r; j <= cj + r; j++) {
+      for (let i = ci - r; i <= ci + r; i++) {
+        if (i < 0 || j < 0 || i >= f.cols || j >= f.rows) continue;
+        const d = Math.hypot(i - ci, j - cj) / r;
+        if (d < 1) f.v[j * f.cols + i] *= d * d;
+      }
+    }
+  }
+  stepIcicles(dt, now) {
+    if (!this.touches.icicles || this.paneRight - this.paneLeft < 80) {
+      this.icicles = [];
+      return;
+    }
+    if (!this.icicles.length) {
+      for (let x = this.paneLeft + 14; x < this.paneRight - 14; x += 12 + Math.random() * 16) {
+        this.icicles.push({ x, max: 3 + Math.random() * 11, len: this.touches.full ? 2 + Math.random() * 6 : 0, w: 1.6 + Math.random() * 2.2, drip: Math.random() * 9 });
+      }
+    }
+    for (const c of this.icicles) {
+      c.len += (c.max - c.len) * Math.min(1, dt * 0.08);
+      c.drip -= dt;
+      if (this.moving && c.drip < 0 && c.len > c.max * 0.8) {
+        this.particles.push({ x: c.x, y: this.bandTop + c.len, vx: 0, vy: 20, life: 1.2, r: 0.8, drop: true });
+        c.drip = 7 + Math.random() * 12;
+      }
+    }
+  }
+  draw() {
+    const g = this.g;
+    if (!g) return;
+    g.clearRect(0, 0, this.w, this.h);
+    if (!this.active()) return;
+    const c = this.colours;
+    this.drawFrost();
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible || !ledge.n) continue;
+      g.fillStyle = c.snow;
+      g.globalAlpha = 0.85;
+      for (const f of ledge.flakes) {
+        g.beginPath();
+        g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      this.drawPile(ledge);
+    }
+    for (const p of this.particles) {
+      g.globalAlpha = Math.min(1, p.life * 1.3);
+      g.fillStyle = p.drop ? c.shade : c.snow;
+      if (p.drop) g.fillRect(p.x - 0.7, p.y, 1.4, 3);
+      else {
+        g.beginPath();
+        g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+    this.drawIcicles();
+    this.drawGarland();
+  }
+  drawPile(ledge) {
+    const g = this.g;
+    const c = this.colours;
+    const h = ledge.h;
+    let tallest = 0;
+    for (let i = 0; i < ledge.n; i++) tallest = Math.max(tallest, h[i]);
+    if (tallest < 0.35) return;
+    const x = (i) => ledge.left + Math.min(i * COL, ledge.width);
+    const top = (i) => ledge.base(i) - h[i];
+    g.beginPath();
+    g.moveTo(x(0), ledge.base(0));
+    g.lineTo(x(0), top(0));
+    for (let i = 1; i < ledge.n; i++) {
+      const mx = (x(i - 1) + x(i)) / 2;
+      const my = (top(i - 1) + top(i)) / 2;
+      g.quadraticCurveTo(x(i - 1), top(i - 1), mx, my);
+    }
+    g.lineTo(x(ledge.n - 1), top(ledge.n - 1));
+    for (let i = ledge.n - 1; i >= 0; i--) g.lineTo(x(i), ledge.base(i));
+    g.closePath();
+    const gradient = g.createLinearGradient(0, ledge.top - tallest, 0, ledge.top + 1);
+    gradient.addColorStop(0, c.snow);
+    gradient.addColorStop(0.55, c.snow);
+    gradient.addColorStop(1, c.shade);
+    g.fillStyle = gradient;
+    if (c.shadow) {
+      g.save();
+      g.shadowColor = c.shadow;
+      g.shadowBlur = 5;
+      g.shadowOffsetY = -1;
+      g.fill();
+      g.restore();
+    } else g.fill();
+    if (c.light) return this.drawSparkles(ledge);
+    g.save();
+    g.clip();
+    g.lineWidth = 1.1;
+    g.strokeStyle = "rgba(255,255,255,0.8)";
+    g.beginPath();
+    let pen = false;
+    for (let i = 0; i < ledge.n; i++) {
+      if (h[i] < 0.9) {
+        pen = false;
+        continue;
+      }
+      if (!pen) g.moveTo(x(i), top(i) + 0.55);
+      else g.lineTo(x(i), top(i) + 0.55);
+      pen = true;
+    }
+    g.stroke();
+    g.restore();
+    this.drawSparkles(ledge);
+  }
+  drawSparkles(ledge) {
+    const g = this.g;
+    const h = ledge.h;
+    const x = (i) => ledge.left + Math.min(i * COL, ledge.width);
+    const top = (i) => ledge.base(i) - h[i];
+    const t = performance.now() / 1e3;
+    g.fillStyle = this.colours.light ? rgba(this.colours.shadow ? "#8fa6c4" : "#ffffff", 0.9) : this.colours.rim;
+    for (let i = 2; i < ledge.n - 2; i++) {
+      if (h[i] < 2 || hash(i, Math.floor(t * 2.2 + i * 0.37)) < 0.985) continue;
+      const sx = x(i);
+      const sy = top(i) + 1;
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(t * 9 + i);
+      g.fillRect(sx - 0.5, sy - 1.5, 1, 3);
+      g.fillRect(sx - 1.5, sy - 0.5, 3, 1);
+    }
+    g.globalAlpha = 1;
+  }
+  drawFrost() {
+    const f = this.frost;
+    if (!f) return;
+    const d = f.image.data;
+    let any = 0;
+    for (let i = 0; i < f.v.length; i++) {
+      const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255);
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255;
+      d[i * 4 + 3] = a;
+      any |= a;
+    }
+    if (!any) return;
+    f.mctx.putImageData(f.image, 0, 0);
+    const tc = f.tmp.getContext("2d");
+    tc.globalCompositeOperation = "source-over";
+    tc.clearRect(0, 0, f.tmp.width, f.tmp.height);
+    tc.imageSmoothingEnabled = true;
+    tc.globalAlpha = 0.55;
+    tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
+    tc.globalAlpha = 1;
+    tc.drawImage(f.tex, 0, 0);
+    tc.globalCompositeOperation = "destination-in";
+    tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
+    tc.globalCompositeOperation = "source-over";
+    this.g.globalAlpha = this.colours.light ? 0.9 : 0.85;
+    this.g.drawImage(f.tmp, f.rect.left, f.rect.top);
+    this.g.globalAlpha = 1;
+  }
+  drawIcicles() {
+    if (!this.icicles.length) return;
+    const g = this.g;
+    g.fillStyle = this.colours.light ? "rgba(150,170,210,0.85)" : "rgba(220,235,255,0.75)";
+    for (const c of this.icicles) {
+      if (c.len < 0.5) continue;
+      g.beginPath();
+      g.moveTo(c.x - c.w, this.bandTop);
+      g.lineTo(c.x + c.w, this.bandTop);
+      g.lineTo(c.x, this.bandTop + c.len);
+      g.closePath();
+      g.fill();
+    }
+  }
+  drawGarland() {
+    if (!this.touches.garland) return;
+    const g = this.g;
+    const left = this.paneLeft + 8;
+    const right = this.paneRight - 8;
+    if (right - left < 120) return;
+    const top = this.bandTop + 2;
+    const swags = Math.max(3, Math.round((right - left) / 260));
+    const span = (right - left) / swags;
+    const sag = Math.min(26, span * 0.12);
+    const t = performance.now() / 1e3;
+    const sway = Math.sin(t * 0.7) * 1.2 + life.value.gust * 3;
+    const at = (k, u) => {
+      const x0 = left + k * span;
+      return [x0 + u * span, top + 4 * sag * u * (1 - u) + sway * Math.sin(u * Math.PI)];
+    };
+    g.lineCap = "round";
+    for (let k = 0; k < swags; k++) {
+      for (let j = 0; j < 3; j++) {
+        g.strokeStyle = j === 0 ? "rgba(14,40,26,0.95)" : j === 1 ? "rgba(32,84,52,0.9)" : "rgba(70,130,80,0.55)";
+        g.lineWidth = 6 - j * 2;
+        g.beginPath();
+        for (let u = 0; u <= 1.001; u += 0.05) {
+          const [x, y] = at(k, u);
+          if (u === 0) g.moveTo(x, y - j * 0.6);
+          else g.lineTo(x, y - j * 0.6);
+        }
+        g.stroke();
+      }
+      g.strokeStyle = "rgba(60,120,72,0.8)";
+      g.lineWidth = 1;
+      for (let n = 1; n < 18; n++) {
+        const u = n / 18;
+        const [x, y] = at(k, u);
+        const a = hash(k * 31 + n, 3) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 4);
+        g.stroke();
+      }
+      const [px, py] = at(k, 0);
+      g.fillStyle = "#b8323a";
+      g.beginPath();
+      g.arc(px, py + 2, 3.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    const bulbs = ["#ffcd42", "#ff6b5a", "#7fd3ff", "#fff3c4", "#9be38a"];
+    const count2 = swags * 6;
+    const thinking = life.value.think > 0.25;
+    for (let i = 0; i < count2; i++) {
+      const k = Math.floor(i / 6);
+      const u = (i % 6 + 0.5) / 6;
+      const [x, y] = at(k, u);
+      const on = thinking ? (i + Math.floor(t * 9)) % 5 < 2 : hash(i, Math.floor(t * 0.9 + i * 0.13)) > 0.25;
+      const flash = life.value.done;
+      const colour = bulbs[i % bulbs.length];
+      g.strokeStyle = "rgba(20,30,20,0.9)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x, y + 1);
+      g.lineTo(x, y + 5);
+      g.stroke();
+      if (on || flash > 0.2) {
+        g.globalAlpha = 0.22 + 0.25 * flash;
+        g.fillStyle = colour;
+        g.beginPath();
+        g.arc(x, y + 9, 10, 0, Math.PI * 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      g.fillStyle = on || flash > 0.2 ? colour : rgba(colour, 0.35);
+      g.beginPath();
+      g.ellipse(x, y + 9, 2.6, 4, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  dispose() {
+    if (this.canvas) this.canvas.remove();
+    this.canvas = null;
+    this.g = null;
+    this.frost = null;
+    this.particles = [];
+    this.icicles = [];
+  }
+};
+var surface = new Surface();
+
+// desktop-src/weather.js
+var WEATHER_KINDS = ["clear", "snow", "rain", "storm"];
+var SUITS = {
+  planet: ["clear", "snow", "rain", "storm"],
+  skyline: ["clear", "rain", "snow", "storm"],
+  aurora: ["clear", "snow"],
+  summit: ["clear", "snow"],
+  temple: ["clear", "snow"],
+  moonsea: ["clear", "rain", "snow"],
+  clouds: ["clear", "rain", "storm", "snow"],
+  sakura: ["clear", "rain"],
+  horizon: ["clear", "rain"],
+  wings: ["clear", "snow"],
+  tides: ["clear", "rain", "storm"],
+  dunes: ["clear"],
+  blackhole: ["clear"],
+  rain: ["clear"],
+  embers: ["clear"],
+  nebula: ["clear"],
+  gradient: ["clear"],
+  starfield: ["clear"],
+  streaks: ["clear"],
+  constellation: ["clear"],
+  marble: ["clear"],
+  plasma: ["clear"],
+  radiance: ["clear"],
+  svg: ["clear"],
+  hearth: ["clear"],
+  drift: ["snow"],
+  pines: ["clear", "snow"],
+  lanterns: ["clear", "snow"],
+  fireworks: ["clear", "snow"],
+  cabin: ["clear", "snow"]
+};
+function hashString(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  h ^= h >>> 16;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489909);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function allowedWeather(scene) {
+  const own = scene && scene.weather && Array.isArray(scene.weather.allow) ? scene.weather.allow.filter((k) => WEATHER_KINDS.includes(k)) : null;
+  if (own && own.length) return own;
+  return SUITS[scene && scene.engine] || ["clear"];
+}
+function pickWeather(scene, slug, clock, seasonal = true) {
+  const allow = allowedWeather(scene);
+  const own = scene && scene.weather && scene.weather.default;
+  if (own && own !== "auto" && allow.includes(own)) return own;
+  const roll = hashString(`${slug}:${clock.year}:${clock.doy}`);
+  const winter = clock.month === 12 || clock.month <= 2;
+  if (seasonal && winter && allow.includes("snow") && roll < 0.6) return "snow";
+  const wet = allow.filter((k) => k !== "clear" && k !== "snow");
+  if (!wet.length || roll < 0.7) return "clear";
+  return wet[Math.floor((roll - 0.7) / 0.3 * wet.length) % wet.length];
+}
+var REACTIONS = ["auto", "gust", "surge", "ripple", "flare", "glint", "spark", "bloom", "breathe", "flicker", "wave"];
+function reactionIds(scene) {
+  const own = scene && scene.living || {};
+  return ["send", "thinking", "tool", "done"].map((event) => Math.max(0, REACTIONS.indexOf(own[event] || "auto")));
+}
+
 // desktop-src/backdrop.js
 var LAYER_ID = "aether-backdrop";
 var STYLE_ID = "aether-backdrop-style";
@@ -4208,6 +6998,7 @@ var ATTR = "data-aether-backdrop";
 var GLASS_ATTR = "data-aether-glass";
 var FROST_SIDES = ["left", "right"];
 var GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
+var CALM_LIFE = { send: 0, think: 0, tool: 0, done: 0, stream: 0, gust: 0, flash: 0 };
 var STILL_TIME = 23.7;
 var STRENGTH = {
   calm: { tint: 1.18, focus: 1.6 },
@@ -4295,7 +7086,11 @@ var CSS = `
 }
 #${LAYER_ID} > .aether-scene[data-ready] { opacity: 1; }
 #${LAYER_ID} > .aether-scene[data-leaving] { transition: none; }
+#${LAYER_ID} > .aether-scene[data-slow] { transition-duration: 2600ms; }
 #${LAYER_ID} > canvas.aether-scene[data-crisp] { image-rendering: pixelated; }
+#${LAYER_ID} > .aether-surface {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
 #${LAYER_ID} > .aether-veil {
   position: absolute; inset: 0;
   /* Calm edges for the title bar and status bar (small, dimmer text), the focus area behind the
@@ -4485,7 +7280,14 @@ var Backdrop = class {
     this.offFocus = null;
     this.mode = -1;
     this.clicksOn = false;
-    this.onResize = () => this.resize();
+    this.clock = readClock();
+    this.clockAt = 0;
+    this.weather = "clear";
+    this.onResize = () => {
+      this.resize();
+      surface.resize();
+    };
+    this.onKey = () => surface.typed();
     this.pointerTarget = { x: -1, y: -1, at: 0 };
     this.pointerNow = { x: -1, y: -1, s: 0, vx: 0, vy: 0 };
     this.clickX = new Float32Array(CLICK_SLOTS);
@@ -4493,6 +7295,7 @@ var Backdrop = class {
     this.clickAt = new Float64Array(CLICK_SLOTS);
     this.clickNext = 0;
     this.onClick = (event) => {
+      if (surface.click(event.clientX, event.clientY) && this.settings && effectiveMotion(this.settings) === "still") surface.draw();
       if (!this.clicksOn) return;
       const i = this.clickNext;
       this.clickNext = (i + 1) % CLICK_SLOTS;
@@ -4504,6 +7307,7 @@ var Backdrop = class {
       if (this.layer) this.layer.toggleAttribute("data-paused", Boolean(this.settings && this.settings.pauseUnfocused) && !document.hasFocus());
     };
     this.onPointer = (event) => {
+      surface.pointer(event.clientX, event.clientY);
       this.pointerTarget = { x: event.clientX, y: event.clientY, at: performance.now() };
       if (this.pointerNow.x < 0) this.pointerNow = { x: event.clientX, y: event.clientY, s: 0, vx: 0, vy: 0 };
     };
@@ -4511,6 +7315,7 @@ var Backdrop = class {
   /** Listeners and timers go through ctx so the plugin host retires them on unload. */
   attach(ctx) {
     this.ctx = ctx;
+    surface.attach(ctx);
   }
   show(record, settings) {
     const key = `${record.slug}:${record.updated_at}:${JSON.stringify(settings)}`;
@@ -4533,6 +7338,10 @@ var Backdrop = class {
     this.onFocusChange();
     if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR);
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : "balanced");
+    this.clock = readClock();
+    this.clockAt = performance.now();
+    this.weather = settings.living === "off" ? "clear" : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false);
+    surface.configure(record, settings, this.weather);
     if (sceneChanged || !this.scene) this.buildScene(record.scene);
     this.mode = modeIndex(settings, record.scene.engine);
     this.clicksOn = this.mode >= 0 && settings.quality !== "battery";
@@ -4561,8 +7370,11 @@ var Backdrop = class {
         glint.className = "aether-glint";
         frost.append(glint);
         this.layer.append(frost);
+        if (side === "left") this.frostLeft = frost;
       }
       document.body.prepend(this.layer);
+      surface.mount(this.layer, null, this.frostLeft);
+      this.offKey = this.ctx ? this.ctx.addEventListener(window, "keydown", this.onKey, { passive: true, capture: true }) : null;
       this.offResize = this.ctx ? this.ctx.addEventListener(window, "resize", this.onResize) : null;
       this.offPointer = this.ctx ? this.ctx.addEventListener(window, "pointermove", this.onPointer, { passive: true }) : null;
       this.offClick = this.ctx ? this.ctx.addEventListener(window, "pointerdown", this.onClick, { passive: true, capture: true }) : null;
@@ -4572,7 +7384,9 @@ var Backdrop = class {
     document.documentElement.setAttribute(ATTR, "");
   }
   buildScene(scene) {
-    this.retireScene();
+    const slow = Boolean(this.slowNext);
+    this.slowNext = false;
+    this.retireScene(slow ? 3e3 : 900);
     const finish = scene.finish && scene.finish.style || "none";
     let node;
     if (scene.engine === "svg" && finish === "none" && svgLooksSafe(scene.svg)) {
@@ -4602,6 +7416,7 @@ var Backdrop = class {
       }
     }
     node.className = "aether-scene";
+    if (slow) node.setAttribute("data-slow", "");
     this.layer.insertBefore(node, this.layer.querySelector(".aether-veil"));
     this.scene = node;
     this.time = STILL_TIME;
@@ -4623,8 +7438,11 @@ var Backdrop = class {
     const motion = effectiveMotion(this.settings);
     const q = QUALITY[this.settings.quality] || QUALITY.balanced;
     const speed = (this.record.scene.speed ?? 1) * (motion === "calm" ? 0.45 : 1);
+    surface.moving = motion !== "still";
     if (motion === "still" || speed === 0) {
       this.paintOnce();
+      surface.step(0);
+      surface.draw();
       if (this.record.scene.engine === "svg" && this.ctx) this.ctx.setTimeout(() => this.paintOnce(), 300);
       return;
     }
@@ -4635,11 +7453,14 @@ var Backdrop = class {
       this.lastNow = now;
       this.time += dt * speed;
       this.stepPointer(dt);
+      this.stepLife(dt);
+      surface.step(dt);
+      surface.draw();
       if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute("data-ready", "");
     }, fps, Boolean(this.settings.pauseUnfocused));
   }
   /** Hand the current scene off to fade out under the new one, then free it. */
-  retireScene() {
+  retireScene(after = 900) {
     if (this.loop) this.loop.dispose();
     this.loop = null;
     const node = this.scene;
@@ -4652,7 +7473,7 @@ var Backdrop = class {
       node.remove();
       if (renderer) renderer.dispose();
     };
-    if (this.ctx) this.ctx.setTimeout(free, 900);
+    if (this.ctx) this.ctx.setTimeout(free, after);
     else free();
   }
   stepPointer(dt) {
@@ -4686,6 +7507,34 @@ var Backdrop = class {
       this.renderer.setClick(i, this.clickX[i], this.clickY[i], at ? (now - at) / 1e3 : 99, w, h);
     }
   }
+  stepLife(dt) {
+    if (!this.renderer || !this.settings || !this.record) return;
+    const living = this.settings.living || "off";
+    if (living === "off") {
+      this.renderer.setLife(CALM_LIFE, 0);
+      this.renderer.setClock(12, 0, 0, false);
+      this.renderer.setWeather(0, 0, 0);
+      return;
+    }
+    const now = performance.now();
+    if (now - this.clockAt > 6e4) {
+      this.clock = readClock();
+      this.clockAt = now;
+    }
+    life.step(dt);
+    if (this.weather === "storm" && Math.random() < dt / 9) life.value.flash = 1;
+    const ids = reactionIds(this.record.scene);
+    this.renderer.setReactions(ids[0], ids[1], ids[2], ids[3]);
+    if (living === "reactive") this.renderer.setLife(life.value, life.toolAt);
+    else this.renderer.setLife({ ...CALM_LIFE, flash: life.value.flash }, 0);
+    const c = this.clock;
+    const declination = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (c.doy - 81) / 365);
+    this.renderer.setClock(c.hour, declination, c.offset, true);
+    const own = this.record.scene.weather || {};
+    const density = typeof own.density === "number" ? own.density : 0.12;
+    const wind = 0.3 + 0.2 * Math.sin(this.time * 0.05);
+    this.renderer.setWeather(WEATHER_KINDS.indexOf(this.weather), density, wind);
+  }
   disposeScene() {
     if (this.loop) this.loop.dispose();
     this.loop = null;
@@ -4703,6 +7552,8 @@ var Backdrop = class {
     if (this.offClick) this.offClick();
     if (this.offBlur) this.offBlur();
     if (this.offFocus) this.offFocus();
+    if (this.offKey) this.offKey();
+    surface.dispose();
     document.documentElement.removeAttribute(ATTR);
     document.documentElement.removeAttribute(GLASS_ATTR);
     this.offResize = null;
@@ -4710,6 +7561,7 @@ var Backdrop = class {
     this.offClick = null;
     this.offBlur = null;
     this.offFocus = null;
+    this.offKey = null;
     this.layer = null;
     this.style = null;
     this.record = null;
@@ -4717,6 +7569,187 @@ var Backdrop = class {
   }
 };
 var backdrop = new Backdrop();
+
+// desktop-src/timetable.js
+var SLOT_NAMES = ["Morning", "Evening", "Night"];
+var DEFAULT_SCHEDULE = {
+  on: false,
+  zone: "",
+  slots: [
+    { at: "07:00", theme: "" },
+    { at: "19:00", theme: "" }
+  ],
+  hold: ""
+};
+var TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+function minutesOf(at) {
+  const match = TIME.exec(typeof at === "string" ? at : "");
+  return match ? Number(match[1]) * 60 + Number(match[2]) : -1;
+}
+function formatMinutes(total) {
+  const m = (Math.round(total) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+function validZone(zone) {
+  if (!zone) return true;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+function cleanSchedule(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const slots = (Array.isArray(src.slots) ? src.slots : DEFAULT_SCHEDULE.slots).filter((slot) => slot && minutesOf(slot.at) >= 0).map((slot) => ({ at: slot.at, theme: typeof slot.theme === "string" ? slot.theme : "" }));
+  const unique = [];
+  for (const slot of slots) if (unique.length < 3 && !unique.some((other) => other.at === slot.at)) unique.push(slot);
+  unique.sort((a, b) => minutesOf(a.at) - minutesOf(b.at));
+  while (unique.length < 2) {
+    const fallback = DEFAULT_SCHEDULE.slots.find((slot) => !unique.some((other) => other.at === slot.at));
+    unique.push({ ...fallback || { at: formatMinutes(minutesOf(unique[0].at) + 720), theme: "" } });
+    unique.sort((a, b) => minutesOf(a.at) - minutesOf(b.at));
+  }
+  return {
+    on: src.on === true,
+    zone: typeof src.zone === "string" && validZone(src.zone) ? src.zone : "",
+    slots: unique,
+    hold: typeof src.hold === "string" ? src.hold : ""
+  };
+}
+function activeIndex(slots, minutes) {
+  let index = slots.length - 1;
+  for (let i = 0; i < slots.length; i++) if (minutesOf(slots[i].at) <= minutes) index = i;
+  return index;
+}
+function slotWindow(slots, minutes) {
+  const index = activeIndex(slots, minutes);
+  const start = minutesOf(slots[index].at);
+  const next = slots[(index + 1) % slots.length];
+  const end = minutesOf(next.at);
+  const left = (end - minutes + 1440) % 1440 || 1440;
+  const since = (minutes - start + 1440) % 1440;
+  return { index, start, end, left, since };
+}
+function slotKey(schedule, clock) {
+  const minutes = clock.hour * 60;
+  const { index, since } = slotWindow(schedule.slots, minutes);
+  const day = clock.doy - (since > minutes ? 1 : 0);
+  return `${clock.year}-${day}:${index}:${schedule.slots[index].at}`;
+}
+
+// desktop-src/schedule.js
+function scheduleNow(date = /* @__PURE__ */ new Date()) {
+  const schedule = cleanSchedule($settings.get().schedule);
+  const clock = readClock(date, schedule.zone || void 0);
+  const minutes = clock.hour * 60;
+  const view = slotWindow(schedule.slots, minutes);
+  return { schedule, clock, minutes, ...view, key: slotKey(schedule, clock), held: Boolean(schedule.hold) && schedule.hold === slotKey(schedule, clock) };
+}
+function setSchedule(patch) {
+  const current = cleanSchedule($settings.get().schedule);
+  updateSettings({ schedule: cleanSchedule({ ...current, ...patch }) });
+}
+function resumeSchedule() {
+  setSchedule({ hold: "" });
+  engine.check(true);
+}
+function isBusy(state) {
+  if (!state) return false;
+  const map = state.busyBySession && typeof state.busyBySession.get === "function" ? state.busyBySession.get() : null;
+  if (map && Object.values(map).some(Boolean)) return true;
+  return Boolean(state.busy && state.busy.get && state.busy.get());
+}
+var ScheduleEngine = class {
+  constructor() {
+    this.ctx = null;
+    this.state = null;
+    this.applying = "";
+    this.lastKey = "";
+    this.lastWanted = "";
+    this.waiting = false;
+    this.quietUntil = 0;
+  }
+  wire(ctx, sdk2) {
+    this.quietUntil = performance.now() + 4e3;
+    this.ctx = ctx;
+    this.state = sdk2.host && sdk2.host.state;
+    const check = () => this.check(false);
+    ctx.setInterval(check, 3e4);
+    ctx.addEventListener(window, "focus", check);
+    ctx.addEventListener(document, "visibilitychange", check);
+    const offTheme = $themeName.subscribe((name) => this.onTheme(name));
+    const offSettings = $settings.subscribe(() => this.check(false));
+    ctx.onDispose(() => {
+      offTheme();
+      offSettings();
+    });
+    const watch2 = (atom) => atom && typeof atom.subscribe === "function" ? atom.subscribe(() => this.waiting && this.check(false)) : () => {
+    };
+    const offBusy = [watch2(this.state && this.state.busyBySession), watch2(this.state && this.state.busy)];
+    ctx.onDispose(() => offBusy.forEach((off) => off()));
+    ctx.setTimeout(check, 1500);
+  }
+  onTheme(name) {
+    if (!name) return;
+    if (this.applying) {
+      if (name === this.applying || performance.now() > this.applyingSince + 5e3) this.applying = "";
+      return;
+    }
+    if (performance.now() < this.quietUntil) return;
+    const now = scheduleNow();
+    if (!now.schedule.on || !this.lastKey) return;
+    const wanted = now.schedule.slots[now.index].theme;
+    if (!wanted || name === wanted || now.held) return;
+    setSchedule({ hold: now.key });
+  }
+  check(force) {
+    const now = scheduleNow();
+    const { schedule, key } = now;
+    if (!schedule.on) {
+      this.lastKey = "";
+      return;
+    }
+    if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: "" });
+    const wanted = schedule.slots[now.index].theme;
+    if (now.held && wanted && $themeName.get() === wanted) {
+      setSchedule({ hold: "" });
+      return;
+    }
+    if (now.held && !force) {
+      this.lastKey = key;
+      return;
+    }
+    if (!wanted || $themeName.get() === wanted) {
+      this.lastKey = key;
+      this.lastWanted = wanted;
+      this.waiting = false;
+      return;
+    }
+    if (this.lastKey === key && this.lastWanted === wanted && !force) return;
+    if (isBusy(this.state)) {
+      this.waiting = true;
+      return;
+    }
+    this.waiting = false;
+    this.lastKey = key;
+    this.lastWanted = wanted;
+    this.applying = wanted;
+    this.applyingSince = performance.now();
+    backdrop.slowNext = wanted.startsWith("aether-");
+    request(wanted);
+  }
+};
+var engine = new ScheduleEngine();
+function wireSchedule(ctx, sdk2) {
+  engine.wire(ctx, sdk2);
+}
+function runScheduleCommand(mode, openSettings2) {
+  if (mode === "off") return setSchedule({ on: false, hold: "" });
+  if (mode === "resume") return resumeSchedule();
+  setSchedule({ on: true });
+  if (mode === "open" && openSettings2) openSettings2();
+}
 
 // desktop-src/sync.js
 var PLUGIN_ID = "aether";
@@ -4801,6 +7834,7 @@ function handleEvent(event) {
   const payload = event && event.payload || {};
   if (payload.action === "apply" && payload.record) applyRecord(payload.record, { origin: payload.origin || "agent" });
   else if (payload.action === "off") turnOff();
+  else if (payload.action === "schedule") runScheduleCommand(payload.mode, openSettings);
 }
 var syncing = null;
 var retryCtx = null;
@@ -4890,8 +7924,8 @@ function candidateNames(list) {
   const out = [];
   for (const { name } of list) {
     if (!name || ours(name)) continue;
-    const parts = accentParts(name);
-    if (parts && ours(parts.base)) continue;
+    const parts2 = accentParts(name);
+    if (parts2 && ours(parts2.base)) continue;
     out.push(name);
   }
   return out;
@@ -4925,18 +7959,18 @@ var $communityThemes = sdk.computed([$themeList, $community, $recolours], (list,
     const plugin = (community.plugins || {})[pluginId];
     const theme = listed.get(name);
     if (!plugin || !theme) continue;
-    const parts = accentParts(name);
-    if (parts) continue;
+    const parts2 = accentParts(name);
+    if (parts2) continue;
     bases.push({ name, label: theme.label, description: theme.description, plugin });
   }
   const known = new Set(bases.map((b) => b.name));
   const addVariant = (name, label, mine) => {
-    const parts = accentParts(name);
-    if (!parts || !known.has(parts.base)) return;
-    const row = variants.get(parts.base) || [];
+    const parts2 = accentParts(name);
+    if (!parts2 || !known.has(parts2.base)) return;
+    const row = variants.get(parts2.base) || [];
     if (row.some((v) => v.name === name)) return;
-    row.push({ name, label, hex: parts.hex, mine });
-    variants.set(parts.base, row);
+    row.push({ name, label, hex: parts2.hex, mine });
+    variants.set(parts2.base, row);
   };
   for (const theme of Object.values(recolours)) addVariant(theme.name, theme.label, true);
   for (const theme of list) addVariant(theme.name, theme.label, false);
@@ -5327,6 +8361,25 @@ var CSS2 = `
 .ae-select option { color: var(--ui-text-primary); background: var(--ui-bg-elevated, var(--ui-bg-chrome, Canvas)); }
 .ae-select-trigger { min-width: 9.5rem; }
 .ae-select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-pop-sched { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ui-text-secondary); }
+.ae-pop-sched > span { flex: 1; }
+.ae-sched { display: flex; flex-direction: column; gap: 4px; }
+.ae-sched-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; padding: 14px; border-radius: 14px;
+  background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
+.ae-tl { position: relative; height: 34px; border-radius: 10px; background: var(--ui-bg-quaternary); margin-bottom: 14px; }
+.ae-tl-part { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 rgba(0,0,0,0.25); }
+.ae-tl-part:first-child { border-radius: 10px 0 0 10px; }
+.ae-tl-now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ui-text-primary);
+  box-shadow: 0 0 0 2px var(--ui-bg-elevated, rgba(0,0,0,0.4)); }
+.ae-tl-hours { position: absolute; left: 0; right: 0; top: 38px; display: flex; justify-content: space-between;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.625rem; color: var(--ui-text-tertiary); }
+.ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
+.ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
+.ae-time { min-width: 0; color-scheme: light dark; }
+@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
@@ -5372,8 +8425,168 @@ function ThemeCardDirective({ attrs }) {
 // desktop-src/ui/chip.jsx
 import { useState as useState2 } from "react";
 
-// desktop-src/ui/settings.jsx
+// desktop-src/ui/schedule.jsx
 import { jsx as jsx4, jsxs as jsxs2 } from "react/jsx-runtime";
+var COUNT_CHOICES = [
+  { id: "2", label: "Day and night" },
+  { id: "3", label: "Morning, evening, night" }
+];
+var THREE = ["07:00", "17:00", "22:00"];
+function zones() {
+  try {
+    return typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  } catch {
+    return [];
+  }
+}
+function systemZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch {
+    return "";
+  }
+}
+function themeLabel(name, list) {
+  if (!name) return "Keep the current theme";
+  const hit = list.find((t) => t.name === name);
+  return hit ? hit.label || hit.name : name;
+}
+function swatch(name, list, catalog) {
+  const record = catalog[name];
+  if (record && record.scene && Array.isArray(record.scene.colors)) {
+    const c = record.scene.colors;
+    return `linear-gradient(90deg, ${c[Math.min(1, c.length - 1)]}, ${c[Math.min(3, c.length - 1)]})`;
+  }
+  const hit = list.find((t) => t.name === name);
+  const colors = hit && hit.colors;
+  if (colors && colors.background) return `linear-gradient(90deg, ${colors.background}, ${colors.primary || colors.background})`;
+  return "var(--ui-bg-quaternary)";
+}
+function Picker({ label, value, options, onChange }) {
+  if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
+    return /* @__PURE__ */ jsxs2(sdk.Select, { onValueChange: onChange, value: value || "__none", children: [
+      /* @__PURE__ */ jsx4(sdk.SelectTrigger, { "aria-label": label, className: "ae-select-trigger", children: /* @__PURE__ */ jsx4(sdk.SelectValue, {}) }),
+      /* @__PURE__ */ jsx4(sdk.SelectContent, { children: options.map((o) => /* @__PURE__ */ jsx4(sdk.SelectItem, { value: o.value || "__none", children: o.label }, o.value || "__none")) })
+    ] });
+  }
+  return /* @__PURE__ */ jsx4("select", { "aria-label": label, className: "ae-select", onChange: (event) => onChange(event.target.value), value: value || "__none", children: options.map((o) => /* @__PURE__ */ jsx4("option", { value: o.value || "__none", children: o.label }, o.value || "__none")) });
+}
+function Timeline({ schedule, list, catalog, minutes }) {
+  const slots = schedule.slots;
+  const parts2 = [];
+  for (let i = 0; i < slots.length; i++) {
+    const start = minutesOf(slots[i].at);
+    const end = minutesOf(slots[(i + 1) % slots.length].at);
+    const ranges = end > start ? [[start, end]] : [[start, 1440], [0, end]];
+    for (const [a, b] of ranges) {
+      if (b <= a) continue;
+      parts2.push(
+        /* @__PURE__ */ jsx4(
+          "div",
+          {
+            className: "ae-tl-part",
+            style: { left: `${a / 1440 * 100}%`, width: `${(b - a) / 1440 * 100}%`, background: swatch(slots[i].theme, list, catalog) },
+            title: `${SLOT_NAMES[slots.length === 2 ? i ? 2 : 0 : i]}: ${themeLabel(slots[i].theme, list)}`
+          },
+          `${i}-${a}`
+        )
+      );
+    }
+  }
+  return /* @__PURE__ */ jsxs2("div", { className: "ae-tl", "aria-hidden": "true", children: [
+    parts2,
+    /* @__PURE__ */ jsx4("div", { className: "ae-tl-now", style: { left: `${minutes / 1440 * 100}%` } }),
+    /* @__PURE__ */ jsx4("div", { className: "ae-tl-hours", children: ["00", "06", "12", "18", "24"].map((h) => /* @__PURE__ */ jsx4("span", { children: h }, h)) })
+  ] });
+}
+function ScheduleSection() {
+  const settings = sdk.useValue($settings);
+  const list = sdk.useValue($themeList);
+  const catalog = sdk.useValue($catalog);
+  const current = sdk.useValue($themeName);
+  const schedule = cleanSchedule(settings.schedule);
+  const now = scheduleNow();
+  const names = schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES;
+  const themeOptions = [{ value: "", label: "Keep the current theme" }, ...list.map((t) => ({ value: t.name, label: t.label || t.name }))];
+  const system = systemZone();
+  const zoneOptions = [{ value: "", label: system ? `This computer (${system})` : "This computer" }, ...zones().map((z) => ({ value: z, label: z.replace(/_/g, " ") }))];
+  const setSlot = (i, patch) => setSchedule({ slots: schedule.slots.map((s, j) => j === i ? { ...s, ...patch } : s) });
+  const setCount = (value) => {
+    if (value === "3" && schedule.slots.length === 2) {
+      setSchedule({ slots: THREE.map((at, i) => ({ at, theme: i === 0 ? schedule.slots[0].theme : i === 2 ? schedule.slots[1].theme : "" })) });
+    } else if (value === "2" && schedule.slots.length === 3) {
+      setSchedule({ slots: [schedule.slots[0], schedule.slots[2]] });
+    }
+  };
+  const nextAt = formatMinutes(now.end);
+  const wanted = schedule.slots[now.index].theme;
+  let status = "";
+  if (schedule.on) {
+    if (now.held) status = `Paused because you picked ${themeLabel(current, list)}. It picks up again at ${nextAt}.`;
+    else if (wanted) status = `${names[now.index]}: ${themeLabel(wanted, list)} until ${nextAt}.`;
+    else status = `${names[now.index]} keeps whatever theme is on until ${nextAt}.`;
+  }
+  return /* @__PURE__ */ jsxs2("div", { className: "ae-sched", children: [
+    /* @__PURE__ */ jsx4(
+      sdk.ToggleRow,
+      {
+        checked: schedule.on,
+        description: "Switch themes on their own through the day, in your time zone. A reply in progress finishes first, then the scene dissolves into the next one. Picking a theme yourself pauses the schedule until the next change.",
+        label: "Change theme by time of day",
+        onChange: (on) => setSchedule({ on, hold: "" })
+      }
+    ),
+    schedule.on ? /* @__PURE__ */ jsxs2("div", { className: "ae-sched-body", children: [
+      /* @__PURE__ */ jsx4(Timeline, { catalog, list, minutes: now.minutes, schedule }),
+      /* @__PURE__ */ jsxs2("div", { className: "ae-sched-status", children: [
+        /* @__PURE__ */ jsx4("span", { children: status }),
+        now.held ? /* @__PURE__ */ jsx4(sdk.Button, { onClick: () => resumeSchedule(), size: "sm", variant: "secondary", children: "Resume now" }) : null
+      ] }),
+      /* @__PURE__ */ jsx4(
+        sdk.ListRow,
+        {
+          action: /* @__PURE__ */ jsx4(sdk.SegmentedControl, { onChange: setCount, options: COUNT_CHOICES, sizing: "content", value: String(schedule.slots.length) }),
+          description: "Two parts of the day, or three.",
+          title: "Parts of the day"
+        }
+      ),
+      schedule.slots.map((slot, i) => /* @__PURE__ */ jsxs2("div", { className: "ae-sched-slot", children: [
+        /* @__PURE__ */ jsx4("span", { className: "ae-sched-swatch", style: { background: swatch(slot.theme, list, catalog) } }),
+        /* @__PURE__ */ jsx4("span", { className: "ae-sched-name", children: names[i] }),
+        /* @__PURE__ */ jsx4(
+          "input",
+          {
+            "aria-label": `${names[i]} starts at`,
+            className: "ae-select ae-time",
+            onChange: (event) => minutesOf(event.target.value) >= 0 && setSlot(i, { at: event.target.value }),
+            type: "time",
+            value: slot.at
+          }
+        ),
+        /* @__PURE__ */ jsx4(
+          Picker,
+          {
+            label: `${names[i]} theme`,
+            onChange: (value) => setSlot(i, { theme: value === "__none" ? "" : value }),
+            options: themeOptions,
+            value: slot.theme
+          }
+        )
+      ] }, `${i}-${schedule.slots.length}`)),
+      /* @__PURE__ */ jsx4(
+        sdk.ListRow,
+        {
+          action: /* @__PURE__ */ jsx4(Picker, { label: "Time zone", onChange: (value) => setSchedule({ zone: value === "__none" ? "" : value }), options: zoneOptions, value: schedule.zone }),
+          description: "Follows this computer's clock unless you pick a time zone.",
+          title: "Time zone"
+        }
+      )
+    ] }) : null
+  ] });
+}
+
+// desktop-src/ui/settings.jsx
+import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
 var MOTION = [
   { id: "full", label: "Full" },
   { id: "calm", label: "Calm" },
@@ -5384,6 +8597,11 @@ var STRENGTH2 = [
   { id: "balanced", label: "Balanced" },
   { id: "vivid", label: "Vivid" }
 ];
+var LIVING_CHOICES = [
+  { id: "off", label: "Off" },
+  { id: "ambient", label: "Ambient" },
+  { id: "reactive", label: "Reactive" }
+];
 var QUALITY2 = [
   { id: "battery", label: "Battery" },
   { id: "balanced", label: "Balanced" },
@@ -5391,7 +8609,7 @@ var QUALITY2 = [
 ];
 function MotionControl({ compact = false }) {
   const settings = sdk.useValue($settings);
-  return /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsx5(
     sdk.SegmentedControl,
     {
       onChange: (motion) => updateSettings({ motion }),
@@ -5403,7 +8621,7 @@ function MotionControl({ compact = false }) {
 }
 function StrengthControl() {
   const settings = sdk.useValue($settings);
-  return /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsx5(
     sdk.SegmentedControl,
     {
       onChange: (strength) => updateSettings({ strength }),
@@ -5418,30 +8636,67 @@ function PointerSelect() {
   const choice = pointerChoice(settings);
   const pick = (id) => updateSettings({ pointer: id !== "off", pointerMode: id === "off" ? settings.pointerMode || "auto" : id });
   if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
-    return /* @__PURE__ */ jsxs2(sdk.Select, { onValueChange: pick, value: choice, children: [
-      /* @__PURE__ */ jsx4(sdk.SelectTrigger, { "aria-label": "Pointer reaction", className: "ae-select-trigger", children: /* @__PURE__ */ jsx4(sdk.SelectValue, {}) }),
-      /* @__PURE__ */ jsx4(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx4(sdk.SelectItem, { value: c.id, children: c.label }, c.id)) })
+    return /* @__PURE__ */ jsxs3(sdk.Select, { onValueChange: pick, value: choice, children: [
+      /* @__PURE__ */ jsx5(sdk.SelectTrigger, { "aria-label": "Pointer reaction", className: "ae-select-trigger", children: /* @__PURE__ */ jsx5(sdk.SelectValue, {}) }),
+      /* @__PURE__ */ jsx5(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5(sdk.SelectItem, { value: c.id, children: c.label }, c.id)) })
     ] });
   }
-  return /* @__PURE__ */ jsx4("select", { "aria-label": "Pointer reaction", className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx4("option", { value: c.id, children: c.label }, c.id)) });
+  return /* @__PURE__ */ jsx5("select", { "aria-label": "Pointer reaction", className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5("option", { value: c.id, children: c.label }, c.id)) });
 }
 function SettingsPage() {
   const settings = sdk.useValue($settings);
   const osReduced = reducedMotion();
-  return /* @__PURE__ */ jsxs2("div", { className: "ae-settings", children: [
-    /* @__PURE__ */ jsx4(Styles, {}),
-    /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-settings", children: [
+    /* @__PURE__ */ jsx5(Styles, {}),
+    /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx4(MotionControl, {}),
+        action: /* @__PURE__ */ jsx5(MotionControl, {}),
         description: "Full animates at the quality below. Calm is slower and lighter. Still paints one frame and stops.",
         title: "Motion"
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx4(
+        action: /* @__PURE__ */ jsx5(
+          sdk.SegmentedControl,
+          {
+            onChange: (living) => updateSettings({ living }),
+            options: LIVING_CHOICES,
+            sizing: "content",
+            value: settings.living || "off"
+          }
+        ),
+        description: "Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands.",
+        title: "Living scenes"
+      }
+    ),
+    /* @__PURE__ */ jsx5(
+      sdk.ToggleRow,
+      {
+        checked: settings.touches !== false,
+        description: "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean.",
+        disabled: settings.living === "off",
+        label: "Snow and frost on the app",
+        onChange: (value) => updateSettings({ touches: value })
+      }
+    ),
+    /* @__PURE__ */ jsx5(
+      sdk.ToggleRow,
+      {
+        checked: settings.seasonal !== false,
+        description: "From December to February, scenes that suit it get snow some days.",
+        disabled: settings.living === "off",
+        label: "Seasonal weather",
+        onChange: (value) => updateSettings({ seasonal: value })
+      }
+    ),
+    /* @__PURE__ */ jsx5(ScheduleSection, {}),
+    /* @__PURE__ */ jsx5(
+      sdk.ListRow,
+      {
+        action: /* @__PURE__ */ jsx5(
           sdk.SegmentedControl,
           {
             onChange: (strength) => updateSettings({ strength }),
@@ -5454,7 +8709,7 @@ function SettingsPage() {
         title: "Scene strength"
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.sidebarGlass !== false,
@@ -5463,7 +8718,7 @@ function SettingsPage() {
         onChange: (value) => updateSettings({ sidebarGlass: value })
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.followReducedMotion,
@@ -5472,7 +8727,7 @@ function SettingsPage() {
         onChange: (value) => updateSettings({ followReducedMotion: value })
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.pauseUnfocused,
@@ -5481,18 +8736,18 @@ function SettingsPage() {
         onChange: (value) => updateSettings({ pauseUnfocused: value })
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx4(PointerSelect, {}),
+        action: /* @__PURE__ */ jsx5(PointerSelect, {}),
         description: "How the scene reacts while your pointer moves, then settles when you stop to read. Auto picks one for each scene: " + POINTER_MODES.map((m) => `${m.label.toLowerCase()} (${m.note})`).join(", ") + ". Off keeps the scene still.",
         title: "Pointer reaction"
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx4(
+        action: /* @__PURE__ */ jsx5(
           sdk.SegmentedControl,
           {
             onChange: (quality) => updateSettings({ quality }),
@@ -5505,7 +8760,7 @@ function SettingsPage() {
         title: "Quality"
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: settings.toast,
@@ -5514,10 +8769,10 @@ function SettingsPage() {
         onChange: (value) => updateSettings({ toast: value })
       }
     ),
-    /* @__PURE__ */ jsx4(
+    /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx4(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "secondary", children: "Open gallery" }),
+        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "secondary", children: "Open gallery" }),
         description: "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
         title: "Theme gallery"
       }
@@ -5526,33 +8781,46 @@ function SettingsPage() {
 }
 
 // desktop-src/ui/chip.jsx
-import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+function ScheduleLine({ settings, onResume }) {
+  if (!settings.schedule || !settings.schedule.on) return null;
+  const now = scheduleNow();
+  const names = now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES;
+  const next = names[(now.index + 1) % names.length];
+  return /* @__PURE__ */ jsxs4("div", { className: "ae-pop-sched", children: [
+    /* @__PURE__ */ jsx6(sdk.Codicon, { name: "clock" }),
+    /* @__PURE__ */ jsx6("span", { children: now.held ? `Schedule paused until ${formatMinutes(now.end)}` : `${next} theme at ${formatMinutes(now.end)}` }),
+    now.held ? /* @__PURE__ */ jsx6(sdk.Button, { onClick: onResume, size: "sm", variant: "ghost", children: "Resume" }) : null
+  ] });
+}
 function StatusChip() {
   const active = sdk.useValue($active);
+  const settings = sdk.useValue($settings);
   const [open, setOpen] = useState2(false);
   if (!active) return null;
   const run = (fn) => () => {
     setOpen(false);
     fn();
   };
-  return /* @__PURE__ */ jsxs3(sdk.Popover, { onOpenChange: setOpen, open, children: [
-    /* @__PURE__ */ jsx5(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs3("button", { "aria-label": `Aether theme: ${active.label}`, className: "ae-chip", type: "button", children: [
-      /* @__PURE__ */ jsx5(Styles, {}),
-      /* @__PURE__ */ jsx5("span", { className: "ae-dot", "data-on": "" }),
+  return /* @__PURE__ */ jsxs4(sdk.Popover, { onOpenChange: setOpen, open, children: [
+    /* @__PURE__ */ jsx6(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs4("button", { "aria-label": `Aether theme: ${active.label}`, className: "ae-chip", type: "button", children: [
+      /* @__PURE__ */ jsx6(Styles, {}),
+      /* @__PURE__ */ jsx6("span", { className: "ae-dot", "data-on": "" }),
       active.label
     ] }) }),
-    /* @__PURE__ */ jsx5(sdk.PopoverContent, { align: "end", side: "top", children: /* @__PURE__ */ jsxs3("div", { className: "ae-pop", children: [
-      /* @__PURE__ */ jsx5("div", { className: "ae-pop-title", children: active.label }),
-      /* @__PURE__ */ jsx5("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: active.description }),
-      /* @__PURE__ */ jsx5(MotionControl, { compact: true }),
-      /* @__PURE__ */ jsx5(StrengthControl, {}),
-      /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: 6 }, children: [
-        /* @__PURE__ */ jsx5(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: "Customise" }),
-        /* @__PURE__ */ jsx5(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: "Gallery" }),
-        /* @__PURE__ */ jsx5(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: "Off" })
+    /* @__PURE__ */ jsx6(sdk.PopoverContent, { align: "end", side: "top", children: /* @__PURE__ */ jsxs4("div", { className: "ae-pop", children: [
+      /* @__PURE__ */ jsx6("div", { className: "ae-pop-title", children: active.label }),
+      /* @__PURE__ */ jsx6("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: active.description }),
+      /* @__PURE__ */ jsx6(MotionControl, { compact: true }),
+      /* @__PURE__ */ jsx6(StrengthControl, {}),
+      /* @__PURE__ */ jsx6(ScheduleLine, { settings, onResume: run(resumeSchedule) }),
+      /* @__PURE__ */ jsxs4("div", { style: { display: "flex", gap: 6 }, children: [
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: "Customise" }),
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: "Gallery" }),
+        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: "Off" })
       ] }),
-      /* @__PURE__ */ jsxs3(sdk.Button, { className: "ae-pop-settings", onClick: run(openSettings), size: "sm", variant: "ghost", children: [
-        /* @__PURE__ */ jsx5(sdk.Codicon, { name: "settings-gear" }),
+      /* @__PURE__ */ jsxs4(sdk.Button, { className: "ae-pop-settings", onClick: run(openSettings), size: "sm", variant: "ghost", children: [
+        /* @__PURE__ */ jsx6(sdk.Codicon, { name: "settings-gear" }),
         " All Aether settings"
       ] })
     ] }) })
@@ -5690,7 +8958,7 @@ function randomHarmony(current, rng = Math.random) {
 }
 
 // desktop-src/ui/editor.jsx
-import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 var HEX = /^#[0-9a-f]{6}$/;
 var MAX_STOPS = 5;
 var MIN_STOPS = 2;
@@ -5737,8 +9005,8 @@ function asHex(text) {
 function Swatch({ disabled, label, onChange, onRemove, value }) {
   const [text, setText] = useState3(value);
   useEffect2(() => setText(value), [value]);
-  return /* @__PURE__ */ jsxs4("div", { className: "ae-sw", children: [
-    /* @__PURE__ */ jsx6(
+  return /* @__PURE__ */ jsxs5("div", { className: "ae-sw", children: [
+    /* @__PURE__ */ jsx7(
       "input",
       {
         "aria-label": `${label}: pick a colour`,
@@ -5749,8 +9017,8 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
         value
       }
     ),
-    /* @__PURE__ */ jsx6("span", { className: "ae-sw-label", children: label }),
-    /* @__PURE__ */ jsx6(
+    /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: label }),
+    /* @__PURE__ */ jsx7(
       sdk.Input,
       {
         "aria-label": `${label}: hex value`,
@@ -5766,7 +9034,7 @@ function Swatch({ disabled, label, onChange, onRemove, value }) {
         value: text
       }
     ),
-    onRemove ? /* @__PURE__ */ jsx6("button", { "aria-label": `Remove ${label.toLowerCase()}`, className: "ae-sw-x", disabled, onClick: onRemove, type: "button", children: /* @__PURE__ */ jsx6(sdk.Codicon, { name: "close" }) }) : null
+    onRemove ? /* @__PURE__ */ jsx7("button", { "aria-label": `Remove ${label.toLowerCase()}`, className: "ae-sw-x", disabled, onClick: onRemove, type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
   ] });
 }
 function FinishPicker({ disabled, finish, onChange, start }) {
@@ -5775,9 +9043,9 @@ function FinishPicker({ disabled, finish, onChange, start }) {
     if (style === start.style) onChange(start);
     else onChange({ style, pixel: (FINISH_BY_STYLE[style] || {}).pixel || 2, pattern: "bayer4" });
   };
-  return /* @__PURE__ */ jsxs4("fieldset", { className: "ae-ed-group", disabled, children: [
-    /* @__PURE__ */ jsx6("legend", { className: "ae-ed-legend", children: "Finish" }),
-    /* @__PURE__ */ jsx6("div", { "aria-label": "Finish", className: "ae-fin", role: "group", children: PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => /* @__PURE__ */ jsx6(
+  return /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled, children: [
+    /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Finish" }),
+    /* @__PURE__ */ jsx7("div", { "aria-label": "Finish", className: "ae-fin", role: "group", children: PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => /* @__PURE__ */ jsx7(
       "button",
       {
         "aria-pressed": finish.style === style,
@@ -5790,9 +9058,9 @@ function FinishPicker({ disabled, finish, onChange, start }) {
       },
       style
     )) }),
-    SIZED.has(finish.style) ? /* @__PURE__ */ jsxs4("label", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx6("span", { className: "ae-sw-label", children: "Size" }),
-      /* @__PURE__ */ jsx6(
+    SIZED.has(finish.style) ? /* @__PURE__ */ jsxs5("label", { className: "ae-fin-row", children: [
+      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: "Size" }),
+      /* @__PURE__ */ jsx7(
         "input",
         {
           "aria-label": "Finish size",
@@ -5806,14 +9074,14 @@ function FinishPicker({ disabled, finish, onChange, start }) {
           value: finish.pixel
         }
       ),
-      /* @__PURE__ */ jsxs4("span", { className: "ae-fin-val", children: [
+      /* @__PURE__ */ jsxs5("span", { className: "ae-fin-val", children: [
         finish.pixel,
         "px"
       ] })
     ] }) : null,
-    finish.style === "dither" ? /* @__PURE__ */ jsxs4("div", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx6("span", { className: "ae-sw-label", children: "Pattern" }),
-      /* @__PURE__ */ jsx6("div", { "aria-label": "Dither pattern", className: "ae-fin", role: "group", children: PATTERNS.map(([id, name]) => /* @__PURE__ */ jsx6(
+    finish.style === "dither" ? /* @__PURE__ */ jsxs5("div", { className: "ae-fin-row", children: [
+      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: "Pattern" }),
+      /* @__PURE__ */ jsx7("div", { "aria-label": "Dither pattern", className: "ae-fin", role: "group", children: PATTERNS.map(([id, name]) => /* @__PURE__ */ jsx7(
         "button",
         {
           "aria-pressed": finish.pattern === id,
@@ -5928,30 +9196,30 @@ function Editor({ base }) {
   const changed = coloursChanged || finishChanged || label !== null;
   const updating = Boolean(fresh && result.replaces);
   const banner = readOnly ? "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save." : null;
-  return /* @__PURE__ */ jsxs4(sdk.DialogContent, { banner, bannerTone: "warn", fitContent: true, children: [
-    /* @__PURE__ */ jsx6(Styles, {}),
-    /* @__PURE__ */ jsxs4(sdk.DialogHeader, { children: [
-      /* @__PURE__ */ jsxs4(sdk.DialogTitle, { children: [
+  return /* @__PURE__ */ jsxs5(sdk.DialogContent, { banner, bannerTone: "warn", fitContent: true, children: [
+    /* @__PURE__ */ jsx7(Styles, {}),
+    /* @__PURE__ */ jsxs5(sdk.DialogHeader, { children: [
+      /* @__PURE__ */ jsxs5(sdk.DialogTitle, { children: [
         "Customise: ",
         base.label
       ] }),
-      /* @__PURE__ */ jsx6(sdk.DialogDescription, { children: "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move." })
+      /* @__PURE__ */ jsx7(sdk.DialogDescription, { children: "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move." })
     ] }),
-    /* @__PURE__ */ jsxs4("div", { className: "ae-ed", children: [
-      /* @__PURE__ */ jsxs4("div", { className: "ae-ed-side", children: [
-        /* @__PURE__ */ jsx6(ScenePreview, { animate: !readOnly, record: draft }),
-        /* @__PURE__ */ jsx6(FinishPicker, { disabled: readOnly, finish, onChange: setFinish, start: startFinish }),
-        /* @__PURE__ */ jsxs4("div", { "aria-live": "polite", className: "ae-ed-notes", children: [
-          harmony ? /* @__PURE__ */ jsx6("div", { className: "ae-ed-note", "data-tone": "quiet", children: harmony }) : null,
-          status === "error" ? /* @__PURE__ */ jsx6("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx6("div", { className: "ae-ed-note", children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx6("div", { className: "ae-ed-note", "data-tone": "ok", children: "Readable as it is: nothing had to move." }) : status === "checking" && !readOnly ? /* @__PURE__ */ jsx6("div", { className: "ae-ed-note", "data-tone": "quiet", children: "Checking readability..." }) : null
+    /* @__PURE__ */ jsxs5("div", { className: "ae-ed", children: [
+      /* @__PURE__ */ jsxs5("div", { className: "ae-ed-side", children: [
+        /* @__PURE__ */ jsx7(ScenePreview, { animate: !readOnly, record: draft }),
+        /* @__PURE__ */ jsx7(FinishPicker, { disabled: readOnly, finish, onChange: setFinish, start: startFinish }),
+        /* @__PURE__ */ jsxs5("div", { "aria-live": "polite", className: "ae-ed-notes", children: [
+          harmony ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: harmony }) : null,
+          status === "error" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "ok", children: "Readable as it is: nothing had to move." }) : status === "checking" && !readOnly ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: "Checking readability..." }) : null
         ] })
       ] }),
-      /* @__PURE__ */ jsxs4("div", { className: "ae-ed-fields", children: [
-        /* @__PURE__ */ jsxs4("label", { className: "ae-ed-name", children: [
-          /* @__PURE__ */ jsx6("span", { className: "ae-ed-legend", children: "Name" }),
-          /* @__PURE__ */ jsx6(sdk.Input, { disabled: readOnly, maxLength: 40, onChange: (event) => setLabel(event.target.value), value: name })
+      /* @__PURE__ */ jsxs5("div", { className: "ae-ed-fields", children: [
+        /* @__PURE__ */ jsxs5("label", { className: "ae-ed-name", children: [
+          /* @__PURE__ */ jsx7("span", { className: "ae-ed-legend", children: "Name" }),
+          /* @__PURE__ */ jsx7(sdk.Input, { disabled: readOnly, maxLength: 40, onChange: (event) => setLabel(event.target.value), value: name })
         ] }),
-        /* @__PURE__ */ jsxs4(
+        /* @__PURE__ */ jsxs5(
           sdk.Button,
           {
             className: "ae-ed-roll",
@@ -5961,16 +9229,16 @@ function Editor({ base }) {
             title: `New colours for ${base.label} from one colour harmony, keeping its light and dark`,
             variant: "secondary",
             children: [
-              /* @__PURE__ */ jsx6(sdk.Codicon, { name: "sparkle" }),
+              /* @__PURE__ */ jsx7(sdk.Codicon, { name: "sparkle" }),
               " Randomize colours"
             ]
           }
         ),
-        /* @__PURE__ */ jsxs4("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx6("legend", { className: "ae-ed-legend", children: "Theme" }),
-          /* @__PURE__ */ jsx6(Swatch, { disabled: readOnly, label: "Background", onChange: (hex) => set({ background: hex }), value: colours.background }),
-          /* @__PURE__ */ jsx6(Swatch, { disabled: readOnly, label: "Accent", onChange: (hex) => set({ accent: hex }), value: colours.accent }),
-          /* @__PURE__ */ jsx6(
+        /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
+          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Theme" }),
+          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: "Background", onChange: (hex) => set({ background: hex }), value: colours.background }),
+          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: "Accent", onChange: (hex) => set({ accent: hex }), value: colours.accent }),
+          /* @__PURE__ */ jsx7(
             Swatch,
             {
               disabled: readOnly,
@@ -5983,9 +9251,9 @@ function Editor({ base }) {
             }
           )
         ] }),
-        /* @__PURE__ */ jsxs4("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx6("legend", { className: "ae-ed-legend", children: "Scene, calm to bright" }),
-          colours.stops.map((stop, i) => /* @__PURE__ */ jsx6(
+        /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
+          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: "Scene, calm to bright" }),
+          colours.stops.map((stop, i) => /* @__PURE__ */ jsx7(
             Swatch,
             {
               disabled: readOnly,
@@ -5996,17 +9264,17 @@ function Editor({ base }) {
             },
             i
           )),
-          colours.stops.length < MAX_STOPS ? /* @__PURE__ */ jsxs4(sdk.Button, { disabled: readOnly, onClick: addStop, size: "sm", variant: "ghost", children: [
-            /* @__PURE__ */ jsx6(sdk.Codicon, { name: "add" }),
+          colours.stops.length < MAX_STOPS ? /* @__PURE__ */ jsxs5(sdk.Button, { disabled: readOnly, onClick: addStop, size: "sm", variant: "ghost", children: [
+            /* @__PURE__ */ jsx7(sdk.Codicon, { name: "add" }),
             " Add a scene colour"
           ] }) : null
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs4(sdk.DialogFooter, { children: [
-      /* @__PURE__ */ jsx6(sdk.Button, { disabled: readOnly || !changed, onClick: reset, variant: "ghost", children: "Reset" }),
-      /* @__PURE__ */ jsx6(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: "Cancel" }),
-      /* @__PURE__ */ jsx6(sdk.Button, { disabled: readOnly || status === "saving" || status === "error", onClick: save, children: status === "saving" ? "Saving..." : updating ? "Update and apply" : "Save and apply" })
+    /* @__PURE__ */ jsxs5(sdk.DialogFooter, { children: [
+      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || !changed, onClick: reset, variant: "ghost", children: "Reset" }),
+      /* @__PURE__ */ jsx7(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: "Cancel" }),
+      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || status === "saving" || status === "error", onClick: save, children: status === "saving" ? "Saving..." : updating ? "Update and apply" : "Save and apply" })
     ] })
   ] });
 }
@@ -6015,12 +9283,34 @@ function EditorHost() {
   const catalog = sdk.useValue($catalog);
   const base = slug ? catalog[slug] : null;
   if (!sdk.Dialog || !sdk.DialogContent) return null;
-  return /* @__PURE__ */ jsx6(sdk.Dialog, { onOpenChange: (open) => open ? null : closeEditor(), open: Boolean(base), children: base ? /* @__PURE__ */ jsx6(Editor, { base }, base.slug) : null });
+  return /* @__PURE__ */ jsx7(sdk.Dialog, { onOpenChange: (open) => open ? null : closeEditor(), open: Boolean(base), children: base ? /* @__PURE__ */ jsx7(Editor, { base }, base.slug) : null });
+}
+
+// desktop-src/ui/ledge.jsx
+import { useEffect as useEffect3, useRef as useRef3 } from "react";
+import { jsx as jsx8 } from "react/jsx-runtime";
+var STYLE = { position: "absolute", left: 0, right: 0, top: 0, height: 0, borderRadius: "inherit", pointerEvents: "none", visibility: "hidden" };
+var count = 0;
+function useSession() {
+  const scope = typeof sdk.useComposerSession === "function" ? sdk.useComposerSession() : null;
+  return scope && (scope.sessionId || scope.storedSessionId) || null;
+}
+function ComposerLedge() {
+  const ref = useRef3(null);
+  const session = useSession();
+  useEffect3(() => {
+    const key = `ledge-${++count}`;
+    if (ref.current) surface.addLedge(key, ref.current, session);
+    return () => surface.removeLedge(key);
+  }, [session]);
+  return /* @__PURE__ */ jsx8("span", { "aria-hidden": "true", "data-aether-ledge": "", ref, style: STYLE });
 }
 
 // desktop-src/ui/gallery.jsx
 import { useMemo as useMemo2, useState as useState4 } from "react";
-import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx9, jsxs as jsxs6 } from "react/jsx-runtime";
+var WINTER = PRESETS.filter((record) => record.collection === "winter");
+var YEAR_ROUND = PRESETS.filter((record) => record.collection !== "winter");
 var IDEAS = [
   "a slow dithered sunset over the sea",
   "my terminal, but amber and raining",
@@ -6051,7 +9341,7 @@ function askHermes(text) {
 function ThemeCard({ record, active, onDelete }) {
   const [hover, setHover] = useState4(false);
   const scene = record.scene;
-  return /* @__PURE__ */ jsxs5(
+  return /* @__PURE__ */ jsxs6(
     "div",
     {
       className: "ae-cardwrap",
@@ -6060,7 +9350,7 @@ function ThemeCard({ record, active, onDelete }) {
       onMouseEnter: () => setHover(true),
       onMouseLeave: () => setHover(false),
       children: [
-        /* @__PURE__ */ jsxs5(
+        /* @__PURE__ */ jsxs6(
           "button",
           {
             "aria-pressed": active,
@@ -6070,25 +9360,25 @@ function ThemeCard({ record, active, onDelete }) {
             title: `Apply ${record.label}`,
             type: "button",
             children: [
-              /* @__PURE__ */ jsx7(ScenePreview, { animate: hover || active, record }),
-              /* @__PURE__ */ jsxs5("div", { className: "ae-card-body", children: [
-                /* @__PURE__ */ jsxs5("div", { className: "ae-card-title", children: [
-                  sdk.DecodeText ? /* @__PURE__ */ jsx7(sdk.DecodeText, { active: hover, text: record.label }, hover ? "on" : "off") : /* @__PURE__ */ jsx7("span", { children: record.label }),
-                  active ? /* @__PURE__ */ jsx7("span", { className: "ae-on", children: "On" }) : null
+              /* @__PURE__ */ jsx9(ScenePreview, { animate: hover || active, record }),
+              /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
+                /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
+                  sdk.DecodeText ? /* @__PURE__ */ jsx9(sdk.DecodeText, { active: hover, text: record.label }, hover ? "on" : "off") : /* @__PURE__ */ jsx9("span", { children: record.label }),
+                  active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: "On" }) : null
                 ] }),
-                /* @__PURE__ */ jsx7("div", { className: "ae-card-desc", children: record.description }),
-                /* @__PURE__ */ jsxs5("div", { className: "ae-tags", children: [
-                  /* @__PURE__ */ jsx7("span", { className: "ae-tag", children: scene.engine }),
-                  scene.finish.style !== "none" ? /* @__PURE__ */ jsx7("span", { className: "ae-tag", children: scene.finish.style }) : null,
-                  /* @__PURE__ */ jsx7("span", { className: "ae-tag", children: record.appearance })
+                /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: record.description }),
+                /* @__PURE__ */ jsxs6("div", { className: "ae-tags", children: [
+                  /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.engine }),
+                  scene.finish.style !== "none" ? /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.finish.style }) : null,
+                  /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: record.appearance })
                 ] })
               ] })
             ]
           }
         ),
-        /* @__PURE__ */ jsxs5("div", { className: "ae-card-actions", children: [
-          /* @__PURE__ */ jsx7("button", { "aria-label": `Customise ${record.label}`, className: "ae-act", onClick: () => openEditor(record.slug), title: "Customise colours and finish", type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "symbol-color" }) }),
-          onDelete ? /* @__PURE__ */ jsx7("button", { "aria-label": `Delete ${record.label}`, className: "ae-act", onClick: () => onDelete(record), title: "Delete", type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
+        /* @__PURE__ */ jsxs6("div", { className: "ae-card-actions", children: [
+          /* @__PURE__ */ jsx9("button", { "aria-label": `Customise ${record.label}`, className: "ae-act", onClick: () => openEditor(record.slug), title: "Customise colours and finish", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" }) }),
+          onDelete ? /* @__PURE__ */ jsx9("button", { "aria-label": `Delete ${record.label}`, className: "ae-act", onClick: () => onDelete(record), title: "Delete", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
         ] })
       ]
     }
@@ -6097,8 +9387,8 @@ function ThemeCard({ record, active, onDelete }) {
 function CommunityCard({ entry, active, current }) {
   const { name, label, description, plugin, hex, mine } = entry;
   const by = plugin.author || plugin.name;
-  return /* @__PURE__ */ jsxs5("div", { className: "ae-cardwrap", children: [
-    /* @__PURE__ */ jsxs5(
+  return /* @__PURE__ */ jsxs6("div", { className: "ae-cardwrap", children: [
+    /* @__PURE__ */ jsxs6(
       "button",
       {
         "aria-pressed": active,
@@ -6108,30 +9398,30 @@ function CommunityCard({ entry, active, current }) {
         title: `Switch to ${label}`,
         type: "button",
         children: [
-          /* @__PURE__ */ jsxs5("div", { className: "ae-shot", children: [
-            plugin.image ? /* @__PURE__ */ jsx7("img", { alt: "", draggable: false, src: plugin.image }) : /* @__PURE__ */ jsx7("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
-            hex ? /* @__PURE__ */ jsxs5("span", { className: "ae-shot-accent", children: [
-              /* @__PURE__ */ jsx7("span", { className: "ae-shot-dot", style: { background: hex } }),
+          /* @__PURE__ */ jsxs6("div", { className: "ae-shot", children: [
+            plugin.image ? /* @__PURE__ */ jsx9("img", { alt: "", draggable: false, src: plugin.image }) : /* @__PURE__ */ jsx9("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
+            hex ? /* @__PURE__ */ jsxs6("span", { className: "ae-shot-accent", children: [
+              /* @__PURE__ */ jsx9("span", { className: "ae-shot-dot", style: { background: hex } }),
               "Your accent"
             ] }) : null
           ] }),
-          /* @__PURE__ */ jsxs5("div", { className: "ae-card-body", children: [
-            /* @__PURE__ */ jsxs5("div", { className: "ae-card-title", children: [
-              /* @__PURE__ */ jsx7("span", { children: label }),
-              active ? /* @__PURE__ */ jsx7("span", { className: "ae-on", children: "On" }) : null
+          /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
+            /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
+              /* @__PURE__ */ jsx9("span", { children: label }),
+              active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: "On" }) : null
             ] }),
-            /* @__PURE__ */ jsxs5("div", { className: "ae-card-by", children: [
+            /* @__PURE__ */ jsxs6("div", { className: "ae-card-by", children: [
               "by ",
               by,
               hex ? mine ? ", recoloured by you" : ", recoloured" : ""
             ] }),
-            /* @__PURE__ */ jsx7("div", { className: "ae-card-desc", children: description })
+            /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: description })
           ] })
         ]
       }
     ),
-    /* @__PURE__ */ jsxs5("div", { className: "ae-card-actions", children: [
-      /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsxs6("div", { className: "ae-card-actions", children: [
+      /* @__PURE__ */ jsx9(
         "button",
         {
           "aria-label": `Recolour ${label}`,
@@ -6139,10 +9429,10 @@ function CommunityCard({ entry, active, current }) {
           onClick: () => openRecolour(entry.base || name, hex || null),
           title: "Recolour the accent",
           type: "button",
-          children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "symbol-color" })
+          children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" })
         }
       ),
-      plugin.repo ? /* @__PURE__ */ jsx7(
+      plugin.repo ? /* @__PURE__ */ jsx9(
         "button",
         {
           "aria-label": `Open ${by}'s page for ${plugin.name}`,
@@ -6150,10 +9440,10 @@ function CommunityCard({ entry, active, current }) {
           onClick: () => openCreator(plugin.repo),
           title: `${by}'s page`,
           type: "button",
-          children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "link-external" })
+          children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "link-external" })
         }
       ) : null,
-      mine ? /* @__PURE__ */ jsx7("button", { "aria-label": `Delete ${label}`, className: "ae-act", onClick: () => deleteRecolour(name, current), title: "Delete this recolour", type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
+      mine ? /* @__PURE__ */ jsx9("button", { "aria-label": `Delete ${label}`, className: "ae-act", onClick: () => deleteRecolour(name, current), title: "Delete this recolour", type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
     ] })
   ] });
 }
@@ -6163,9 +9453,9 @@ function Ask() {
   const submit = (value) => {
     if (askHermes(value)) setText("");
   };
-  return /* @__PURE__ */ jsxs5("div", { className: "ae-ask", children: [
-    /* @__PURE__ */ jsxs5("div", { className: "ae-ask-row", children: [
-      /* @__PURE__ */ jsx7(
+  return /* @__PURE__ */ jsxs6("div", { className: "ae-ask", children: [
+    /* @__PURE__ */ jsxs6("div", { className: "ae-ask-row", children: [
+      /* @__PURE__ */ jsx9(
         sdk.Textarea,
         {
           "aria-label": "Describe a theme",
@@ -6181,10 +9471,10 @@ function Ask() {
           value: text
         }
       ),
-      /* @__PURE__ */ jsx7(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: "Make it" })
+      /* @__PURE__ */ jsx9(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: "Make it" })
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "ae-ideas", children: IDEAS.map((idea) => /* @__PURE__ */ jsx7("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
-    agent === false ? /* @__PURE__ */ jsx7("div", { className: "ae-empty", children: "The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way." }) : null
+    /* @__PURE__ */ jsx9("div", { className: "ae-ideas", children: IDEAS.map((idea) => /* @__PURE__ */ jsx9("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
+    agent === false ? /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: "The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way." }) : null
   ] });
 }
 function Gallery() {
@@ -6196,51 +9486,55 @@ function Gallery() {
   const active = painted || committed;
   const mine = useMemo2(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved]);
   const onDelete = (record) => deleteSaved(record.slug);
-  return /* @__PURE__ */ jsxs5("div", { className: "ae-page", children: [
-    /* @__PURE__ */ jsx7(Styles, {}),
-    /* @__PURE__ */ jsxs5("div", { className: "ae-wrap", children: [
-      /* @__PURE__ */ jsxs5("div", { className: "ae-head", children: [
-        /* @__PURE__ */ jsxs5("div", { children: [
-          /* @__PURE__ */ jsx7("h1", { className: "ae-title", children: "Aether" }),
-          /* @__PURE__ */ jsx7("p", { className: "ae-sub", children: "Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats." })
+  return /* @__PURE__ */ jsxs6("div", { className: "ae-page", children: [
+    /* @__PURE__ */ jsx9(Styles, {}),
+    /* @__PURE__ */ jsxs6("div", { className: "ae-wrap", children: [
+      /* @__PURE__ */ jsxs6("div", { className: "ae-head", children: [
+        /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx9("h1", { className: "ae-title", children: "Aether" }),
+          /* @__PURE__ */ jsx9("p", { className: "ae-sub", children: "Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats." })
         ] }),
-        /* @__PURE__ */ jsxs5("div", { className: "ae-head-side", children: [
-          /* @__PURE__ */ jsxs5("span", { className: "ae-status", children: [
-            /* @__PURE__ */ jsx7("span", { className: "ae-dot", "data-on": agent ? "" : void 0 }),
+        /* @__PURE__ */ jsxs6("div", { className: "ae-head-side", children: [
+          /* @__PURE__ */ jsxs6("span", { className: "ae-status", children: [
+            /* @__PURE__ */ jsx9("span", { className: "ae-dot", "data-on": agent ? "" : void 0 }),
             agent ? "Hermes can paint themes" : agent === false ? "Presets only on this profile" : "Connecting"
           ] }),
-          /* @__PURE__ */ jsxs5(sdk.Button, { "aria-label": "Aether settings", onClick: openSettings, size: "sm", variant: "secondary", children: [
-            /* @__PURE__ */ jsx7(sdk.Codicon, { name: "settings-gear" }),
+          /* @__PURE__ */ jsxs6(sdk.Button, { "aria-label": "Aether settings", onClick: openSettings, size: "sm", variant: "secondary", children: [
+            /* @__PURE__ */ jsx9(sdk.Codicon, { name: "settings-gear" }),
             " Settings"
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsx7(Ask, {}),
-      /* @__PURE__ */ jsxs5("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx7("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx7("h2", { className: "ae-h2", children: "Your themes" }) }),
-        mine.length ? /* @__PURE__ */ jsx7("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx7(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx7("div", { className: "ae-empty", children: "Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours." })
+      /* @__PURE__ */ jsx9(Ask, {}),
+      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Your themes" }) }),
+        mine.length ? /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: "Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours." })
       ] }),
-      community.length ? /* @__PURE__ */ jsxs5("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx7("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx7("h2", { className: "ae-h2", children: "From other creators" }) }),
-        /* @__PURE__ */ jsx7("p", { className: "ae-note", children: "Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay their creators' work: the scenes and styles are theirs." }),
-        /* @__PURE__ */ jsx7("div", { className: "ae-grid", children: community.map((entry) => /* @__PURE__ */ jsx7(CommunityCard, { active: active === entry.name, current: committed, entry }, entry.name)) })
+      community.length ? /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "From other creators" }) }),
+        /* @__PURE__ */ jsx9("p", { className: "ae-note", children: "Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay their creators' work: the scenes and styles are theirs." }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: community.map((entry) => /* @__PURE__ */ jsx9(CommunityCard, { active: active === entry.name, current: committed, entry }, entry.name)) })
       ] }) : null,
-      /* @__PURE__ */ jsxs5("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx7("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx7("h2", { className: "ae-h2", children: "Presets" }) }),
-        /* @__PURE__ */ jsx7("div", { className: "ae-grid", children: PRESETS.map((record) => /* @__PURE__ */ jsx7(ThemeCard, { active: active === record.slug, record }, record.slug)) })
+      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Winter" }) }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: WINTER.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
       ] }),
-      /* @__PURE__ */ jsxs5("div", { className: "ae-foot", children: [
-        /* @__PURE__ */ jsx7(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: "Turn the backdrop off" }),
-        /* @__PURE__ */ jsx7(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: "Motion and pointer settings" }),
-        /* @__PURE__ */ jsx7("span", { children: "Motion pauses while Hermes is hidden and follows your system's reduced-motion setting." })
+      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: "Presets" }) }),
+        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: YEAR_ROUND.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
+      ] }),
+      /* @__PURE__ */ jsxs6("div", { className: "ae-foot", children: [
+        /* @__PURE__ */ jsx9(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: "Turn the backdrop off" }),
+        /* @__PURE__ */ jsx9(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: "Motion and pointer settings" }),
+        /* @__PURE__ */ jsx9("span", { children: "Motion pauses while Hermes is hidden and follows your system's reduced-motion setting." })
       ] })
     ] })
   ] });
 }
 
 // desktop-src/ui/recolour.jsx
-import { useEffect as useEffect3, useLayoutEffect, useRef as useRef3, useState as useState5 } from "react";
-import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
+import { useEffect as useEffect4, useLayoutEffect, useRef as useRef4, useState as useState5 } from "react";
+import { jsx as jsx10, jsxs as jsxs7 } from "react/jsx-runtime";
 var SWATCHES = [
   { name: "Mono", light: "#000000", dark: "#ffffff" },
   { name: "GitHub green", light: "#2ea043", dark: "#2ea043" },
@@ -6270,23 +9564,23 @@ function Recolour({ name, start }) {
   const [text, setText] = useState5(start || "");
   const [own, setOwn] = useState5(null);
   const [phase, setPhase] = useState5("idle");
-  const previous = useRef3(themeName);
-  const previewed = useRef3(false);
-  const saved = useRef3(false);
+  const previous = useRef4(themeName);
+  const previewed = useRef4(false);
+  const saved = useRef4(false);
   const mode = modeOf(theme);
   const painted = baseOf(theme && theme.name);
   const onBase = themeName === name;
-  useEffect3(() => {
+  useEffect4(() => {
     if (themeName !== name) request(name);
     return () => {
       if (sdk.setAccentOverride) sdk.setAccentOverride(null);
       if (!saved.current && previous.current && previous.current !== name) request(previous.current);
     };
   }, []);
-  useEffect3(() => {
+  useEffect4(() => {
     if (!own && theme && !theme.accentOf && painted === name) setOwn(normalize(theme.colors.primary));
   }, [own, theme, painted, name]);
-  useEffect3(() => {
+  useEffect4(() => {
     if (!sdk.setAccentOverride || !onBase || phase !== "idle") return;
     sdk.setAccentOverride(hex && hex !== own ? hex : null);
   }, [hex, own, onBase, phase]);
@@ -6324,7 +9618,7 @@ function Recolour({ name, start }) {
   };
   const dark = mode === "dark";
   const ready = Boolean(hex) && hex !== own && onBase && phase === "idle";
-  return /* @__PURE__ */ jsxs6(
+  return /* @__PURE__ */ jsxs7(
     sdk.DialogContent,
     {
       fitContent: true,
@@ -6332,20 +9626,20 @@ function Recolour({ name, start }) {
         event.preventDefault();
       },
       children: [
-        /* @__PURE__ */ jsx8(Styles, {}),
-        /* @__PURE__ */ jsxs6(sdk.DialogHeader, { children: [
-          /* @__PURE__ */ jsxs6(sdk.DialogTitle, { className: "ae-rc-title", children: [
+        /* @__PURE__ */ jsx10(Styles, {}),
+        /* @__PURE__ */ jsxs7(sdk.DialogHeader, { children: [
+          /* @__PURE__ */ jsxs7(sdk.DialogTitle, { className: "ae-rc-title", children: [
             "Recolour: ",
             base.label,
-            /* @__PURE__ */ jsx8("span", { className: "ae-rc-exp", title: "Recolouring other creators' themes is experimental", children: "Experimental" })
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-exp", title: "Recolouring other creators' themes is experimental", children: "Experimental" })
           ] }),
-          /* @__PURE__ */ jsx8(sdk.DialogDescription, { children: "Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks off, delete the recolour to go back to the original." })
+          /* @__PURE__ */ jsx10(sdk.DialogDescription, { children: "Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks off, delete the recolour to go back to the original." })
         ] }),
-        /* @__PURE__ */ jsxs6("div", { className: "ae-rc", children: [
-          /* @__PURE__ */ jsx8("div", { "aria-label": "Accent colours", className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
+        /* @__PURE__ */ jsxs7("div", { className: "ae-rc", children: [
+          /* @__PURE__ */ jsx10("div", { "aria-label": "Accent colours", className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
             const value = dark ? s.dark : s.light;
             const on = hex === value;
-            return /* @__PURE__ */ jsx8(
+            return /* @__PURE__ */ jsx10(
               "button",
               {
                 "aria-checked": on,
@@ -6361,10 +9655,10 @@ function Recolour({ name, start }) {
               s.name
             );
           }) }),
-          /* @__PURE__ */ jsxs6("div", { className: "ae-rc-custom", children: [
-            /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: "Any colour" }),
-            /* @__PURE__ */ jsxs6("div", { className: "ae-sw", style: { gridTemplateColumns: "28px 96px" }, children: [
-              /* @__PURE__ */ jsx8(
+          /* @__PURE__ */ jsxs7("div", { className: "ae-rc-custom", children: [
+            /* @__PURE__ */ jsx10("span", { className: "ae-ed-legend", children: "Any colour" }),
+            /* @__PURE__ */ jsxs7("div", { className: "ae-sw", style: { gridTemplateColumns: "28px 96px" }, children: [
+              /* @__PURE__ */ jsx10(
                 "input",
                 {
                   "aria-label": "Choose any accent colour",
@@ -6374,7 +9668,7 @@ function Recolour({ name, start }) {
                   value: hex || own || "#ffffff"
                 }
               ),
-              /* @__PURE__ */ jsx8(
+              /* @__PURE__ */ jsx10(
                 sdk.Input,
                 {
                   "aria-label": "Accent hex value",
@@ -6391,16 +9685,16 @@ function Recolour({ name, start }) {
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs6("div", { className: "ae-rc-sample", "aria-hidden": true, children: [
-            /* @__PURE__ */ jsx8("span", { className: "ae-rc-btn", children: "Button" }),
-            /* @__PURE__ */ jsx8("span", { className: "ae-rc-link", children: "A highlighted link" }),
-            /* @__PURE__ */ jsx8("span", { className: "ae-on", children: "On" })
+          /* @__PURE__ */ jsxs7("div", { className: "ae-rc-sample", "aria-hidden": true, children: [
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-btn", children: "Button" }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-rc-link", children: "A highlighted link" }),
+            /* @__PURE__ */ jsx10("span", { className: "ae-on", children: "On" })
           ] }),
-          /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? `That is ${base.label}'s own accent.` : hex ? `The window behind shows ${base.label} with ${swatchName(hex)} as its accent.` : `Pick a colour to see ${base.label} with it.` })
+          /* @__PURE__ */ jsx10("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? `That is ${base.label}'s own accent.` : hex ? `The window behind shows ${base.label} with ${swatchName(hex)} as its accent.` : `Pick a colour to see ${base.label} with it.` })
         ] }),
-        /* @__PURE__ */ jsxs6(sdk.DialogFooter, { children: [
-          /* @__PURE__ */ jsx8(sdk.Button, { onClick: cancel, variant: "secondary", children: "Cancel" }),
-          /* @__PURE__ */ jsx8(sdk.Button, { disabled: !ready, onClick: save, children: "Save and switch" })
+        /* @__PURE__ */ jsxs7(sdk.DialogFooter, { children: [
+          /* @__PURE__ */ jsx10(sdk.Button, { onClick: cancel, variant: "secondary", children: "Cancel" }),
+          /* @__PURE__ */ jsx10(sdk.Button, { disabled: !ready, onClick: save, children: "Save and switch" })
         ] })
       ]
     }
@@ -6409,11 +9703,11 @@ function Recolour({ name, start }) {
 function RecolourHost() {
   const target = sdk.useValue($recolouring);
   if (!sdk.Dialog || !sdk.DialogContent || !sdk.setAccentOverride) return null;
-  return /* @__PURE__ */ jsx8(sdk.Dialog, { onOpenChange: (open) => open ? null : closeRecolour(), open: Boolean(target), children: target ? /* @__PURE__ */ jsx8(Recolour, { name: target.name, start: target.hex }, `${target.name}:${target.hex || ""}`) : null });
+  return /* @__PURE__ */ jsx10(sdk.Dialog, { onOpenChange: (open) => open ? null : closeRecolour(), open: Boolean(target), children: target ? /* @__PURE__ */ jsx10(Recolour, { name: target.name, start: target.hex }, `${target.name}:${target.hex || ""}`) : null });
 }
 
 // desktop-src/plugin.jsx
-import { Fragment, jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
 var ROUTE = "/aether";
 var baseName = (name) => String(name || "").replace(/-(light|dark)$/, "");
 function BackdropHost() {
@@ -6421,43 +9715,43 @@ function BackdropHost() {
   const active = sdk.useValue($active);
   const settings = sdk.useValue($settings);
   const painted = baseName(theme && theme.name);
-  useEffect4(() => {
+  useEffect5(() => {
     $themeName.set(themeName);
   }, [themeName]);
-  useEffect4(() => {
+  useEffect5(() => {
     $paintedName.set(painted);
   }, [painted]);
-  useEffect4(() => {
+  useEffect5(() => {
     if (Array.isArray(availableThemes)) $themeList.set(availableThemes);
   }, [availableThemes]);
-  useEffect4(() => {
+  useEffect5(() => {
     if (theme && !(sdk.$accentOverride && sdk.$accentOverride.get())) refreshFromBase(theme, painted);
   }, [theme, painted]);
-  useEffect4(() => {
+  useEffect5(() => {
     if (active) backdrop.show(active, settings);
     else backdrop.hide();
   }, [active, settings]);
-  return /* @__PURE__ */ jsxs7(Fragment, { children: [
-    /* @__PURE__ */ jsx9(EditorHost, {}),
-    /* @__PURE__ */ jsx9(RecolourHost, {})
+  return /* @__PURE__ */ jsxs8(Fragment, { children: [
+    /* @__PURE__ */ jsx11(EditorHost, {}),
+    /* @__PURE__ */ jsx11(RecolourHost, {})
   ] });
 }
 function AppearanceCard() {
   const active = sdk.useValue($active);
   const picks = PRESETS.slice(0, 4);
-  return /* @__PURE__ */ jsxs7("div", { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px 0" }, children: [
-    /* @__PURE__ */ jsx9(Styles, {}),
-    /* @__PURE__ */ jsxs7("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }, children: [
-      /* @__PURE__ */ jsxs7("div", { children: [
-        /* @__PURE__ */ jsx9("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: "Living themes" }),
-        /* @__PURE__ */ jsxs7("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: [
+  return /* @__PURE__ */ jsxs8("div", { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px 0" }, children: [
+    /* @__PURE__ */ jsx11(Styles, {}),
+    /* @__PURE__ */ jsxs8("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }, children: [
+      /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx11("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: "Living themes" }),
+        /* @__PURE__ */ jsxs8("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: [
           active ? `${active.label} is on. ` : "",
           "Animated scenes from Aether, or ask Hermes to paint your own."
         ] })
       ] }),
-      /* @__PURE__ */ jsx9(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: "Open gallery" })
+      /* @__PURE__ */ jsx11(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: "Open gallery" })
     ] }),
-    /* @__PURE__ */ jsx9("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }, children: picks.map((record) => /* @__PURE__ */ jsxs7(
+    /* @__PURE__ */ jsx11("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }, children: picks.map((record) => /* @__PURE__ */ jsxs8(
       "button",
       {
         className: "ae-card",
@@ -6466,15 +9760,15 @@ function AppearanceCard() {
         title: record.label,
         type: "button",
         children: [
-          /* @__PURE__ */ jsx9(ScenePreview, { mock: false, record }),
-          /* @__PURE__ */ jsx9("div", { className: "ae-card-body", children: /* @__PURE__ */ jsx9("div", { className: "ae-card-title", children: record.label }) })
+          /* @__PURE__ */ jsx11(ScenePreview, { mock: false, record }),
+          /* @__PURE__ */ jsx11("div", { className: "ae-card-body", children: /* @__PURE__ */ jsx11("div", { className: "ae-card-title", children: record.label }) })
         ]
       },
       record.slug
     )) }),
-    active ? /* @__PURE__ */ jsxs7("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
-      /* @__PURE__ */ jsx9("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: "Motion" }),
-      /* @__PURE__ */ jsx9(MotionControl, { compact: true })
+    active ? /* @__PURE__ */ jsxs8("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
+      /* @__PURE__ */ jsx11("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: "Motion" }),
+      /* @__PURE__ */ jsx11(MotionControl, { compact: true })
     ] }) : null
   ] });
 }
@@ -6492,6 +9786,21 @@ function paletteCommands() {
         updateSettings({ motion: next });
         sdk.host.notify({ kind: "info", title: "Aether", message: `Motion: ${next}`, durationMs: 2500 });
       }
+    },
+    {
+      id: "aether.schedule",
+      label: "Aether: Theme schedule...",
+      keywords: ["time", "day", "night", "morning", "evening", "auto", "switch"],
+      run: () => {
+        setSchedule({ on: true });
+        openSettings();
+      }
+    },
+    {
+      id: "aether.schedule-resume",
+      label: "Aether: Resume the theme schedule",
+      keywords: ["time", "schedule", "resume"],
+      run: () => resumeSchedule()
     },
     {
       id: "aether.describe",
@@ -6513,25 +9822,30 @@ var plugin_default = {
     registerThemes($catalog.get());
     const unCatalog = $catalog.subscribe((catalog) => registerThemes(catalog));
     ctx.onDispose(unCatalog);
-    ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx9(BackdropHost, {}) });
-    ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx9(Gallery, {}) });
+    ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx11(BackdropHost, {}) });
+    ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx11(Gallery, {}) });
     ctx.registerMany(paletteCommands());
-    ctx.register({ id: "chip", area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => /* @__PURE__ */ jsx9(StatusChip, {}) });
+    ctx.register({ id: "chip", area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => /* @__PURE__ */ jsx11(StatusChip, {}) });
+    if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
+      ctx.register({ id: "ledge", area: sdk.COMPOSER_AREAS.top, render: () => /* @__PURE__ */ jsx11(ComposerLedge, {}) });
+    }
     if (sdk.APPEARANCE_AREAS && sdk.APPEARANCE_AREAS.extra) {
-      ctx.register({ id: "appearance", area: sdk.APPEARANCE_AREAS.extra, render: () => /* @__PURE__ */ jsx9(AppearanceCard, {}) });
+      ctx.register({ id: "appearance", area: sdk.APPEARANCE_AREAS.extra, render: () => /* @__PURE__ */ jsx11(AppearanceCard, {}) });
     }
     if (typeof sdk.TRANSCRIPT_DIRECTIVE_AREA === "string") {
       ctx.register({
         id: "theme-card",
         area: sdk.TRANSCRIPT_DIRECTIVE_AREA,
-        data: { name: "aether-theme", render: (props) => /* @__PURE__ */ jsx9(ThemeCardDirective, { ...props }) }
+        data: { name: "aether-theme", render: (props) => /* @__PURE__ */ jsx11(ThemeCardDirective, { ...props }) }
       });
     }
     if (ctx.registerSettingsPage) {
-      ctx.registerSettingsPage({ id: "settings", title: "Aether", icon: "sparkle", render: () => /* @__PURE__ */ jsx9(SettingsPage, {}) });
+      ctx.registerSettingsPage({ id: "settings", title: "Aether", icon: "sparkle", render: () => /* @__PURE__ */ jsx11(SettingsPage, {}) });
     }
     wireSync(ctx);
     wireCommunity(ctx);
+    wireLife(ctx, sdk);
+    wireSchedule(ctx, sdk);
     sync();
   }
 };
