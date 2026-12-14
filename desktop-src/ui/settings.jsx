@@ -16,6 +16,12 @@ const STRENGTH = [
   { id: 'vivid', label: 'Vivid' }
 ]
 
+const LIVING_CHOICES = [
+  { id: 'off', label: 'Off' },
+  { id: 'ambient', label: 'Ambient' },
+  { id: 'reactive', label: 'Reactive' }
+]
+
 const QUALITY = [
   { id: 'battery', label: 'Battery' },
   { id: 'balanced', label: 'Balanced' },
@@ -86,6 +92,18 @@ export function SettingsPage() {
         action={<MotionControl />}
         description="Full animates at the quality below. Calm is slower and lighter. Still paints one frame and stops."
         title="Motion"
+      />
+      <sdk.ListRow
+        action={
+          <sdk.SegmentedControl
+            onChange={living => updateSettings({ living })}
+            options={LIVING_CHOICES}
+            sizing="content"
+            value={settings.living || 'off'}
+          />
+        }
+        description="Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands."
+        title="Living scenes"
       />
       <sdk.ListRow
         action={
