@@ -86,3 +86,29 @@ def test_presets_without_living_fields_are_unchanged():
     for record in year_round:
         assert "touches" not in record["scene"]
         assert "living" not in record["scene"]
+
+
+class _Ctx:
+    def __init__(self, live: bool):
+        self.live = live
+        self.sent = []
+
+    def emit_to_session(self, session_id, event, payload):
+        self.sent.append(payload)
+        return self.live
+
+
+def test_schedule_command_reaches_a_live_window_and_never_queues(monkeypatch):
+    from aether_plugin import _store as store
+    from aether_plugin._tools import Runtime
+
+    queued = []
+    monkeypatch.setattr(store, "set_pending", lambda *a: queued.append(a))
+    live = _Ctx(True)
+    assert Runtime(live).command("schedule on", session_id="s1") == "Theme schedule on."
+    assert live.sent == [{"action": "schedule", "mode": "on"}]
+    assert Runtime(live).command("schedule", session_id="s1").startswith("Opened")
+    away = _Ctx(False)
+    assert "Open Hermes Desktop" in Runtime(away).command("schedule resume", session_id="s1")
+    assert queued == []
+    assert Runtime(live).command("schedule later", session_id="s1").startswith("Usage")
