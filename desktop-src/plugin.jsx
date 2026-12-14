@@ -25,6 +25,7 @@ import {
 } from './state.js'
 import { refreshFromBase, wireCommunity } from './community.js'
 import { applyRecord, bindSync, registerThemes, sync, turnOff, wireSync } from './sync.js'
+import { wireLife } from './life.js'
 import { ThemeCardDirective } from './ui/card.jsx'
 import { StatusChip } from './ui/chip.jsx'
 import { EditorHost } from './ui/editor.jsx'
@@ -181,6 +182,7 @@ export default {
 
     wireSync(ctx)
     wireCommunity(ctx)
+    wireLife(ctx, sdk)
     sync()
   }
 }
