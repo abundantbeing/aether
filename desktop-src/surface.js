@@ -51,7 +51,7 @@ function hexToRgb(hex) {
 function mixHex(a, b, t) {
   const x = hexToRgb(a)
   const y = hexToRgb(b)
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(', ')})`
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')
 }
 
 function rgba(hex, alpha) {
