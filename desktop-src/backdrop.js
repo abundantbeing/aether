@@ -124,6 +124,7 @@ const CSS = `
 }
 #${LAYER_ID} > .aether-scene[data-ready] { opacity: 1; }
 #${LAYER_ID} > .aether-scene[data-leaving] { transition: none; }
+#${LAYER_ID} > .aether-scene[data-slow] { transition-duration: 2600ms; }
 #${LAYER_ID} > canvas.aether-scene[data-crisp] { image-rendering: pixelated; }
 #${LAYER_ID} > .aether-surface {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
@@ -436,7 +437,9 @@ class Backdrop {
   }
 
   buildScene(scene) {
-    this.retireScene()
+    const slow = Boolean(this.slowNext)
+    this.slowNext = false
+    this.retireScene(slow ? 3000 : 900)
     const finish = (scene.finish && scene.finish.style) || 'none'
     let node
     if (scene.engine === 'svg' && finish === 'none' && svgLooksSafe(scene.svg)) {
@@ -466,6 +469,7 @@ class Backdrop {
       }
     }
     node.className = 'aether-scene'
+    if (slow) node.setAttribute('data-slow', '')
     // Above the scene it replaces (which holds until it is covered), below the veil.
     this.layer.insertBefore(node, this.layer.querySelector('.aether-veil'))
     this.scene = node
@@ -515,7 +519,7 @@ class Backdrop {
   }
 
   /** Hand the current scene off to fade out under the new one, then free it. */
-  retireScene() {
+  retireScene(after = 900) {
     if (this.loop) this.loop.dispose()
     this.loop = null
     const node = this.scene
@@ -528,7 +532,7 @@ class Backdrop {
       node.remove()
       if (renderer) renderer.dispose()
     }
-    if (this.ctx) this.ctx.setTimeout(free, 900)
+    if (this.ctx) this.ctx.setTimeout(free, after)
     else free()
   }
 
