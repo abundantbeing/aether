@@ -126,6 +126,17 @@ float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 float bayer2s(vec2 a) { return bayer2(a); }
 float ign(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
+
+float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
+  float yy = p.y + t * speed;
+  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
+  vec2 g = vec2(xx, yy) * cells;
+  vec2 id = floor(g);
+  if (hash(id + seed) > dens) return 0.0;
+  vec2 c = vec2(0.2) + 0.6 * vec2(hash(id + seed + 3.1), hash(id + seed + 7.7));
+  float r = (0.08 + 0.1 * hash(id + seed + 1.3)) * rad;
+  return smoothstep(r, r * 0.55, length(fract(g) - c));
+}
 `
 
 // Each engine: float engine(vec2 p, float t). p is centred, y spans -0.5..0.5, already divided by scale.
@@ -1026,17 +1037,6 @@ const FIELD = `
 #ifndef SNOW_V
 #define SNOW_V 0.9
 #endif
-
-float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
-  float yy = p.y + t * speed;
-  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
-  vec2 g = vec2(xx, yy) * cells;
-  vec2 id = floor(g);
-  if (hash(id + seed) > dens) return 0.0;
-  vec2 c = vec2(0.2) + 0.6 * vec2(hash(id + seed + 3.1), hash(id + seed + 7.7));
-  float r = (0.08 + 0.1 * hash(id + seed + 1.3)) * rad;
-  return smoothstep(r, r * 0.55, length(fract(g) - c));
-}
 
 #ifndef RAIN_V
 #define RAIN_V 0.5
