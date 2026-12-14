@@ -83,6 +83,7 @@ function BackdropHost() {
 }
 
 function AppearanceCard() {
+  const tr = useT()
   const active = sdk.useValue($active)
   const picks = PRESETS.slice(0, 4)
   return (
@@ -90,13 +91,13 @@ function AppearanceCard() {
       <Styles />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <div>
-          <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>Living themes</div>
+          <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{tr('appearance.title')}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--ui-text-secondary)' }}>
-            {active ? `${active.label} is on. ` : ''}Animated scenes from Aether, or ask Hermes to paint your own.
+            {active ? `${tr('appearance.isOn', { name: active.label })} ` : ''}{tr('appearance.desc')}
           </div>
         </div>
         <sdk.Button onClick={() => sdk.host.navigate(ROUTE)} size="sm" variant="secondary">
-          Open gallery
+          {tr('appearance.open')}
         </sdk.Button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
@@ -118,7 +119,7 @@ function AppearanceCard() {
       </div>
       {active ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>Motion</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>{tr('appearance.motion')}</span>
           <MotionControl compact />
         </div>
       ) : null}
