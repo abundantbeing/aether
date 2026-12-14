@@ -42,7 +42,7 @@ Hermes Desktop connects.
 | `moonsea` | a moon and its path on the sea | `dither` bayer8, four-colour palettes |
 | `dunes` | golden-hour desert dunes | `dither` bayer4 3px |
 | `blackhole` | a black hole and its bent disk | `dither` noise 2px |
-| `planet` | dawn over a planet's edge | `dither` bayer8 2px |
+| `planet` | the real Earth: countries, clouds, ice and city lights, lit by the user's own sun with Living scenes on | `dither` bayer8 2px; blues and a warm highlight |
 | `skyline` | neon city in the rain | `scanlines`, `crt`, `glitch` |
 | `sakura` | blossom boughs, falling petals | light palettes, `dither` noise |
 | `gradient` | slow colour bands | `grain`; calm themes |
