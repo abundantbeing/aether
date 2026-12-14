@@ -105,6 +105,13 @@ export function SettingsPage() {
         description="Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands."
         title="Living scenes"
       />
+      <sdk.ToggleRow
+        checked={settings.touches !== false}
+        description="Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean."
+        disabled={settings.living === 'off'}
+        label="Snow and frost on the app"
+        onChange={value => updateSettings({ touches: value })}
+      />
       <sdk.ListRow
         action={
           <sdk.SegmentedControl
