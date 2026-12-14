@@ -833,12 +833,13 @@ float engine(vec2 p, float t) {
     if (l >= 0.0) return clamp(l, 0.0, 1.0);
     return clamp(sky(p, t), 0.0, 1.0);
   }
-  float depth = lake - p.y;
-  vec2 q = vec2(p.x + 0.004 * sin(p.y * 150.0 + t * 1.4) * (0.5 + depth * 4.0), 2.0 * lake - p.y);
+  float depth = (lake - p.y) * 1.6;
+  float wob = 0.0025 * sin(p.y * 170.0 + t * 1.2) * (0.3 + depth * 5.0);
+  vec2 q = vec2(p.x + wob, 2.0 * lake - p.y);
   float l = land(q, t, glow);
   float r = l >= 0.0 ? l * 0.75 : sky(q, t);
-  float ripple = 0.8 + 0.2 * sin(p.y * 280.0 + t * 1.8);
-  return clamp(r * 0.72 * ripple * (1.0 - depth * 0.8), 0.0, 1.0);
+  float streak = 0.85 + 0.15 * sin(p.y * 320.0 + noise(vec2(p.x * 5.0, p.y * 30.0)) * 5.0 + t * 1.4);
+  return clamp(r * 0.7 * streak * (1.0 - depth * 0.7) + 0.025, 0.0, 1.0);
 }`,
   tides: `
 float engine(vec2 p, float t) {
