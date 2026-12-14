@@ -37,7 +37,7 @@ PRESET_SPECS: List[Dict[str, Any]] = [
         "scene": {"engine": "aurora", "colors": ["#03060f", "#0b2340", "#1f7a6e", "#5ef0b4", "#d8fff0"],
                   "speed": 0.7, "intensity": 1.0},
         "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
-        "glass": {"tint": 0.64, "focus": 0.26},
+        "glass": {"tint": 0.58, "focus": 0.2},
     },
     {
         "name": "Alpenglow",
