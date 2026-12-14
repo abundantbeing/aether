@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 from . import _community as community
 from . import _store as store
 from ._base import avoid_preset_names, compose, plain
-from ._spec import ENGINES, FINISHES, FONTS, PATTERNS, SpecError, normalize, slugify
+from ._spec import ENGINES, FINISHES, FONTS, LIVING_EVENTS, PATTERNS, REACTIONS, SCHEDULE_HINTS, TOUCHES, WEATHER, SpecError, normalize, slugify
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +85,31 @@ THEME_SCHEMA: Dict[str, Any] = {
                 },
             },
             "font": {"type": "string", "enum": list(FONTS), "description": "UI font (optional)"},
+            "weather": {
+                "type": "object",
+                "description": ("Weather over the scene when the user has Living scenes on (optional). Engines show only "
+                                "the weather that suits them; auto picks a day's weather, with snow in winter"),
+                "properties": {
+                    "default": {"type": "string", "enum": ["auto", *WEATHER]},
+                    "allow": {"type": "array", "items": {"type": "string", "enum": list(WEATHER)}},
+                    "density": {"type": "number", "description": "0.02-0.4, how much snow or rain"},
+                },
+            },
+            "living": {
+                "type": "object",
+                "description": ("How the scene answers Hermes when the user has Reactive living scenes on (optional): "
+                                + "; ".join(f"{k}: {v}" for k, v in REACTIONS.items())),
+                "properties": {event: {"type": "string", "enum": list(REACTIONS)} for event in LIVING_EVENTS},
+            },
+            "touches": {
+                "type": "object",
+                "description": ("Winter touches drawn on the app itself when the user allows them (optional): snow that "
+                                "piles up on the chat box, frost on the sidebar glass, icicles under the title bar, a "
+                                "garland of lights on the sidebar edge"),
+                "properties": {**{key: {"type": "boolean"} for key in TOUCHES}, "snow_color": _HEX},
+            },
+            "schedule_hint": {"type": "string", "enum": list(SCHEDULE_HINTS),
+                              "description": "The time of day the theme suits, offered when the user schedules themes"},
             "apply": {"type": "boolean", "description": "Apply now (default true); false only saves it"},
         },
         "required": ["name"],
