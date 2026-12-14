@@ -721,37 +721,78 @@ class Surface {
 
   drawGarland() {
     if (!this.touches.garland) return
-    const rect = this.frostRect()
-    if (!rect) return
     const g = this.g
-    const edge = rect.right
-    const top = rect.top + 10
-    const bottom = rect.bottom - 10
-    const step = 26
-    g.strokeStyle = 'rgba(30,60,40,0.95)'
-    g.lineWidth = 1.5
-    g.beginPath()
-    for (let y = top; y < bottom; y += step) {
-      g.moveTo(edge, y)
-      g.quadraticCurveTo(edge + 9, y + step / 2, edge, y + step)
-    }
-    g.stroke()
+    const left = this.paneLeft + 8
+    const right = this.paneRight - 8
+    if (right - left < 120) return
+    const top = this.bandTop + 2
+    const swags = Math.max(3, Math.round((right - left) / 260))
+    const span = (right - left) / swags
+    const sag = Math.min(26, span * 0.12)
     const t = performance.now() / 1000
-    const bulbs = ['#ffcd42', '#ffe9a8', '#e3b24a', '#fff3c4']
-    let i = 0
-    for (let y = top + step / 2; y < bottom; y += step, i++) {
-      const on = life.value.think > 0.25 ? (i + Math.floor(t * 10)) % 4 === 0 : hash(i, Math.floor(t * 1.3)) > 0.35
-      g.fillStyle = on ? bulbs[i % 4] : 'rgba(120,100,40,0.6)'
-      g.beginPath()
-      g.arc(edge + 6, y, on ? 3.4 : 2.6, 0, Math.PI * 2)
-      g.fill()
-      if (on) {
-        g.globalAlpha = 0.25
+    const sway = Math.sin(t * 0.7) * 1.2 + life.value.gust * 3
+    const at = (k, u) => {
+      const x0 = left + k * span
+      return [x0 + u * span, top + 4 * sag * u * (1 - u) + sway * Math.sin(u * Math.PI)]
+    }
+    g.lineCap = 'round'
+    for (let k = 0; k < swags; k++) {
+      for (let j = 0; j < 3; j++) {
+        g.strokeStyle = j === 0 ? 'rgba(14,40,26,0.95)' : j === 1 ? 'rgba(32,84,52,0.9)' : 'rgba(70,130,80,0.55)'
+        g.lineWidth = 6 - j * 2
         g.beginPath()
-        g.arc(edge + 6, y, 9, 0, Math.PI * 2)
+        for (let u = 0; u <= 1.001; u += 0.05) {
+          const [x, y] = at(k, u)
+          if (u === 0) g.moveTo(x, y - j * 0.6)
+          else g.lineTo(x, y - j * 0.6)
+        }
+        g.stroke()
+      }
+      g.strokeStyle = 'rgba(60,120,72,0.8)'
+      g.lineWidth = 1
+      for (let n = 1; n < 18; n++) {
+        const u = n / 18
+        const [x, y] = at(k, u)
+        const a = hash(k * 31 + n, 3) * Math.PI * 2
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 4)
+        g.stroke()
+      }
+      const [px, py] = at(k, 0)
+      g.fillStyle = '#b8323a'
+      g.beginPath()
+      g.arc(px, py + 2, 3.2, 0, Math.PI * 2)
+      g.fill()
+    }
+    const bulbs = ['#ffcd42', '#ff6b5a', '#7fd3ff', '#fff3c4', '#9be38a']
+    const count = swags * 6
+    const thinking = life.value.think > 0.25
+    for (let i = 0; i < count; i++) {
+      const k = Math.floor(i / 6)
+      const u = ((i % 6) + 0.5) / 6
+      const [x, y] = at(k, u)
+      const on = thinking ? (i + Math.floor(t * 9)) % 5 < 2 : hash(i, Math.floor(t * 0.9 + i * 0.13)) > 0.25
+      const flash = life.value.done
+      const colour = bulbs[i % bulbs.length]
+      g.strokeStyle = 'rgba(20,30,20,0.9)'
+      g.lineWidth = 1
+      g.beginPath()
+      g.moveTo(x, y + 1)
+      g.lineTo(x, y + 5)
+      g.stroke()
+      if (on || flash > 0.2) {
+        g.globalAlpha = 0.22 + 0.25 * flash
+        g.fillStyle = colour
+        g.beginPath()
+        g.arc(x, y + 9, 10, 0, Math.PI * 2)
         g.fill()
         g.globalAlpha = 1
       }
+      g.fillStyle = on || flash > 0.2 ? colour : rgba(colour, 0.35)
+      g.beginPath()
+      g.ellipse(x, y + 9, 2.6, 4, 0, 0, Math.PI * 2)
+      g.fill()
     }
   }
 
