@@ -274,7 +274,7 @@ float engine(vec2 p, float t) {
   float reach = smoothstep(r0, r0 + 0.02, r) * (1.0 - smoothstep(r0 + len * 0.7, r0 + len, r));
   float sheaf = 0.4 + 0.9 * smoothstep(0.45, 0.95, noise(vec2(a * 2.6, 1.7 + t * 0.02)));
   float shimmer = 0.6 + 0.4 * sin(t * (0.4 + h) + h * 30.0);
-  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h), 0.74);
+  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h) * (1.0 + 0.8 * N_THINK), 0.74 + 0.14 * N_THINK);
 
   // An astrolabe circle with fine ticks, two small bodies on slow orbits.
   float rO = R + 0.19;
