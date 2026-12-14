@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth', 'drift'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1094,6 +1094,63 @@ float engine(vec2 p, float t) {
   float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
   float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
   if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
+  return clamp(v, 0.0, 1.0);
+}`,
+  pines: `
+#define SNOW_V 0.85
+float curtainLine(float x, float t, float i) {
+  float X = x * (0.9 + 0.25 * i) + i * 1.7;
+  return 0.17 - 0.06 * i + 0.09 * sin(X * 1.3 + t * 0.2 + i) + 0.12 * (fbm(vec2(X * 0.8, t * 0.05 + i * 3.0)) - 0.5);
+}
+float curtains(vec2 p, float t, float amp, float wave) {
+  float v = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float i = float(k);
+    float d = p.y - curtainLine(p.x, t, i) - wave;
+    if (d < -0.012) {
+      v += exp(d * 40.0) * 0.55 * (0.85 - 0.2 * i);
+      continue;
+    }
+    float X = p.x * (0.9 + 0.25 * i) + i * 1.7;
+    float cur = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.4 + i * 1.2) / (0.8 + 0.25 * amp));
+    float rays = 0.45 + 0.55 * noise(vec2(X * 18.0 + i * 7.0, t * 0.3));
+    v += (cur * rays + exp(-abs(d) * 40.0) * 0.42) * (0.85 - 0.2 * i);
+  }
+  return v * amp * 0.58;
+}
+float pine(vec2 p, float base, float n, float seed) {
+  float cell = floor(p.x * n);
+  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
+  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
+  if (p.y < base || p.y > base + ht) return -1.0;
+  float w = (base + ht - p.y) * 0.36;
+  float dx = abs(p.x - cx);
+  if (dx > w) return -1.0;
+  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+}
+float engine(vec2 p, float t) {
+  float aurora = step(0.35, u_density);
+  float v = 0.05 + 0.08 * smoothstep(0.5, -0.2, p.y) + 0.7 * stars(p, 30.0, t, 3.0, 0.3) * smoothstep(-0.1, 0.35, p.y);
+  float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
+  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
+  float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
+  float ground = -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(p.x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+  if (aurora > 0.5) {
+    if (p.y > ground) v += curtains(p, t, amp, wave);
+    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
+  } else {
+    v = 0.33;
+    float md = length(p - vec2(0.42, 0.24));
+    if (md < 0.07) v = 1.0;
+    else if (md < 0.1 + 0.04 * N_THINK) v = 0.6;
+    if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
+    if (p.y < ground) {
+      v = 0.7;
+      if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
+    }
+  }
+  float tree = pine(p, ground - 0.01, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora));
+  if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
   return clamp(v, 0.0, 1.0);
 }`,
   svg: `
