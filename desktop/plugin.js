@@ -2088,6 +2088,25 @@ function makeLoop(paint, fps, pauseWhenUnfocused) {
   } };
 }
 
+// desktop-src/names.js
+var ACCENT_NAME = /^(.+)-accent-([0-9a-f]{6})$/;
+function accentParts(name) {
+  const match = ACCENT_NAME.exec(typeof name === "string" ? name : "");
+  return match ? { base: match[1], hex: `#${match[2]}` } : null;
+}
+function slugIn(catalog, name) {
+  if (typeof name !== "string" || !name || !catalog) return "";
+  if (catalog[name]) return name;
+  const parts2 = accentParts(name);
+  return parts2 && catalog[parts2.base] ? parts2.base : "";
+}
+function sameTheme(name, wanted) {
+  if (!name || !wanted) return false;
+  if (name === wanted) return true;
+  const parts2 = accentParts(name);
+  return Boolean(parts2) && parts2.base === wanted;
+}
+
 // desktop-src/presets.generated.js
 var PRESETS = [
   {
@@ -5953,7 +5972,7 @@ function closeEditor() {
   $editing.set("");
 }
 var $catalog = sdk.computed($saved, (saved) => ({ ...presetMap, ...saved }));
-var $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[name] || null);
+var $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[slugIn(catalog, name)] || null);
 var storage = null;
 var LIVING = ["off", "ambient", "reactive"];
 function readSettings(saved) {
@@ -5968,11 +5987,6 @@ function bindStorage(ctxStorage) {
   $saved.set(saved && typeof saved === "object" ? sanitizeSaved(saved) : {});
   const recolours = storage.get(RECOLOURS_KEY, {});
   $recolours.set(recolours && typeof recolours === "object" ? sanitizeRecolours(recolours) : {});
-}
-var ACCENT_NAME = /^(.+)-accent-([0-9a-f]{6})$/;
-function accentParts(name) {
-  const match = ACCENT_NAME.exec(typeof name === "string" ? name : "");
-  return match ? { base: match[1], hex: `#${match[2]}` } : null;
 }
 function isRecolour(theme) {
   const parts2 = theme && accentParts(theme.name);
@@ -6036,7 +6050,7 @@ function forgetRecord(slug) {
   if (storage) storage.set(SAVED_KEY, next);
 }
 function isAetherName(name) {
-  return typeof name === "string" && Boolean($catalog.get()[name]);
+  return Boolean(slugIn($catalog.get(), name));
 }
 function previousTheme() {
   return storage && storage.get(PREVIOUS_KEY, "") || "";
@@ -7740,7 +7754,7 @@ var ScheduleEngine = class {
     const now = scheduleNow();
     if (!now.schedule.on || !this.lastKey) return;
     const wanted = now.schedule.slots[now.index].theme;
-    if (!wanted || name === wanted || now.held) return;
+    if (!wanted || sameTheme(name, wanted) || now.held) return;
     setSchedule({ hold: now.key });
   }
   check(force) {
@@ -7752,7 +7766,7 @@ var ScheduleEngine = class {
     }
     if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: "" });
     const wanted = schedule.slots[now.index].theme;
-    if (now.held && wanted && $themeName.get() === wanted) {
+    if (now.held && wanted && sameTheme($themeName.get(), wanted)) {
       setSchedule({ hold: "" });
       return;
     }
@@ -7760,7 +7774,7 @@ var ScheduleEngine = class {
       this.lastKey = key;
       return;
     }
-    if (!wanted || $themeName.get() === wanted) {
+    if (!wanted || sameTheme($themeName.get(), wanted)) {
       this.lastKey = key;
       this.lastWanted = wanted;
       this.waiting = false;
@@ -7854,7 +7868,7 @@ function turnOff() {
 }
 async function deleteSaved(slug) {
   if (!slug || !$catalog.get()[slug] || $catalog.get()[slug].source === "preset") return;
-  if ($themeName.get() === slug) turnOff();
+  if (sameTheme($themeName.get(), slug)) turnOff();
   forgetRecord(slug);
   registerThemes($catalog.get());
   try {
@@ -8446,7 +8460,7 @@ function ThemeCardDirective({ attrs }) {
   const slug = attrs && typeof attrs.name === "string" ? attrs.name.trim() : "";
   const record = slug ? catalog[slug] : null;
   if (!record) return null;
-  const on = current === record.slug;
+  const on = slugIn(catalog, current) === record.slug;
   return /* @__PURE__ */ jsxs("div", { className: "ae-inline", children: [
     /* @__PURE__ */ jsx3(Styles, {}),
     /* @__PURE__ */ jsx3(ScenePreview, { animate: on, record }),
@@ -9523,7 +9537,9 @@ function Gallery() {
   const painted = sdk.useValue($paintedName);
   const agent = sdk.useValue($agentHalf);
   const community = sdk.useValue($communityThemes);
-  const active = painted || committed;
+  const catalog = sdk.useValue($catalog);
+  const shown = painted || committed;
+  const active = slugIn(catalog, shown) || shown;
   const mine = useMemo2(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved]);
   const onDelete = (record) => deleteSaved(record.slug);
   return /* @__PURE__ */ jsxs6("div", { className: "ae-page", children: [
