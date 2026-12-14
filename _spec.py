@@ -265,6 +265,25 @@ def _weather(raw: Any, engine: str, notes: List[str]) -> Optional[Dict[str, Any]
     return out
 
 
+TOUCHES = ("chatbox_snow", "frost", "icicles", "garland")
+
+
+def _touches(raw: Any, notes: List[str]) -> Optional[Dict[str, Any]]:
+    if raw is None:
+        return None
+    if raw is True:
+        raw = {"chatbox_snow": True, "frost": True, "icicles": True}
+    if not isinstance(raw, dict):
+        raise SpecError("touches must be an object like {\"chatbox_snow\": true, \"frost\": true}")
+    out: Dict[str, Any] = {key: bool(raw.get(key, False)) for key in TOUCHES}
+    unknown = [k for k in raw if k not in TOUCHES and k != "snow_color"]
+    if unknown:
+        notes.append(f"touches {', '.join(map(str, unknown))} ignored: the app touches are {', '.join(TOUCHES)} and snow_color")
+    if raw.get("snow_color"):
+        out["snow_color"] = _hex(raw.get("snow_color"), "touches.snow_color")
+    return out if any(out.get(k) for k in TOUCHES) else None
+
+
 def _glass(raw: Any, scene: Dict[str, Any], finish: Dict[str, Any], colors: Dict[str, str],
            notes: List[str]) -> Dict[str, float]:
     if raw is None:
@@ -348,6 +367,9 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     weather = _weather(spec.get("weather"), scene["engine"], notes)
     if weather:
         scene["weather"] = weather
+    touches = _touches(spec.get("touches"), notes)
+    if touches:
+        scene["touches"] = touches
 
     slug = slugify(label)
     engine_label = scene["engine"]
@@ -371,7 +393,7 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
 
     stamp = now if now is not None else time.time()
     stored_spec = {k: spec[k] for k in ("name", "description", "background", "accent", "foreground",
-                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather")
+                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches")
                    if k in spec}
     return {
         "slug": slug,
