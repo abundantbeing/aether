@@ -245,7 +245,7 @@ The Desktop half is written in `desktop-src/` and bundled with esbuild into `des
 ```bash
 npm install
 npm run build                 # presets + desktop/plugin.js
-npm run check                 # presets in sync, colour harmonies, house lint, every shader compiles and paints
+npm run check                 # presets in sync, colour harmonies, schedule and weather maths, house lint, every shader compiles and paints
 
 # Python: contract tests (including 300 fuzzed themes) and end-to-end tests through Hermes's real
 # plugin discovery
