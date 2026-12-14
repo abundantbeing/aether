@@ -763,31 +763,43 @@ float engine(vec2 p, float t) {
   return smoothstep(0.1, 1.15, v);
 }`,
   aurora: `
-float curtains(vec2 p, float t) {
-  float v = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float fi = float(i);
-    float x = p.x * (0.9 + 0.25 * fi) + fi * 1.7;
-    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi + N_SEND * 1.4) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
-    float d = p.y - y0;
-    float curtain = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.0 + fi * 1.2));
-    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * (0.3 + 1.4 * N_THINK)));
-    float fold = N_TOOL * exp(-pow((p.x + 1.2 - 2.4 * fract(t * 0.35 + fi * 0.13)) * 6.0, 2.0));
-    float edge = exp(-abs(d) * 40.0) * (0.55 + 0.5 * N_THINK + 0.9 * fold);
-    v += (curtain * rays * (1.0 + 0.6 * fold) + edge) * (0.85 - 0.2 * fi) * (1.0 + 0.45 * N_DONE);
-  }
-  return v;
-}
 float darkness() {
   if (C_LIVING < 0.5) return 1.0;
   float h = C_HOUR;
   return clamp(max(smoothstep(15.5, 18.5, h), smoothstep(9.0, 6.5, h)), 0.0, 1.0);
 }
+float ribbonY(float x, float t, float fi) {
+  float rise = 0.3 * smoothstep(1.0, -0.9, x - 0.25 * fi);
+  float sway = 0.045 * N_SEND * sin(x * 5.0 - t * 4.0);
+  return -0.03 + 0.12 * fi + rise + 0.055 * sin(x * 2.2 + t * 0.11 + fi * 2.1) + 0.035 * sin(x * 5.3 - t * 0.17 + fi) + 0.05 * (fbm(vec2(x * 0.9 + fi * 6.0, t * 0.03)) - 0.5) + sway;
+}
+float curtain(vec2 p, float t, float fi) {
+  float xw = p.x + 0.05 * sin(p.y * 6.0 + t * 0.2 + fi);
+  float d = p.y - ribbonY(xw, t, fi);
+  float strength = 0.35 + 0.65 * smoothstep(0.28, 0.7, fbm(vec2(xw * 1.4 + fi * 9.0, t * 0.05 + fi)));
+  float speed = 0.2 * (1.0 + 2.0 * N_THINK);
+  float rays = 0.25 + 0.75 * pow(noise(vec2(xw * 38.0 + fi * 13.0, t * speed)), 1.6);
+  float fine = 0.8 + 0.2 * noise(vec2(xw * 120.0, t * speed * 1.7));
+  float reach = 0.22 + 0.22 * noise(vec2(xw * 5.0 + fi * 3.0, t * 0.08));
+  float edge = exp(-abs(d) * 60.0) * (0.34 + 0.16 * fine);
+  float halo = exp(-abs(d) * 11.0) * 0.16;
+  float tail = step(0.0, d) * exp(-d / reach * 1.8) * (0.35 + 0.65 * rays) * fine;
+  float under = step(d, 0.0) * exp(d * 70.0) * 0.35;
+  float fold = N_TOOL * exp(-pow((p.x + 1.0 - 2.0 * fract(t * 0.28 + fi * 0.37)) * 6.0, 2.0));
+  float spread = fi > 0.5 ? 0.6 * smoothstep(0.5, -0.2, p.x) : 1.0;
+  return strength * (edge + 0.72 * tail + under + halo) * (1.0 + 1.1 * fold) * spread;
+}
+float aurora(vec2 p, float t) {
+  float a = curtain(p, t, 0.0) + curtain(p, t, 1.0);
+  return 0.82 * a * (1.0 + 0.35 * N_THINK) * (1.0 + 0.6 * N_DONE);
+}
 float sky(vec2 p, float t) {
   float dark = darkness();
-  float v = mix(0.16 + 0.12 * smoothstep(-0.2, 0.5, p.y), 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y), dark);
-  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y) * dark;
-  return v + curtains(p, t) * mix(0.28, 1.0, dark);
+  float v = mix(0.2 + 0.1 * smoothstep(-0.2, 0.5, p.y), 0.03 + 0.07 * smoothstep(0.55, -0.2, p.y), dark);
+  float band = exp(-pow((p.y + 0.35 * p.x - 0.22) * 3.0, 2.0));
+  v += dark * 0.045 * band * (0.5 + 0.5 * fbm(p * 8.0));
+  v += 0.85 * stars(p, 34.0, t, 5.0, 0.26 + 0.24 * band) * smoothstep(-0.12, 0.2, p.y) * dark;
+  return v + aurora(p, t) * mix(0.4, 1.0, dark);
 }
 float range(float x) { return -0.1 + 0.11 * ridge(x * 1.5 + 2.0, 11.0); }
 float engine(vec2 p, float t) {
