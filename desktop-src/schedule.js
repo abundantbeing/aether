@@ -1,4 +1,5 @@
 import { readClock } from './clock.js'
+import { sameTheme } from './names.js'
 import { $settings, $themeName, updateSettings } from './state.js'
 import { request } from './sync.js'
 import { backdrop } from './backdrop.js'
@@ -72,7 +73,7 @@ class ScheduleEngine {
     const now = scheduleNow()
     if (!now.schedule.on || !this.lastKey) return
     const wanted = now.schedule.slots[now.index].theme
-    if (!wanted || name === wanted || now.held) return
+    if (!wanted || sameTheme(name, wanted) || now.held) return
     setSchedule({ hold: now.key })
   }
 
@@ -85,7 +86,7 @@ class ScheduleEngine {
     }
     if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: '' })
     const wanted = schedule.slots[now.index].theme
-    if (now.held && wanted && $themeName.get() === wanted) {
+    if (now.held && wanted && sameTheme($themeName.get(), wanted)) {
       setSchedule({ hold: '' })
       return
     }
@@ -93,7 +94,7 @@ class ScheduleEngine {
       this.lastKey = key
       return
     }
-    if (!wanted || $themeName.get() === wanted) {
+    if (!wanted || sameTheme($themeName.get(), wanted)) {
       this.lastKey = key
       this.lastWanted = wanted
       this.waiting = false
