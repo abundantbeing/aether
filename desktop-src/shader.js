@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth'
+  'marble', 'plasma', 'svg', 'hearth', 'drift'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1076,6 +1076,24 @@ float engine(vec2 p, float t) {
   }
   float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 - L_GUST * 0.4, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
   if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
+  return clamp(v, 0.0, 1.0);
+}`,
+  drift: `
+#define NO_WEATHER_LAYER
+float range(float x, float scale, float shift, float seed) { return ridge(x * scale + shift, seed); }
+float engine(vec2 p, float t) {
+  float v = 0.05 + 0.07 * noise(vec2(p.x * 3.0 + t * 0.1, p.y * 4.0)) - 0.04 * N_DONE;
+  float h0 = 0.12 + 0.2 * range(p.x, 0.65, 2.0, 2.0);
+  float h1 = 0.0 + 0.2 * range(p.x, 1.05, 5.0, 5.0);
+  float h2 = -0.14 + 0.2 * range(p.x, 1.6, 9.0, 9.0);
+  if (p.y < h0) v = 0.3 - 0.45 * smoothstep(h0 - 0.05, h0 - 0.012, p.y) * 0.4 * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  if (p.y < h1) v = 0.55 - 0.45 * smoothstep(h1 - 0.05, h1 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  else if (p.y < h1 + 0.07 && N_THINK > 0.05 && noise(vec2(p.x * 10.0 - t * 1.8, p.y * 22.0)) > 0.62) v = max(v, 0.24 * N_THINK * (1.0 - (p.y - h1) / 0.07));
+  if (p.y < h2) v = 0.82 - 0.45 * smoothstep(h2 - 0.05, h2 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  float w = 1.2 + 1.6 * L_GUST + u_weather.z;
+  float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
+  float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
+  if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
   return clamp(v, 0.0, 1.0);
 }`,
   svg: `
