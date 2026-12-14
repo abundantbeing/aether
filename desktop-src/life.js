@@ -73,6 +73,21 @@ export function wireLife(ctx, sdk) {
     if (!any) life.hold('stream', false)
   }
   const offs = [watch(state.busyBySession, read), watch(state.busy, read), watch(state.awaitingResponse, read)]
+  const on = (type, fn) => {
+    if (typeof ctx.onEvent === 'function') ctx.onEvent(type, fn)
+    else if (sdk.host && typeof sdk.host.onEvent === 'function') offs.push(sdk.host.onEvent(type, fn))
+  }
+  const sessionOf = event => (event && (event.session_id || (event.payload && event.payload.session_id))) || null
+  on('message.start', event => {
+    life.origin = sessionOf(event) || life.origin
+    life.hold('stream', true)
+    life.hold('think', false)
+  })
+  on('message.complete', event => {
+    life.hold('stream', false)
+    life.pulse('done', sessionOf(event))
+    read()
+  })
   ctx.onDispose(() => {
     for (const off of offs) off()
     life.reset()
