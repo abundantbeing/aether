@@ -8,6 +8,9 @@ import { applyRecord, deleteSaved, later, openSettings, turnOff } from '../sync.
 import { ScenePreview } from './preview.jsx'
 import { Styles } from './styles.js'
 
+const WINTER = PRESETS.filter(record => record.collection === 'winter')
+const YEAR_ROUND = PRESETS.filter(record => record.collection !== 'winter')
+
 const IDEAS = [
   'a slow dithered sunset over the sea',
   'my terminal, but amber and raining',
@@ -260,10 +263,20 @@ export function Gallery() {
         ) : null}
         <section className="ae-section">
           <div className="ae-section-head">
+            <h2 className="ae-h2">Winter</h2>
+          </div>
+          <div className="ae-grid">
+            {WINTER.map(record => (
+              <ThemeCard active={active === record.slug} key={record.slug} record={record} />
+            ))}
+          </div>
+        </section>
+        <section className="ae-section">
+          <div className="ae-section-head">
             <h2 className="ae-h2">Presets</h2>
           </div>
           <div className="ae-grid">
-            {PRESETS.map(record => (
+            {YEAR_ROUND.map(record => (
               <ThemeCard active={active === record.slug} key={record.slug} record={record} />
             ))}
           </div>
