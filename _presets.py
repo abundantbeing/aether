@@ -184,14 +184,20 @@ PRESET_SPECS: List[Dict[str, Any]] = [
 ]
 
 
+WINTER_SPECS: List[Dict[str, Any]] = [
+]
+
+
 def preset_records() -> List[Dict[str, Any]]:
     """Every preset normalized into the record shape the Desktop registers (stable timestamps, so the
     generated file only changes when a preset does)."""
     from ._spec import normalize
 
     out = []
-    for order, spec in enumerate(PRESET_SPECS):
+    for order, spec in enumerate(PRESET_SPECS + WINTER_SPECS):
         record = normalize(spec, source="preset", now=0.0)
         record["order"] = order
+        if order >= len(PRESET_SPECS):
+            record["collection"] = "winter"
         out.append(record)
     return out
