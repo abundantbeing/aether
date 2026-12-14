@@ -63,10 +63,17 @@ export const $active = sdk.computed([$catalog, $paintedName], (catalog, name) =>
 
 let storage = null
 
+export const LIVING = ['off', 'ambient', 'reactive']
+
+function readSettings(saved) {
+  const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) }
+  if (!LIVING.includes(merged.living)) merged.living = 'off'
+  return merged
+}
+
 export function bindStorage(ctxStorage) {
   storage = ctxStorage
-  const settings = storage.get(SETTINGS_KEY, null)
-  $settings.set({ ...DEFAULT_SETTINGS, ...(settings && typeof settings === 'object' ? settings : {}) })
+  $settings.set(readSettings(storage.get(SETTINGS_KEY, null)))
   const saved = storage.get(SAVED_KEY, {})
   $saved.set(saved && typeof saved === 'object' ? sanitizeSaved(saved) : {})
   const recolours = storage.get(RECOLOURS_KEY, {})
