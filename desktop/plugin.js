@@ -11880,6 +11880,7 @@ var CSS2 = `
   letter-spacing: var(--portal-tracking-caption); }
 :root[data-shell='portal'] .ae-card { border-radius: var(--portal-radius-tile, 12px); }
 :root[data-shell='portal'] .ae-ask { border-radius: var(--portal-radius-panel, 9px); }
+:root:lang(ar) .ae-h2, :root:lang(ar) .ae-ed-legend, :root:lang(ar) .ae-rc-exp { font-family: inherit; letter-spacing: 0; }
 @keyframes ae-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .ae-chip .ae-dot[data-on] { animation: ae-breathe 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-actions, .ae-rc-sw { transition: none; } .ae-chip .ae-dot[data-on] { animation: none; } }
