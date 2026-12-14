@@ -1037,6 +1037,9 @@ float snowfall(vec2 p, float t, float dens) {
 }
 
 float weatherLayer(float v, vec2 p, float t) {
+#ifdef NO_WEATHER_LAYER
+  return v;
+#endif
   float k = u_weather.x;
   if (k < 0.5) return v;
   if (k < 1.5) return max(v, SNOW_V * snowfall(p, t, u_weather.y));
