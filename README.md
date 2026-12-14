@@ -68,6 +68,55 @@ Screenshots show the actual plugin in Hermes Desktop on Windows, with a real mod
 | Folio | Mountains in one-bit ink on paper, like a page from a field journal |
 | Pocket | A moonlit sea in four shades of handheld green |
 
+### The winter collection
+
+![The eight winter themes in Hermes: Solstice, Hestia, Boreas, Hyperborea, Saturnalia, Kairos, Pocket Winter and Evergreen Folio](docs/screenshots/winter-collection.png)
+
+| Scene | What it is |
+|---|---|
+| Solstice | The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back |
+| Hestia | The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes |
+| Boreas | The north wind over the ranges: a blizzard in ink and pale blue on paper |
+| Hyperborea | The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines |
+| Saturnalia | The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky |
+| Kairos | Midnight over the temple city, fireworks for the right moment, for New Year's Eve |
+| Pocket Winter | Snow in four shades of handheld green, pines and a low moon |
+| Evergreen Folio | A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal |
+
+The winter themes sit in their own section of the gallery. With Living scenes on, each one dresses the app as well as the backdrop.
+
+- **Snow on the chat box.** It is already piled up when the theme comes on, shaped to the box's rounded corners, and tops itself up from the flakes that land on it. Click it to knock some off, or swipe across it to wipe it clean. Sending a message shakes a little loose. It takes the theme's own colours, shaded on light themes so it never turns into a line.
+- **Frost, icicles and a garland.** Frost creeps over the sidebar glass and clears where your pointer passes. Icicles hang under the title bar and drip now and then. On Saturnalia a garland of lights hangs in swags across the top of the chat and chases while Hermes thinks.
+
+![Snow piled on the chat box in Solstice, Hestia, Evergreen Folio and Pocket Winter](docs/screenshots/chatbox-snow.png)
+
+![Saturnalia's garland across the top of the chat](docs/screenshots/winter-saturnalia.png)
+
+### Living scenes
+
+Settings, Plugins, Aether, **Living scenes** has three positions, and it starts on **Off** for everyone, so a theme you already use paints exactly as before.
+
+- **Ambient** gives each scene weather and the time of day. Snow, rain or a storm comes on some days where the scene suits it (and from December to February, snow more often, unless you turn Seasonal weather off), and Earthrise turns to face where you are, lit by the real sun for your clock, with city lights on the night side.
+- **Reactive** also answers what Hermes is doing in the chat you are watching: you send and a gust passes through; while it thinks the scene surges (the temple's rays reach further, the aurora ripples, spiral arms wind into the black hole's disk, After Hours lights up floor by floor); a tool call sends a glint or a beacon across it; and the reply landing gets a flare (a lensing ripple, a sweep of light up the city, the sun warming over the temple).
+
+Every reaction is built into the scene, never laid over the text, and the readability floor holds through all of them.
+
+![Event Horizon, After Hours and Hestia at rest, while Hermes thinks, while it answers and after the reply](docs/screenshots/living-reactions.png)
+
+![Earthrise at night in Copenhagen: the lit crescent and the city lights of Europe](docs/screenshots/earthrise-living.png)
+
+### A theme for every part of the day
+
+Turn on **Change theme by time of day** in Aether's settings (or run **Aether: Theme schedule...**, or `/aether schedule`) and pick a theme for the morning, the evening and the night, or just day and night. Any theme works: presets, themes Hermes made for you, your custom ones, other creators' and Hermes's own. The schedule follows your computer's clock or a time zone you pick, waits for a reply in progress to finish, and then dissolves slowly into the next scene. Pick a theme yourself and the schedule steps aside until the next change, with **Resume now** in the settings and the status chip. It is off until you turn it on.
+
+![The theme schedule in Aether's settings, with the day drawn as a timeline](docs/screenshots/theme-schedule.png)
+
+### On a phone and a tablet
+
+Everything, the snow on the chat box included, fits the Hermes webapp on a phone and a tablet as well as the desktop window.
+
+![Solstice in the Hermes webapp on a phone and on a tablet](docs/screenshots/phone-and-tablet.png)
+
 ### It moves when you do
 
 ![Event Horizon drawn into the pointer's gravity well in Hermes Desktop](docs/screenshots/pointer-well.png)
