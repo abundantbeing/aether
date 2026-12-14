@@ -27,6 +27,9 @@ Screenshots show the actual plugin in Hermes Desktop on Windows, with a real mod
 ## What you get
 
 - **Works in both Hermes Desktops.** The classic look and the redesign: Aether sees which one you're running and fits itself to it. Same plugin, same themes, nothing to switch.
+- **Living scenes, when you want them.** Turn on Living scenes and the backdrop answers what Hermes is doing: a gust when you send, a surge while it thinks, a sweep of light during a tool call, a flare when the reply lands. Ambient keeps the weather and your clock without the reactions. It is off until you turn it on.
+- **A winter collection.** Eight winter themes, from a hearth fire to a sleeping pine forest, with snow that has already piled up on the chat box, frost on the sidebar glass, icicles under the title bar and a garland of lights.
+- **A theme schedule.** Pick a theme for the morning, the evening and the night (or just day and night) and Aether changes it for you, in your time zone, without cutting off a reply.
 - **Ask for any look.** Describe a mood, a place, a palette or a texture in any chat. Hermes picks the scene, the colours and the finish, calls `aether_theme`, and the window you are chatting in repaints a moment later. Ask for changes the same way ("slower", "more violet", "less busy").
 - **Eighteen scenes worth looking at.** Landscapes, skies, space, a city and the Hermes brand itself, each animated, most of them dithered.
 - **Twenty-four scene engines, ten finishes.** A Greek temple, wings in flight, mountains, auroras, cloud seas, moonlit water, dunes, black holes, planets, skylines, blossoms, engraved rays and more, printed smooth, dithered (Bayer 2x2, 4x4, 8x8 or blue noise, down to one bit), as halftone dots, in ascii, in braille, with film grain, scanlines, a full CRT (phosphor mask, colour fringing, curved glass), occasional glitch bursts, or as chunky pixels.
