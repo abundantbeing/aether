@@ -185,6 +185,19 @@ PRESET_SPECS: List[Dict[str, Any]] = [
 
 
 WINTER_SPECS: List[Dict[str, Any]] = [
+    {
+        "name": "Solstice",
+        "description": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+        "background": "#0b0b24", "accent": "#ffcd42", "foreground": "#f2f2f2",
+        "scene": {"engine": "temple", "colors": ["#07071a", "#12144a", "#3a3fa8", "#dfe2ff", "#ffcd42"],
+                  "speed": 0.5, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.1},
+        "touches": {"chatbox_snow": True, "frost": True, "icicles": True, "snow_color": "#eef0ff"},
+        "living": {"send": "gust"},
+        "schedule_hint": "night",
+    },
 ]
 
 
