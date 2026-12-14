@@ -23,6 +23,9 @@ import { cssFallback, SceneRenderer, svgDataUrl, svgLooksSafe } from './renderer
 import { makeLoop } from './loop.js'
 import { CLICK_SLOTS, modeIndex } from './pointer.js'
 import { effectiveMotion, QUALITY } from './state.js'
+import { readClock } from './clock.js'
+import { life } from './life.js'
+import { pickWeather, WEATHER_KINDS } from './weather.js'
 
 const LAYER_ID = 'aether-backdrop'
 const STYLE_ID = 'aether-backdrop-style'
@@ -310,6 +313,9 @@ class Backdrop {
     this.offFocus = null
     this.mode = -1
     this.clicksOn = false
+    this.clock = readClock()
+    this.clockAt = 0
+    this.weather = 'clear'
     this.onResize = () => this.resize()
     // Pointer reaction: the target follows the mouse; the drawn point eases toward it each frame, and
     // its strength fades out after a short rest so a reader's still cursor never warps the page. The
@@ -369,6 +375,9 @@ class Backdrop {
     this.onFocusChange()
     if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR)
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
+    this.clock = readClock()
+    this.clockAt = performance.now()
+    this.weather = settings.living === 'off' ? 'clear' : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false)
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
     this.mode = modeIndex(settings, record.scene.engine)
     // Battery keeps the cheapest path: the pointer reaction stays, click rings do not.
@@ -479,6 +488,7 @@ class Backdrop {
       this.lastNow = now
       this.time += dt * speed
       this.stepPointer(dt)
+      this.stepLife(dt)
       if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute('data-ready', '')
     }, fps, Boolean(this.settings.pauseUnfocused))
   }
@@ -529,6 +539,31 @@ class Backdrop {
       const at = this.clickAt[i]
       this.renderer.setClick(i, this.clickX[i], this.clickY[i], at ? (now - at) / 1000 : 99, w, h)
     }
+  }
+
+  stepLife(dt) {
+    if (!this.renderer || !this.settings || !this.record) return
+    const living = this.settings.living || 'off'
+    if (living === 'off') {
+      this.renderer.setLife(life.value, 0)
+      this.renderer.setClock(12, 0, 0, false)
+      this.renderer.setWeather(0, 0, 0)
+      return
+    }
+    const now = performance.now()
+    if (now - this.clockAt > 60000) {
+      this.clock = readClock()
+      this.clockAt = now
+    }
+    life.step(dt)
+    if (living === 'reactive') this.renderer.setLife(life.value, life.toolAt)
+    const c = this.clock
+    const declination = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI * (c.doy - 81)) / 365)
+    this.renderer.setClock(c.hour, declination, c.offset, true)
+    const own = this.record.scene.weather || {}
+    const density = typeof own.density === 'number' ? own.density : 0.12
+    const wind = 0.3 + 0.2 * Math.sin(this.time * 0.05)
+    this.renderer.setWeather(WEATHER_KINDS.indexOf(this.weather), density, wind)
   }
 
   disposeScene() {
