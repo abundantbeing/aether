@@ -74,6 +74,35 @@ bursts), `pixel` (mosaic).
 Scenes describe brightness: dark parts take the first colours, bright parts the last. For a light
 theme of a bright scene (clouds, snow), set `scene.invert` so the brightest parts become the paper.
 
+## Living scenes, weather and the app touches
+
+These fields only show when the user has Living scenes on (Settings, Plugins, Aether). They are
+optional; leave them out unless the request asks for weather, winter or a reaction.
+
+- `weather`: `"snow"`, `"rain"`, `"storm"` or `"clear"`, or `{"default": "auto", "allow": ["snow",
+  "clear"], "density": 0.12}`. `auto` rolls one weather a day from `allow`. Each engine only shows
+  the kinds that suit it and the tool says which it dropped. Keep `density` low (0.05 to 0.15);
+  heavy snow fights the text.
+- `touches`: dresses the app itself. `{"chatbox_snow": true, "frost": true, "icicles": true,
+  "garland": true, "snow_color": "#fffaf0"}`. Snow on the chat box starts piled up. Use frost for
+  cold glass, icicles for a hard winter, a garland for a festive theme. Pick one or two, not all.
+- `living`: how the scene answers what Hermes is doing, per event (`send`, `thinking`, `tool`,
+  `done`): `auto` (the engine's own, best in most cases), `gust`, `surge`, `ripple`, `flare`,
+  `glint`, `spark`, `bloom`, `breathe`, `flicker` or `wave`.
+- `schedule_hint`: `"morning"`, `"evening"` or `"night"`, the part of the day the theme suits, for
+  users who run a theme schedule.
+
+Example, "a snowed-in cabin for winter evenings":
+
+```json
+{"name": "Snowbound Cabin", "background": "#0d1420", "accent": "#ffb45a",
+ "scene": {"engine": "cabin", "colors": ["#0d1420", "#1d2a3c", "#4a5d78", "#ffb45a", "#f4f1ea"]},
+ "finish": {"style": "dither", "pixel": 2, "pattern": "bayer4"},
+ "weather": {"default": "snow", "density": 0.1},
+ "touches": {"chatbox_snow": true, "frost": true},
+ "living": {"done": "bloom"}, "schedule_hint": "evening"}
+```
+
 ## Procedure
 
 1. Read the request for four things: light or dark, two or three key colours, a motion
