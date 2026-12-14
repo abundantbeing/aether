@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1151,6 +1151,36 @@ float engine(vec2 p, float t) {
   }
   float tree = pine(p, ground - 0.01, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora));
   if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
+  return clamp(v, 0.0, 1.0);
+}`,
+  lanterns: `
+#define SNOW_V 0.6
+float engine(vec2 p, float t) {
+  float v = 0.1 + 0.12 * exp(-(p.y + 0.5) * 2.0) + 0.05 * noise(vec2(p.x * 6.0, p.y * 6.0 + t * 0.04));
+  float hill = -0.27 + 0.04 * sin(p.x * 3.0) + 0.02 * sin(p.x * 9.0);
+  if (p.y < hill) {
+    v = 0.04;
+    vec2 cell = floor(p * 110.0);
+    float h = hash(cell);
+    if (h > 0.965 || (N_TOOL > 0.1 && h > 0.9 && hash(vec2(cell.x, 3.0)) < N_TOOL)) v = 0.72;
+  }
+  float gy = p.y - t * 0.03 * (1.0 + 0.8 * N_THINK);
+  float cx = p.x + (0.015 + 0.03 * N_SEND) * sin(t * 0.7 + p.y * 8.0);
+  vec2 g = vec2(cx, gy) * 7.0;
+  if (hash(floor(g)) < 0.13 + 0.25 * N_DONE && p.y > hill + 0.03) {
+    vec2 d = fract(g) - 0.5;
+    if (abs(d.x) < 0.09 && abs(d.y) < 0.13) v = 0.96;
+    else v = max(v, 0.5 * exp(-dot(d, d) * 24.0));
+  }
+  float yg = 0.36 - 0.09 * (1.0 - pow(p.x / 0.9, 2.0));
+  if (abs(p.y - yg) < 0.004) v = 0.3;
+  float bx = p.x / 0.07;
+  float i = floor(bx);
+  if (length(vec2((fract(bx) - 0.5) * 0.07, p.y - (yg - 0.012))) < 0.011) {
+    float chase = mod(i + floor(t * 8.0), 4.0) < 0.5 ? 1.0 : 0.0;
+    float idle = hash(vec2(i, floor(t * 1.5))) > 0.3 ? 1.0 : 0.0;
+    v = mix(idle, chase, step(0.25, N_THINK)) > 0.5 ? 0.98 : 0.5;
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   svg: `
