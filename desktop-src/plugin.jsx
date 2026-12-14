@@ -203,6 +203,7 @@ export default {
     wireSync(ctx)
     wireCommunity(ctx)
     wireLife(ctx, sdk)
+    wireSchedule(ctx, sdk)
     sync()
   }
 }
