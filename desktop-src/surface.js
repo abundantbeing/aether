@@ -561,6 +561,11 @@ class Surface {
     }
     for (const c of this.icicles) {
       c.len += (c.max - c.len) * Math.min(1, dt * 0.08)
+      c.drip -= dt
+      if (this.moving && c.drip < 0 && c.len > c.max * 0.8) {
+        this.particles.push({ x: c.x, y: this.bandTop + c.len, vx: 0, vy: 20, life: 1.2, r: 0.8, drop: true })
+        c.drip = 7 + Math.random() * 12
+      }
     }
   }
 
