@@ -83,6 +83,7 @@ export function wireLife(ctx, sdk) {
     life.hold('stream', true)
     life.hold('think', false)
   })
+  on('tool.start', event => life.pulse('tool', sessionOf(event)))
   on('message.complete', event => {
     life.hold('stream', false)
     life.pulse('done', sessionOf(event))
