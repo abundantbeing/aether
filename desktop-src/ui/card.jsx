@@ -4,6 +4,7 @@
 
 import { sdk } from '../sdk.js'
 
+import { slugIn } from '../names.js'
 import { $catalog, $themeName } from '../state.js'
 import { applyRecord, undo } from '../sync.js'
 import { ScenePreview } from './preview.jsx'
@@ -15,7 +16,7 @@ export function ThemeCardDirective({ attrs }) {
   const slug = attrs && typeof attrs.name === 'string' ? attrs.name.trim() : ''
   const record = slug ? catalog[slug] : null
   if (!record) return null
-  const on = current === record.slug
+  const on = slugIn(catalog, current) === record.slug
   return (
     <div className="ae-inline">
       <Styles />
