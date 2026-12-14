@@ -1,0 +1,46 @@
+const FADE = { send: 1.5, tool: 1.3, done: 0.85, gust: 0.9, flash: 3.5 }
+const EASE = { think: 2.4, stream: 3 }
+
+class Life {
+  constructor() {
+    this.value = { send: 0, think: 0, tool: 0, stream: 0, done: 0, gust: 0, flash: 0 }
+    this.target = { think: 0, stream: 0 }
+    this.toolAt = 0
+    this.origin = null
+  }
+
+  pulse(name, origin) {
+    if (!(name in FADE)) return
+    this.value[name] = 1
+    if (origin) this.origin = origin
+    if (name === 'send') this.value.gust = 1
+    if (name === 'tool') {
+      this.value.flash = Math.max(this.value.flash, 0.6)
+      this.toolAt = Math.random() * 2 - 1
+    }
+  }
+
+  hold(name, on) {
+    if (name in EASE) this.target[name] = on ? 1 : 0
+  }
+
+  step(dt) {
+    const v = this.value
+    for (const name in FADE) v[name] = Math.max(0, v[name] - dt * FADE[name])
+    for (const name in EASE) v[name] += (this.target[name] - v[name]) * Math.min(1, dt * EASE[name])
+  }
+
+  quiet() {
+    const v = this.value
+    return v.send + v.think + v.tool + v.stream + v.done + v.gust + v.flash < 0.001
+  }
+
+  reset() {
+    for (const name in this.value) this.value[name] = 0
+    this.target.think = 0
+    this.target.stream = 0
+    this.origin = null
+  }
+}
+
+export const life = new Life()
