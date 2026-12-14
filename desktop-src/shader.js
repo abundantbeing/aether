@@ -522,34 +522,59 @@ float engine(vec2 p, float t) {
   return clamp(v, 0.0, 1.0);
 }`,
   planet: `
+#define NO_WEATHER_LAYER
+vec2 earthAt(vec2 ll) {
+  vec2 uv = vec2(fract(ll.x / 6.2831853 + 0.5), clamp(0.5 - ll.y / 3.1415927, 0.002, 0.998));
+  return texture2D(u_tex, uv).rg;
+}
+
 float engine(vec2 p, float t) {
   vec2 c = vec2(-0.12, -1.06);
   float R = 0.93;
   vec2 q = (p - c) / R;
   float d = length(q);
+  float tilt = -0.32;
+  float cA = cos(tilt);
+  float sA = sin(tilt);
+  float lon0 = 0.26 + t * 0.006;
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
-  float v = 0.03 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.2, d);
+  float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 26.0) * step(1.0, d) * (0.2 + 0.8 * smoothstep(-0.3, 0.6, side)) * 0.95;
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.12 + 0.88 * smoothstep(-0.35, 0.55, side)) * 0.92;
   if (d < 1.0) {
-    vec3 n = vec3(q, sqrt(1.0 - d * d));
-    float rot = t * 0.01;
-    vec3 s = vec3(n.x * cos(rot) + n.z * sin(rot), n.y, -n.x * sin(rot) + n.z * cos(rot));
-    vec2 uv = vec2(atan(s.x, s.z), asin(s.y)) * 1.6;
-    float land = smoothstep(0.48, 0.56, fbm(uv * 1.3 + 3.0));
-    float cloud = smoothstep(0.5, 0.8, fbm(uv * 2.2 + vec2(t * 0.012, 0.0)));
+    float nz = sqrt(1.0 - d * d);
+    vec3 n = vec3(q, nz);
+    float wy = q.y * cA + nz * sA;
+    float wz = -q.y * sA + nz * cA;
+    float lat = asin(clamp(wy, -1.0, 1.0));
+    float lon = atan(q.x, wz) + lon0;
+    vec3 w3 = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.008;
+    vec2 e = earthAt(vec2(lon, lat) + jitter);
+    float land = smoothstep(0.3, 0.7, e.x);
     float light = dot(n, L);
-    float day = smoothstep(-0.05, 0.25, light);
-    float surface = mix(0.16, 0.3, land) + 0.45 * cloud;
-    float lit = surface * (0.3 + 0.7 * max(light, 0.0)) * day;
-    vec2 cell = floor(uv * 60.0);
-    float city = land * step(0.82, hash(cell)) * smoothstep(0.1, -0.15, light) * (0.6 + 0.4 * sin(t + hash(cell) * 9.0));
-    float rim = pow(1.0 - n.z, 3.0) * (0.35 + 0.65 * smoothstep(-0.2, 0.5, light));
-    v = lit + city * 0.7 + rim * 0.6 + 0.02;
+    float day = smoothstep(-0.08, 0.22, light);
+    float relief = fbm(w3.xz * 7.0 + w3.y * 4.0);
+    float ice = smoothstep(1.12, 1.22, abs(lat));
+    float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
+    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
+    float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
+    ground = mix(ground, 0.72, ice);
+    float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
+    float cloud = smoothstep(0.52, 0.8, cn);
+    vec3 h = normalize(L + vec3(0.0, 0.0, 1.0));
+    float glint = (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * pow(max(dot(n, h), 0.0), 70.0) * 0.45;
+    float surface = max(ground * (1.0 - 0.3 * cloud), 0.84 * cloud) + glint;
+    float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.1 * (1.0 - day));
+    float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
+    float rim = pow(1.0 - nz, 3.0) * (0.3 + 0.7 * smoothstep(-0.2, 0.5, light));
+    v = lit + dusk + rim * 0.55 + 0.02;
   }
-  vec2 fp = c + normalize(L.xy) * R;
+  vec2 dir = normalize(L.xy + vec2(0.0001));
+  vec2 fp = c + dir * R;
   float fd = length(p - fp);
-  v += 0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0);
+  float flare = 1.0;
+  v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
   return clamp(v, 0.0, 1.0);
 }`,
   skyline: `
