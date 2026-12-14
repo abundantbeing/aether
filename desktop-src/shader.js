@@ -546,7 +546,7 @@ float engine(vec2 p, float t) {
   }
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.12 + 0.88 * smoothstep(-0.35, 0.55, side)) * 0.92;
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.12 + 0.88 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * L_THINK);
   if (d < 1.0) {
     float nz = sqrt(1.0 - d * d);
     vec3 n = vec3(q, nz);
