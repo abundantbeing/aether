@@ -190,3 +190,10 @@ export const engine = new ScheduleEngine()
 export function wireSchedule(ctx, sdk) {
   engine.wire(ctx, sdk)
 }
+
+export function runScheduleCommand(mode, openSettings) {
+  if (mode === 'off') return setSchedule({ on: false, hold: '' })
+  if (mode === 'resume') return resumeSchedule()
+  setSchedule({ on: true })
+  if (mode === 'open' && openSettings) openSettings()
+}

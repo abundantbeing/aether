@@ -6,6 +6,7 @@
 // watching (the pending slot) exactly once.
 
 import { sdk } from './sdk.js'
+import { runScheduleCommand } from './schedule.js'
 
 import {
   $catalog,
@@ -122,6 +123,7 @@ function handleEvent(event) {
   const payload = (event && event.payload) || {}
   if (payload.action === 'apply' && payload.record) applyRecord(payload.record, { origin: payload.origin || 'agent' })
   else if (payload.action === 'off') turnOff()
+  else if (payload.action === 'schedule') runScheduleCommand(payload.mode, openSettings)
 }
 
 let syncing = null
