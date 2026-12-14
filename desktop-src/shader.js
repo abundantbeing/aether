@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks', 'cabin'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1229,6 +1229,54 @@ float engine(vec2 p, float t) {
     if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
   }
   if (p.y < -0.36) v = 0.02;
+  return clamp(v, 0.0, 1.0);
+}`,
+  cabin: `
+#define SNOW_V 0.3
+float pine(vec2 p, float base, float n, float seed) {
+  float cell = floor(p.x * n);
+  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
+  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
+  if (p.y < base || p.y > base + ht) return -1.0;
+  float w = (base + ht - p.y) * 0.36;
+  float dx = abs(p.x - cx);
+  if (dx > w) return -1.0;
+  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.04 + 0.05 * noise(vec2(p.x * 3.0, p.y * 4.0)) + 0.06 * smoothstep(0.1, 0.5, p.y);
+  float ridgeLine = -0.03 + 0.12 * ridge(p.x * 1.2 + 3.0, 3.0);
+  if (p.y < ridgeLine) v = 0.22 + 0.04 * noise(p * 20.0);
+  float ground = -0.2 + 0.025 * sin(p.x * 3.0);
+  if (p.y < ground) v = 0.06 + 0.04 * noise(p * 12.0);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float tree = pine(p, mix(-0.08, -0.21, fk), mix(6.0, 9.0, fk), mix(2.0, 7.0, fk));
+    if (tree >= 0.0) {
+      v = tree > 0.5 ? 0.08 : mix(0.55, 0.85, fk);
+      if (N_SEND > 0.05 && noise(vec2(p.x * 45.0, p.y * 45.0 - t * 5.0)) > 1.0 - 0.3 * N_SEND) v = 0.04;
+    }
+  }
+  float cx = 0.38;
+  float cb = -0.205;
+  float hw = 0.1;
+  float ax = abs(p.x - cx);
+  if (ax < hw && p.y > cb && p.y < cb + 0.085) {
+    v = 0.86;
+    if (abs(p.x - cx + 0.035) < 0.02 && p.y > cb + 0.03 && p.y < cb + 0.06) {
+      float lit = clamp(N_THINK * 1.2 + 0.1, 0.0, 1.0) * (N_TOOL > 0.2 ? 0.55 + 0.45 * sin(t * 40.0) : 1.0);
+      v = lit > 0.4 ? 0.02 : 0.55;
+    }
+    if (abs(p.x - cx - 0.045) < 0.016 && p.y < cb + 0.055) v = 0.7;
+  }
+  float roof = cb + 0.085 + (hw + 0.02 - ax) * 0.55;
+  if (ax < hw + 0.02 && p.y >= cb + 0.085 && p.y < roof) v = p.y > roof - 0.013 ? 0.03 : 0.72;
+  if (p.x > cx + 0.04 && p.x < cx + 0.065 && p.y > cb + 0.1 && p.y < cb + 0.17) v = 0.85;
+  if (N_DONE > 0.03 && p.y > cb + 0.17) {
+    float sy = p.y - (cb + 0.17);
+    float sx = p.x - (cx + 0.052) - 0.035 * sin(sy * 16.0 - t * 2.0) * min(1.0, sy * 6.0);
+    if (abs(sx) < 0.01 + sy * 0.08 && sy < 0.32 * N_DONE + 0.04 && noise(vec2(p.x * 26.0, p.y * 26.0 - t * 2.5)) > 0.35) v = max(v, 0.5 * N_DONE);
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   svg: `
