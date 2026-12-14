@@ -127,7 +127,7 @@ export const CSS = `
 .ae-sched { display: flex; flex-direction: column; gap: 4px; }
 .ae-sched-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; padding: 14px; border-radius: 14px;
   background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
-.ae-tl { position: relative; height: 34px; border-radius: 10px; overflow: hidden; background: var(--ui-bg-quaternary); margin-bottom: 14px; overflow: visible; }
+.ae-tl { position: relative; height: 34px; border-radius: 10px; background: var(--ui-bg-quaternary); margin-bottom: 14px; }
 .ae-tl-part { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 rgba(0,0,0,0.25); }
 .ae-tl-part:first-child { border-radius: 10px 0 0 10px; }
 .ae-tl-now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ui-text-primary);
