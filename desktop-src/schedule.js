@@ -118,9 +118,11 @@ class ScheduleEngine {
     this.lastKey = ''
     this.lastWanted = ''
     this.waiting = false
+    this.quietUntil = 0
   }
 
   wire(ctx, sdk) {
+    this.quietUntil = performance.now() + 4000
     this.ctx = ctx
     this.state = sdk.host && sdk.host.state
     const check = () => this.check(false)
@@ -141,10 +143,11 @@ class ScheduleEngine {
 
   onTheme(name) {
     if (!name) return
-    if (this.applying && name === this.applying) {
-      this.applying = ''
+    if (this.applying) {
+      if (name === this.applying || performance.now() > this.applyingSince + 5000) this.applying = ''
       return
     }
+    if (performance.now() < this.quietUntil) return
     const now = scheduleNow()
     if (!now.schedule.on || !this.lastKey) return
     const wanted = now.schedule.slots[now.index].theme
@@ -160,11 +163,15 @@ class ScheduleEngine {
       return
     }
     if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: '' })
+    const wanted = schedule.slots[now.index].theme
+    if (now.held && wanted && $themeName.get() === wanted) {
+      setSchedule({ hold: '' })
+      return
+    }
     if (now.held && !force) {
       this.lastKey = key
       return
     }
-    const wanted = schedule.slots[now.index].theme
     if (!wanted || $themeName.get() === wanted) {
       this.lastKey = key
       this.lastWanted = wanted
@@ -180,6 +187,7 @@ class ScheduleEngine {
     this.lastKey = key
     this.lastWanted = wanted
     this.applying = wanted
+    this.applyingSince = performance.now()
     backdrop.slowNext = wanted.startsWith('aether-')
     request(wanted)
   }
