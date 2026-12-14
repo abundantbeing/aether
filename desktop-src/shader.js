@@ -39,6 +39,7 @@ uniform vec4 u_life;
 uniform vec4 u_life2;
 uniform vec4 u_clock;
 uniform vec4 u_weather;
+uniform vec4 u_react;
 #define L_SEND u_life.x
 #define L_THINK u_life.y
 #define L_TOOL u_life.z
@@ -51,6 +52,10 @@ uniform vec4 u_weather;
 #define C_DECL u_clock.y
 #define C_OFFSET u_clock.z
 #define C_LIVING u_clock.w
+#define N_SEND (u_react.x < 0.5 ? L_SEND : 0.0)
+#define N_THINK (u_react.y < 0.5 ? L_THINK : 0.0)
+#define N_TOOL (u_react.z < 0.5 ? L_TOOL : 0.0)
+#define N_DONE (u_react.w < 0.5 ? L_DONE : 0.0)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 

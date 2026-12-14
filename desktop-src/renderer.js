@@ -63,6 +63,7 @@ export class SceneRenderer {
     this.life = new Float32Array(8)
     this.clock = new Float32Array([12, 0, 0, 0])
     this.weather = new Float32Array(4)
+    this.react = new Float32Array(4)
     this.gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -112,7 +113,7 @@ export class SceneRenderer {
     const names = ['u_res', 'u_time', 'u_c0', 'u_c1', 'u_c2', 'u_c3', 'u_c4', 'u_n', 'u_scale', 'u_intensity',
       'u_density', 'u_seed', 'u_dir', 'u_cell', 'u_levels', 'u_pattern', 'u_glyphs', 'u_glyphCount', 'u_tex',
       'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3',
-      'u_life', 'u_life2', 'u_clock', 'u_weather']
+      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react']
     const loc = {}
     for (const n of names) loc[n] = gl.getUniformLocation(p, n)
     const entry = { program: p, loc, pos: gl.getAttribLocation(p, 'a_pos') }
@@ -229,6 +230,8 @@ export class SceneRenderer {
     gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3])
     const w = this.weather
     gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3])
+    const r = this.react
+    gl.uniform4f(loc.u_react, r[0], r[1], r[2], r[3])
     if (this.glyphTex && loc.u_glyphs) {
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, this.glyphTex)
@@ -316,6 +319,14 @@ export class SceneRenderer {
     w[0] = kind
     w[1] = density
     w[2] = wind
+  }
+
+  setReactions(send, think, tool, done) {
+    const r = this.react
+    r[0] = send
+    r[1] = think
+    r[2] = tool
+    r[3] = done
   }
 
   dispose() {
