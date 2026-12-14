@@ -6,6 +6,7 @@
 // watching (the pending slot) exactly once.
 
 import { sdk } from './sdk.js'
+import { sameTheme } from './names.js'
 import { runScheduleCommand } from './schedule.js'
 
 import {
@@ -97,7 +98,7 @@ export function turnOff() {
 
 export async function deleteSaved(slug) {
   if (!slug || !$catalog.get()[slug] || $catalog.get()[slug].source === 'preset') return
-  if ($themeName.get() === slug) turnOff()
+  if (sameTheme($themeName.get(), slug)) turnOff()
   forgetRecord(slug)
   registerThemes($catalog.get())
   try {
