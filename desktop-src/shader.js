@@ -574,8 +574,9 @@ float engine(vec2 p, float t) {
     float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.1 * (1.0 - day));
     float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
     float night = smoothstep(0.08, -0.14, light);
+    float wave = L_TOOL * exp(-pow((lon - lon0 + 1.6 - (1.0 - L_TOOL) * 3.2) * 2.2, 2.0));
     float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
-    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * 0.72;
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (0.72 + 0.3 * L_THINK + 0.9 * wave);
     float rim = pow(1.0 - nz, 3.0) * (0.3 + 0.7 * smoothstep(-0.2, 0.5, light));
     v = lit + dusk + cities + rim * 0.55 + 0.02;
   }
