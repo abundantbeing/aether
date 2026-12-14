@@ -243,6 +243,25 @@ class Surface {
     this.typedAt = performance.now()
   }
 
+  react(name, session) {
+    if (!this.active() || name !== 'send') return
+    for (const ledge of this.ledges.values()) {
+      if (!ledge.visible) continue
+      if (session && ledge.session && ledge.session !== session && this.ledges.size > 1) continue
+      this.shake(ledge, 0.22)
+    }
+  }
+
+  shake(ledge, share) {
+    for (let i = 0; i < ledge.n; i += 2) {
+      const take = ledge.h[i] * share
+      if (take < 0.4) continue
+      ledge.h[i] -= take
+      if (i + 1 < ledge.n) ledge.h[i + 1] *= 1 - share
+      this.throwSnow(ledge.left + i * COL, ledge.base(i) - ledge.h[i], (Math.random() - 0.5) * 50, -40 - Math.random() * 60, Math.ceil(take))
+    }
+  }
+
   throwSnow(x, y, vx, vy, count) {
     for (let k = 0; k < count && this.particles.length < 700; k++) {
       this.particles.push({
@@ -308,6 +327,12 @@ class Surface {
   step(dt) {
     if (!this.active()) return
     const now = performance.now()
+    if (life.value.send > 0.97 && !this.sent) {
+      this.sent = true
+      this.react('send', life.origin)
+    } else if (life.value.send < 0.5) {
+      this.sent = false
+    }
     for (const ledge of this.ledges.values()) {
       ledge.measure(now)
       if (!ledge.visible || !ledge.n) continue
