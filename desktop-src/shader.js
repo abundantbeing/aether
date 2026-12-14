@@ -560,6 +560,10 @@ float engine(vec2 p, float t) {
     float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;
     vec3 sw = vec3(cos(C_DECL) * sin(ls), sin(C_DECL), cos(C_DECL) * cos(ls));
     L = vec3(sw.x, sw.y * cA - sw.z * sA, sw.y * sA + sw.z * cA);
+    float lz = max(L.z, -0.42);
+    vec2 lxy = L.xy / max(length(L.xy), 0.0001);
+    if (length(L.xy) < 0.0001) lxy = vec2(0.6, 0.8);
+    L = vec3(lxy * sqrt(1.0 - lz * lz), lz);
   }
   float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
   float side = dot(normalize(vec3(q, 0.0001)), L);
