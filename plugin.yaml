@@ -7,7 +7,8 @@ description: >-
   pick one of twenty-six scenes: auroras over still lakes, the real Earth under your own sun, a neon
   city in the rain, a temple above the clouds, and a winter collection with snow on the chat box.
   Opt-in living scenes that answer what Hermes is doing, a time of day theme schedule, dither,
-  braille, halftone, ascii and CRT finishes, and a readability floor on every theme.
+  braille, halftone, ascii and CRT finishes, and a readability floor on every theme. Speaks the
+  language Hermes is set to, in nine languages.
 author: abundantbeing
 license: MIT
 homepage: https://github.com/abundantbeing/aether
