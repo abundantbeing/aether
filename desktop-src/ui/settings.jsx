@@ -112,6 +112,13 @@ export function SettingsPage() {
         label="Snow and frost on the app"
         onChange={value => updateSettings({ touches: value })}
       />
+      <sdk.ToggleRow
+        checked={settings.seasonal !== false}
+        description="From December to February, scenes that suit it get snow some days."
+        disabled={settings.living === 'off'}
+        label="Seasonal weather"
+        onChange={value => updateSettings({ seasonal: value })}
+      />
       <sdk.ListRow
         action={
           <sdk.SegmentedControl
