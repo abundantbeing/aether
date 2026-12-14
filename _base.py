@@ -18,7 +18,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from ._color import is_hex, normalize_hex, parse_hex
 from ._spec import SpecError, slugify
 
-_TOP = ("name", "description", "background", "accent", "foreground", "secondary", "font", "appearance")
+_TOP = ("name", "description", "background", "accent", "foreground", "secondary", "font", "appearance", "schedule_hint")
+_LIVING_PARTS = ("weather", "touches", "living")
 # Engine tuning that only means something for the engine it was chosen for.
 _ENGINE_TUNING = ("speed", "scale", "intensity", "density", "direction", "svg", "invert")
 
@@ -72,6 +73,16 @@ def with_base(args: Dict[str, Any], base: Dict[str, Any]) -> Tuple[Dict[str, Any
     glass.update(args.get("glass") if isinstance(args.get("glass"), dict) else {})
     if glass:
         spec["glass"] = glass
+
+    for key in _LIVING_PARTS:
+        own = base_spec.get(key)
+        given = args.get(key)
+        if isinstance(own, dict) and isinstance(given, dict):
+            spec[key] = {**own, **given}
+        elif given is not None:
+            spec[key] = given
+        elif own is not None:
+            spec[key] = own
     return spec, notes
 
 
