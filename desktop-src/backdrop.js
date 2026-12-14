@@ -556,7 +556,8 @@ class Backdrop {
       this.clockAt = now
     }
     life.step(dt)
-    if (living === 'reactive') this.renderer.setLife(life.value, life.toolAt)
+    if (this.weather === 'storm' && Math.random() < dt / 9) life.value.flash = 1
+    if (living === 'reactive' || this.weather === 'storm') this.renderer.setLife(life.value, life.toolAt)
     const c = this.clock
     const declination = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI * (c.doy - 81)) / 365)
     this.renderer.setClock(c.hour, declination, c.offset, true)
