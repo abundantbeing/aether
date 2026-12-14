@@ -50,3 +50,10 @@ export function pickWeather(scene, slug, clock, seasonal = true) {
   if (!wet.length || roll < 0.55) return 'clear'
   return wet[Math.floor(((roll - 0.55) / 0.45) * wet.length) % wet.length]
 }
+
+export const REACTIONS = ['auto', 'gust', 'surge', 'ripple', 'flare', 'glint', 'spark', 'bloom', 'breathe', 'flicker', 'wave']
+
+export function reactionIds(scene) {
+  const own = (scene && scene.living) || {}
+  return ['send', 'thinking', 'tool', 'done'].map(event => Math.max(0, REACTIONS.indexOf(own[event] || 'auto')))
+}

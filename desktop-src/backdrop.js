@@ -26,7 +26,7 @@ import { effectiveMotion, QUALITY } from './state.js'
 import { readClock } from './clock.js'
 import { life } from './life.js'
 import { surface } from './surface.js'
-import { pickWeather, WEATHER_KINDS } from './weather.js'
+import { pickWeather, reactionIds, WEATHER_KINDS } from './weather.js'
 
 const LAYER_ID = 'aether-backdrop'
 const STYLE_ID = 'aether-backdrop-style'
@@ -578,6 +578,8 @@ class Backdrop {
     }
     life.step(dt)
     if (this.weather === 'storm' && Math.random() < dt / 9) life.value.flash = 1
+    const ids = reactionIds(this.record.scene)
+    this.renderer.setReactions(ids[0], ids[1], ids[2], ids[3])
     if (living === 'reactive') this.renderer.setLife(life.value, life.toolAt)
     else this.renderer.setLife({ ...CALM_LIFE, flash: life.value.flash }, 0)
     const c = this.clock
