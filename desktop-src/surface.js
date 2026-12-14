@@ -2,6 +2,7 @@ import { life } from './life.js'
 
 const COL = 3
 const FILL_SECONDS = 150
+const FLAKES = { battery: 0, balanced: 10, high: 18 }
 
 function hash(a, b) {
   let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)
@@ -294,6 +295,40 @@ class Surface {
       }
     }
     for (let i = 0; i < ledge.n; i++) h[i] = Math.min(h[i], cap[i])
+    this.stepFlakes(ledge, dt)
+  }
+
+  stepFlakes(ledge, dt) {
+    const want = this.moving ? Math.round((FLAKES[this.quality] ?? 10) * Math.min(1.6, ledge.width / 520)) : 0
+    const flakes = ledge.flakes
+    while (flakes.length < want) flakes.push(this.newFlake(ledge, true))
+    if (flakes.length > want) flakes.length = want
+    const wind = 10 + 26 * life.value.gust
+    for (const f of flakes) {
+      f.ph += dt
+      f.x += (Math.sin(f.ph * 1.4 + f.seed) * 9 + wind * 0.4) * dt
+      f.y += f.vy * dt
+      const i = ledge.colAt(f.x)
+      if (i < 0 || i >= ledge.n) {
+        Object.assign(f, this.newFlake(ledge, false))
+        continue
+      }
+      if (f.y >= ledge.base(i) - ledge.h[i] - 0.5) {
+        for (let k = -1; k <= 1; k++) if (i + k >= 0 && i + k < ledge.n) ledge.pend[i + k] += k ? 0.06 : 0.16
+        Object.assign(f, this.newFlake(ledge, false))
+      }
+    }
+  }
+
+  newFlake(ledge, anywhere) {
+    return {
+      x: ledge.left + Math.random() * ledge.width,
+      y: ledge.top - (anywhere ? 10 + Math.random() * 150 : 110 + Math.random() * 60),
+      vy: 16 + Math.random() * 16,
+      ph: Math.random() * 6,
+      seed: Math.random() * 6,
+      r: 0.7 + Math.random() * 0.9
+    }
   }
 
   draw() {
@@ -304,6 +339,14 @@ class Surface {
     const c = this.colours
     for (const ledge of this.ledges.values()) {
       if (!ledge.visible || !ledge.n) continue
+      g.fillStyle = c.snow
+      g.globalAlpha = 0.85
+      for (const f of ledge.flakes) {
+        g.beginPath()
+        g.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.globalAlpha = 1
       this.drawPile(ledge)
     }
   }
