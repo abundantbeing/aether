@@ -198,6 +198,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "living": {"send": "gust"},
         "schedule_hint": "night",
     },
+    {
+        "name": "Hestia",
+        "description": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+        "background": "#140907", "accent": "#f2a04a",
+        "scene": {"engine": "hearth", "colors": ["#0d0605", "#3a160b", "#8a3414", "#e07a2a", "#ffd79a"],
+                  "speed": 0.8, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 3, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.2},
+        "weather": {"default": "clear"},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#fff4ea"},
+        "schedule_hint": "evening",
+    },
 ]
 
 
