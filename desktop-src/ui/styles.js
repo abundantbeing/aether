@@ -124,6 +124,8 @@ export const CSS = `
 .ae-select option { color: var(--ui-text-primary); background: var(--ui-bg-elevated, var(--ui-bg-chrome, Canvas)); }
 .ae-select-trigger { min-width: 9.5rem; }
 .ae-select:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-pop-sched { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ui-text-secondary); }
+.ae-pop-sched > span { flex: 1; }
 .ae-sched { display: flex; flex-direction: column; gap: 4px; }
 .ae-sched-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; padding: 14px; border-radius: 14px;
   background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
