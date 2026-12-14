@@ -233,6 +233,18 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "touches": {"chatbox_snow": True, "frost": True, "icicles": True, "snow_color": "#f0fff8"},
         "schedule_hint": "night",
     },
+    {
+        "name": "Saturnalia",
+        "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+        "background": "#08160f", "accent": "#e3b24a",
+        "scene": {"engine": "lanterns", "colors": ["#06120e", "#0f2a20", "#1f5a3a", "#d9a63a", "#ffe9a8"],
+                  "speed": 0.7, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.05},
+        "touches": {"chatbox_snow": True, "garland": True, "snow_color": "#fffaf0"},
+        "schedule_hint": "evening",
+    },
 ]
 
 
