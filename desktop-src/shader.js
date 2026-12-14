@@ -362,10 +362,11 @@ float engine(vec2 p, float t) {
   float emblem = length(q - vec2(0.0, yP + 0.024));
   float pedVal = 0.08 + 0.1 * smoothstep(0.7, 1.0, 0.5 + 0.5 * sin((q.x + q.y) * 640.0)) + 0.5 * exp(-abs(inner) * 800.0)
     + 0.6 * (1.0 - smoothstep(0.007, 0.0085, emblem)) + 0.4 * exp(-abs(emblem - 0.012) * 1600.0);
+  pedVal += N_TOOL * 0.7 * exp(-abs(q.x + 0.26 - 0.52 * fract(t * 0.45)) * 70.0) * exp(-abs(inner) * 300.0);
   stone = mix(stone, pedVal, c);
   cov = max(cov, c);
   v = mix(v, stone, cov);
-  v += 0.1 * exp(-r * 4.0);
+  v += 0.1 * exp(-r * 4.0) + 0.32 * N_DONE * exp(-r * 5.0);
 
   // Feathers drifting down past the temple, swaying as they fall.
   for (int f = 0; f < 5; f++) {
