@@ -51,7 +51,7 @@ Screenshots show the actual plugin in Hermes Desktop on Windows, with a real mod
 |---|---|
 | Olympus | A temple above the clouds, its roof lifted on the light of an engraved sun, in Nous blue (#0000F2) and gold |
 | Cyanotype | Nous blue ink stippled through paper, drifting like a print still developing |
-| Aether | Northern lights pouring over a mountain lake, mirrored in still water |
+| Aether | An aurora arcing over snowy peaks, mirrored in a still mountain lake |
 | Alpenglow | Ranges fading into a violet dusk, valley fog drifting between them |
 | Event Horizon | A black hole wearing its own light: the disk bent into a burning ring |
 | Earthrise | The real Earth turning in the dark, its countries, clouds and city lights, lit by your own sun when Living scenes is on |
