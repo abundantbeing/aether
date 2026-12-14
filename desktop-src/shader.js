@@ -538,6 +538,12 @@ float engine(vec2 p, float t) {
   float visible = q.y < 0.0 ? 1.0 : step(rs * 1.02, r);
   v = max(v, front * visible * 1.15);
   v += 0.1 * exp(-r * 5.0) * (1.0 - smoothstep(rs * 0.98, rs * 1.02, r) * 0.0);
+  float wave = rs * 1.1 + (1.0 - N_DONE) * 0.9;
+  v += 0.4 * N_DONE * exp(-abs(r - wave) * 38.0) * smoothstep(rs, rs * 1.2, r);
+  if (N_SEND > 0.001) {
+    vec2 head = c + vec2(-0.9, 0.35) * pow(N_SEND, 1.6);
+    v += smoothstep(0.0, 0.2, N_SEND) * (exp(-length(p - head) * 160.0) + 0.3 * exp(-length(p - head) * 40.0));
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   planet: `
