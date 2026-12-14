@@ -3,6 +3,7 @@
 // registered across restarts and profile switches, and so the gallery works before the gateway is up.
 
 import { sdk } from './sdk.js'
+import { accentParts, slugIn } from './names.js'
 
 import { PRESETS } from './presets.generated.js'
 
@@ -60,7 +61,7 @@ export function closeEditor() {
 }
 
 export const $catalog = sdk.computed($saved, saved => ({ ...presetMap, ...saved }))
-export const $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[name] || null)
+export const $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[slugIn(catalog, name)] || null)
 
 let storage = null
 
@@ -81,13 +82,7 @@ export function bindStorage(ctxStorage) {
   $recolours.set(recolours && typeof recolours === 'object' ? sanitizeRecolours(recolours) : {})
 }
 
-const ACCENT_NAME = /^(.+)-accent-([0-9a-f]{6})$/
-
-/** `{ base, hex }` for a saved accent's name (`<base>-accent-<hex>`, Hermes's own naming), else null. */
-export function accentParts(name) {
-  const match = ACCENT_NAME.exec(typeof name === 'string' ? name : '')
-  return match ? { base: match[1], hex: `#${match[2]}` } : null
-}
+export { accentParts }
 
 function isRecolour(theme) {
   const parts = theme && accentParts(theme.name)
