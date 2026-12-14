@@ -6,6 +6,7 @@
 // watching (the pending slot) exactly once.
 
 import { sdk } from './sdk.js'
+import { describe, t } from './i18n.js'
 import { sameTheme } from './names.js'
 import { runScheduleCommand } from './schedule.js'
 
@@ -77,11 +78,11 @@ export function applyRecord(record, { origin = 'user', toast = true } = {}) {
       kind: 'info',
       icon: 'sparkle',
       title: 'Aether',
-      message: `${record.label} is on`,
-      meta: record.description,
+      message: t('notice.isOn', { name: record.label }),
+      meta: describe(record, t),
       durationMs: 7000,
-      action: { label: 'Undo', onClick: () => request(back) },
-      secondaryAction: { label: 'Gallery', onClick: () => sdk.host.navigate('/aether') }
+      action: { label: t('common.undo'), onClick: () => request(back) },
+      secondaryAction: { label: t('common.gallery'), onClick: () => sdk.host.navigate('/aether') }
     })
   }
 }
