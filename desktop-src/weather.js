@@ -57,9 +57,9 @@ export function pickWeather(scene, slug, clock, seasonal = true) {
   const roll = hashString(`${slug}:${clock.year}:${clock.doy}`)
   const winter = clock.month === 12 || clock.month <= 2
   if (seasonal && winter && allow.includes('snow') && roll < 0.6) return 'snow'
-  const wet = allow.filter(k => k !== 'clear')
-  if (!wet.length || roll < 0.55) return 'clear'
-  return wet[Math.floor(((roll - 0.55) / 0.45) * wet.length) % wet.length]
+  const wet = allow.filter(k => k !== 'clear' && k !== 'snow')
+  if (!wet.length || roll < 0.7) return 'clear'
+  return wet[Math.floor(((roll - 0.7) / 0.3) * wet.length) % wet.length]
 }
 
 export const REACTIONS = ['auto', 'gust', 'surge', 'ripple', 'flare', 'glint', 'spark', 'bloom', 'breathe', 'flicker', 'wave']
