@@ -515,7 +515,7 @@ float disk(vec2 q, float t) {
   float heat = pow(1.0 - clamp((rd - inner) / (outer - inner), 0.0, 1.0), 1.7);
   float arms = pow(0.5 + 0.5 * sin(a * 2.0 - log(rd + 0.02) * 7.0 - t * 2.4), 6.0);
   float hot = exp(-length(q - vec2(cos(t * 1.9), sin(t * 1.9)) * (inner + 0.07)) * 16.0);
-  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes) * (1.0 + 0.85 * N_THINK * arms) + band * 0.9 * N_TOOL * hot;
+  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes) * (1.0 + 0.85 * N_THINK * arms) + band * 1.8 * N_TOOL * hot;
 }
 float engine(vec2 p, float t) {
   vec2 c = vec2(0.3, 0.04);
