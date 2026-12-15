@@ -7764,6 +7764,11 @@ var ar_default = {
       title: "\u0645\u0639\u0631\u0636 \u0627\u0644\u0633\u0645\u0627\u062A",
       desc: "\u0627\u0644\u0633\u0645\u0627\u062A \u0627\u0644\u062C\u0627\u0647\u0632\u0629\u060C \u0648\u0627\u0644\u0633\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u0635\u0646\u0639\u0647\u0627 Hermes \u0644\u0643\u060C \u0648\u0633\u0645\u0627\u062A \u0627\u0644\u0645\u0628\u062F\u0639\u064A\u0646 \u0627\u0644\u0622\u062E\u0631\u064A\u0646 \u0627\u0644\u062A\u064A \u062B\u0628\u0651\u062A\u0651\u0647\u0627\u060C \u0648\u0645\u0631\u0628\u0639 \u0644\u0648\u0635\u0641 \u0633\u0645\u0629 \u062C\u062F\u064A\u062F\u0629.",
       open: "\u0641\u062A\u062D \u0627\u0644\u0645\u0639\u0631\u0636"
+    },
+    section: {
+      look: "\u0627\u0644\u0645\u0638\u0647\u0631",
+      speed: "\u0627\u0644\u0623\u062F\u0627\u0621",
+      more: "\u0627\u0644\u0645\u0632\u064A\u062F"
     }
   },
   schedule: {
@@ -8140,6 +8145,11 @@ var de_default = {
       title: "Theme-Galerie",
       desc: "Voreinstellungen, Themes, die Hermes f\xFCr dich gemacht hat, installierte Themes anderer Kreativer und ein Feld, um ein neues zu beschreiben.",
       open: "Galerie \xF6ffnen"
+    },
+    section: {
+      look: "Aussehen",
+      speed: "Leistung",
+      more: "Weitere"
     }
   },
   schedule: {
@@ -8516,6 +8526,11 @@ var en_default = {
       title: "Theme gallery",
       desc: "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
       open: "Open gallery"
+    },
+    section: {
+      look: "Look",
+      speed: "Performance",
+      more: "More"
     }
   },
   schedule: {
@@ -8892,6 +8907,11 @@ var es_default = {
       title: "Galer\xEDa de temas",
       desc: "Ajustes predefinidos, temas que Hermes hizo para ti, temas de otros creadores que tienes instalados y un cuadro para describir uno nuevo.",
       open: "Abrir galer\xEDa"
+    },
+    section: {
+      look: "Apariencia",
+      speed: "Rendimiento",
+      more: "M\xE1s"
     }
   },
   schedule: {
@@ -9268,6 +9288,11 @@ var fr_default = {
       title: "Galerie de th\xE8mes",
       desc: "Les pr\xE9r\xE9glages, les th\xE8mes qu'Hermes a faits pour toi, les th\xE8mes d'autres cr\xE9ateurs que tu as install\xE9s, et un champ pour en d\xE9crire un nouveau.",
       open: "Ouvrir la galerie"
+    },
+    section: {
+      look: "Apparence",
+      speed: "Performances",
+      more: "Plus"
     }
   },
   schedule: {
@@ -9644,6 +9669,11 @@ var ja_default = {
       title: "\u30C6\u30FC\u30DE\u30AE\u30E3\u30E9\u30EA\u30FC",
       desc: "\u30D7\u30EA\u30BB\u30C3\u30C8\u3001Hermes \u304C\u4F5C\u3063\u305F\u30C6\u30FC\u30DE\u3001\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u6E08\u307F\u306E\u307B\u304B\u306E\u4F5C\u8005\u306E\u30C6\u30FC\u30DE\u3001\u65B0\u3057\u3044\u30C6\u30FC\u30DE\u3092\u8AAC\u660E\u3059\u308B\u5165\u529B\u6B04\u304C\u3042\u308A\u307E\u3059\u3002",
       open: "\u30AE\u30E3\u30E9\u30EA\u30FC\u3092\u958B\u304F"
+    },
+    section: {
+      look: "\u5916\u89B3",
+      speed: "\u30D1\u30D5\u30A9\u30FC\u30DE\u30F3\u30B9",
+      more: "\u305D\u306E\u4ED6"
     }
   },
   schedule: {
@@ -10020,6 +10050,11 @@ var ru_default = {
       title: "\u0413\u0430\u043B\u0435\u0440\u0435\u044F \u0442\u0435\u043C",
       desc: "\u0413\u043E\u0442\u043E\u0432\u044B\u0435 \u0442\u0435\u043C\u044B, \u0442\u0435\u043C\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 Hermes \u0441\u0434\u0435\u043B\u0430\u043B \u0434\u043B\u044F \u0432\u0430\u0441, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0442\u0435\u043C\u044B \u0434\u0440\u0443\u0433\u0438\u0445 \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \u0438 \u043F\u043E\u043B\u0435, \u0447\u0442\u043E\u0431\u044B \u043E\u043F\u0438\u0441\u0430\u0442\u044C \u043D\u043E\u0432\u0443\u044E.",
       open: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0433\u0430\u043B\u0435\u0440\u0435\u044E"
+    },
+    section: {
+      look: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0432\u0438\u0434",
+      speed: "\u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C",
+      more: "\u0415\u0449\u0451"
     }
   },
   schedule: {
@@ -10396,6 +10431,11 @@ var zh_default = {
       title: "\u4E3B\u9898\u5E93",
       desc: "\u9884\u8BBE\u3001Hermes \u4E3A\u4F60\u5236\u4F5C\u7684\u4E3B\u9898\u3001\u4F60\u5B89\u88C5\u7684\u5176\u4ED6\u521B\u4F5C\u8005\u7684\u4E3B\u9898\uFF0C\u4EE5\u53CA\u4E00\u4E2A\u7528\u6765\u63CF\u8FF0\u65B0\u4E3B\u9898\u7684\u8F93\u5165\u6846\u3002",
       open: "\u6253\u5F00\u4E3B\u9898\u5E93"
+    },
+    section: {
+      look: "\u5916\u89C2",
+      speed: "\u6027\u80FD",
+      more: "\u66F4\u591A"
     }
   },
   schedule: {
@@ -10772,6 +10812,11 @@ var zh_hant_default = {
       title: "\u4E3B\u984C\u5EAB",
       desc: "\u9810\u8A2D\u4E3B\u984C\u3001Hermes \u70BA\u4F60\u88FD\u4F5C\u7684\u4E3B\u984C\u3001\u4F60\u5B89\u88DD\u7684\u5176\u4ED6\u5275\u4F5C\u8005\u7684\u4E3B\u984C\uFF0C\u4EE5\u53CA\u4E00\u500B\u7528\u4F86\u63CF\u8FF0\u65B0\u4E3B\u984C\u7684\u8F38\u5165\u6846\u3002",
       open: "\u958B\u555F\u4E3B\u984C\u5EAB"
+    },
+    section: {
+      look: "\u5916\u89C0",
+      speed: "\u6548\u80FD",
+      more: "\u66F4\u591A"
     }
   },
   schedule: {
@@ -11817,6 +11862,62 @@ var CSS2 = `
 .ae-empty { font-size: 0.8125rem; color: var(--ui-text-tertiary); padding: 6px 0; }
 .ae-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.75rem; color: var(--ui-text-tertiary); }
 .ae-settings { display: flex; flex-direction: column; gap: 4px; }
+.ae-sect { display: flex; flex-direction: column; gap: 4px; padding: 16px 0 8px; border-top: 1px solid var(--ui-stroke-tertiary); }
+.ae-sect-title { margin: 0 0 2px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-text-tertiary); }
+.ae-pick { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 12px; }
+.ae-pick-title { font-size: 0.875rem; font-weight: 500; color: var(--ui-text-primary); }
+.ae-pick-desc { margin-top: 2px; font-size: 0.75rem; line-height: 1.45; color: var(--ui-text-secondary); max-width: 72ch; }
+.ae-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 540px; }
+.ae-choice { display: flex; flex-direction: column; gap: 7px; padding: 6px 6px 8px; border-radius: 10px; border: 1px solid var(--ui-stroke-tertiary);
+  background: var(--ui-bg-quinary, transparent); color: var(--ui-text-secondary); font: inherit; font-size: 0.8125rem; text-align: start; cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s; }
+.ae-choice:hover { background: var(--chrome-action-hover, var(--ui-bg-quaternary)); }
+.ae-choice[aria-checked="true"] { border-color: var(--ui-accent); color: var(--ui-text-primary); font-weight: 500;
+  background: color-mix(in srgb, var(--ui-accent) 6%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 20%, transparent); }
+.ae-choice:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-pic { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 7px; overflow: hidden; direction: ltr;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--ui-accent) 55%, #0a0f1f) 0%, #0a0f1f 80%); }
+.ae-pic > span { position: absolute; }
+.ae-pic-glow { width: 70%; aspect-ratio: 1; left: 30%; top: -25%; border-radius: 50%; opacity: 0.85;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ui-accent) 75%, white) 0%, transparent 65%);
+  animation: ae-pic-drift 6s ease-in-out infinite alternate; }
+.ae-pic-flakes { inset: 0; display: none; }
+.ae-pic-flakes i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.85; animation: ae-pic-fall 3.2s linear infinite; }
+.ae-pic-flakes i:nth-child(1) { left: 8%; top: 18%; animation-delay: -0.4s; }
+.ae-pic-flakes i:nth-child(2) { left: 22%; top: 62%; animation-delay: -1.9s; }
+.ae-pic-flakes i:nth-child(3) { left: 36%; top: 35%; animation-delay: -1.1s; }
+.ae-pic-flakes i:nth-child(4) { left: 50%; top: 80%; animation-delay: -2.6s; }
+.ae-pic-flakes i:nth-child(5) { left: 63%; top: 12%; animation-delay: -0.2s; }
+.ae-pic-flakes i:nth-child(6) { left: 77%; top: 50%; animation-delay: -1.5s; }
+.ae-pic-flakes i:nth-child(n+7) { display: none; }
+.ae-pic-flakes i:nth-child(7) { left: 88%; top: 28%; animation-delay: -2.2s; }
+.ae-pic-flakes i:nth-child(8) { left: 15%; top: 44%; animation-delay: -2.9s; }
+.ae-pic-flakes i:nth-child(9) { left: 57%; top: 66%; animation-delay: -0.9s; }
+.ae-pic-flakes i:nth-child(10) { left: 94%; top: 8%; animation-delay: -1.3s; }
+.ae-pic-veil { inset: 0; background: var(--ui-bg-chrome, #000); opacity: 0.38; }
+.ae-pic-lines { left: 10%; bottom: 14%; width: 55%; display: flex; flex-direction: column; gap: 4px; }
+.ae-pic-lines i { display: block; height: 4px; border-radius: 2px; background: var(--ui-text-primary); opacity: 0.55; }
+.ae-pic-lines i + i { width: 65%; opacity: 0.35; }
+.ae-pic-ring { left: 62%; top: 40%; width: 34%; aspect-ratio: 1; border-radius: 50%; display: none; opacity: 0;
+  border: 2px solid color-mix(in srgb, var(--ui-accent) 70%, white); animation: ae-pic-pulse 2.4s ease-out infinite; }
+@keyframes ae-pic-drift { from { transform: translate(-18%, 4%); } to { transform: translate(14%, 14%); } }
+@keyframes ae-pic-fall { from { top: -6%; } to { top: 104%; } }
+@keyframes ae-pic-pulse { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+.ae-pic[data-kind="motion"] .ae-pic-flakes, .ae-pic[data-kind="quality"] .ae-pic-flakes,
+.ae-pic[data-kind="living"]:not([data-pick="off"]) .ae-pic-flakes { display: block; }
+.ae-pic[data-pick="full"] .ae-pic-glow { animation-duration: 2.6s; }
+.ae-pic[data-pick="calm"][data-kind="motion"] .ae-pic-glow { animation-duration: 10s; }
+.ae-pic[data-pick="calm"][data-kind="motion"] .ae-pic-flakes i, .ae-pic[data-pick="ambient"] .ae-pic-flakes i { animation-duration: 7s; }
+.ae-pic[data-pick="still"] *, .ae-pic[data-kind="living"][data-pick="off"] * { animation: none; }
+.ae-pic[data-kind="strength"][data-pick="calm"] .ae-pic-veil { opacity: 0.7; }
+.ae-pic[data-kind="strength"][data-pick="balanced"] .ae-pic-veil { opacity: 0.42; }
+.ae-pic[data-kind="strength"][data-pick="vivid"] .ae-pic-veil { opacity: 0.12; }
+.ae-pic[data-pick="reactive"] .ae-pic-ring { display: block; }
+.ae-pic[data-pick="battery"] .ae-pic-glow { filter: blur(2px); }
+.ae-pic[data-pick="battery"] .ae-pic-glow, .ae-pic[data-pick="battery"] .ae-pic-flakes i { animation-timing-function: steps(5); }
+.ae-pic[data-pick="battery"] .ae-pic-flakes i:nth-child(n+4) { display: none; }
+.ae-pic[data-kind="quality"][data-pick="high"] .ae-pic-flakes i:nth-child(n+7) { display: block; }
+@media (prefers-reduced-motion: reduce) { .ae-pic * { animation: none !important; } }
 .ae-inline { display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin: 6px 0; padding: 12px; border-radius: 14px;
   background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-inline-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -12142,6 +12243,38 @@ function PointerSelect() {
   }
   return /* @__PURE__ */ jsx5("select", { "aria-label": tr("settings.pointer.title"), className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5("option", { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) });
 }
+var FLAKES2 = Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ jsx5("i", {}, i));
+function Picture({ kind, pick }) {
+  return /* @__PURE__ */ jsxs3("span", { "aria-hidden": "true", className: "ae-pic", "data-kind": kind, "data-pick": pick, children: [
+    /* @__PURE__ */ jsx5("span", { className: "ae-pic-glow" }),
+    /* @__PURE__ */ jsx5("span", { className: "ae-pic-flakes", children: FLAKES2 }),
+    /* @__PURE__ */ jsx5("span", { className: "ae-pic-veil" }),
+    /* @__PURE__ */ jsx5("span", { className: "ae-pic-ring" }),
+    /* @__PURE__ */ jsxs3("span", { className: "ae-pic-lines", children: [
+      /* @__PURE__ */ jsx5("i", {}),
+      /* @__PURE__ */ jsx5("i", {})
+    ] })
+  ] });
+}
+function PictureChoice({ group, ids, value, onChange, bare = false }) {
+  const tr = useT();
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-pick", children: [
+    /* @__PURE__ */ jsxs3("div", { children: [
+      bare ? null : /* @__PURE__ */ jsx5("div", { className: "ae-pick-title", children: tr(`settings.${group}.title`) }),
+      /* @__PURE__ */ jsx5("div", { className: "ae-pick-desc", children: tr(`settings.${group}.desc`) })
+    ] }),
+    /* @__PURE__ */ jsx5("div", { "aria-label": tr(`settings.${group}.title`), className: "ae-choices", role: "radiogroup", children: ids.map((id) => /* @__PURE__ */ jsxs3("button", { "aria-checked": id === value, className: "ae-choice", onClick: () => onChange(id), role: "radio", type: "button", children: [
+      /* @__PURE__ */ jsx5(Picture, { kind: group, pick: id }),
+      /* @__PURE__ */ jsx5("span", { children: tr(`settings.${group}.${id}`) })
+    ] }, id)) })
+  ] });
+}
+function Section({ title, children }) {
+  return /* @__PURE__ */ jsxs3("section", { className: "ae-sect", children: [
+    /* @__PURE__ */ jsx5("h3", { className: "ae-sect-title", children: title }),
+    children
+  ] });
+}
 function SettingsPage() {
   const tr = useT();
   const settings = sdk.useValue($settings);
@@ -12151,133 +12284,106 @@ function SettingsPage() {
     /* @__PURE__ */ jsx5(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx5(MotionControl, {}),
-        description: tr("settings.motion.desc"),
-        title: tr("settings.motion.title")
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ListRow,
-      {
-        action: /* @__PURE__ */ jsx5(
-          sdk.SegmentedControl,
-          {
-            onChange: (living) => updateSettings({ living }),
-            options: choices(tr, "living", LIVING_CHOICES),
-            sizing: "content",
-            value: settings.living || "off"
-          }
-        ),
-        description: tr("settings.living.desc"),
-        title: tr("settings.living.title")
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.touches !== false,
-        description: tr("settings.touches.desc"),
-        label: tr("settings.touches.label"),
-        onChange: (value) => updateSettings({ touches: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.seasonal !== false,
-        description: tr("settings.seasonal.desc"),
-        disabled: settings.living === "off",
-        label: tr("settings.seasonal.label"),
-        onChange: (value) => updateSettings({ seasonal: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(ScheduleSection, {}),
-    /* @__PURE__ */ jsx5(
-      sdk.ListRow,
-      {
-        action: /* @__PURE__ */ jsx5(
-          sdk.SegmentedControl,
-          {
-            onChange: (strength) => updateSettings({ strength }),
-            options: choices(tr, "strength", STRENGTH2),
-            sizing: "content",
-            value: settings.strength || "balanced"
-          }
-        ),
-        description: tr("settings.strength.desc"),
-        title: tr("settings.strength.title")
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.sidebarGlass !== false,
-        description: tr("settings.glass.desc"),
-        label: tr("settings.glass.label"),
-        onChange: (value) => updateSettings({ sidebarGlass: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.followReducedMotion,
-        description: tr(osReduced ? "settings.reduced.on" : "settings.reduced.off"),
-        label: tr("settings.reduced.label"),
-        onChange: (value) => updateSettings({ followReducedMotion: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.pauseUnfocused,
-        description: tr("settings.pause.desc"),
-        label: tr("settings.pause.label"),
-        onChange: (value) => updateSettings({ pauseUnfocused: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ListRow,
-      {
-        action: /* @__PURE__ */ jsx5(PointerSelect, {}),
-        description: tr("settings.pointer.desc", {
-          modes: POINTER_MODES.map((m) => tr("settings.pointer.mode", { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(", ")
-        }),
-        title: tr("settings.pointer.title")
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ListRow,
-      {
-        action: /* @__PURE__ */ jsx5(
-          sdk.SegmentedControl,
-          {
-            onChange: (quality) => updateSettings({ quality }),
-            options: choices(tr, "quality", QUALITY2),
-            sizing: "content",
-            value: settings.quality
-          }
-        ),
-        description: tr("settings.quality.desc"),
-        title: tr("settings.quality.title")
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ToggleRow,
-      {
-        checked: settings.toast,
-        description: tr("settings.toast.desc"),
-        label: tr("settings.toast.label"),
-        onChange: (value) => updateSettings({ toast: value })
-      }
-    ),
-    /* @__PURE__ */ jsx5(
-      sdk.ListRow,
-      {
-        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", variant: "secondary", children: tr("settings.gallery.open") }),
+        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", children: tr("settings.gallery.open") }),
         description: tr("settings.gallery.desc"),
         title: tr("settings.gallery.title")
       }
-    )
+    ),
+    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.look"), children: [
+      /* @__PURE__ */ jsx5(PictureChoice, { group: "motion", ids: MOTION, onChange: (motion) => updateSettings({ motion }), value: settings.motion }),
+      /* @__PURE__ */ jsx5(
+        PictureChoice,
+        {
+          group: "strength",
+          ids: STRENGTH2,
+          onChange: (strength) => updateSettings({ strength }),
+          value: settings.strength || "balanced"
+        }
+      ),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.sidebarGlass !== false,
+          description: tr("settings.glass.desc"),
+          label: tr("settings.glass.label"),
+          onChange: (value) => updateSettings({ sidebarGlass: value })
+        }
+      ),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.touches !== false,
+          description: tr("settings.touches.desc"),
+          label: tr("settings.touches.label"),
+          onChange: (value) => updateSettings({ touches: value })
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.living.title"), children: [
+      /* @__PURE__ */ jsx5(
+        PictureChoice,
+        {
+          bare: true,
+          group: "living",
+          ids: LIVING_CHOICES,
+          onChange: (living) => updateSettings({ living }),
+          value: settings.living || "off"
+        }
+      ),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.seasonal !== false,
+          description: tr("settings.seasonal.desc"),
+          disabled: settings.living === "off",
+          label: tr("settings.seasonal.label"),
+          onChange: (value) => updateSettings({ seasonal: value })
+        }
+      ),
+      /* @__PURE__ */ jsx5(ScheduleSection, {})
+    ] }),
+    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.speed"), children: [
+      /* @__PURE__ */ jsx5(PictureChoice, { group: "quality", ids: QUALITY2, onChange: (quality) => updateSettings({ quality }), value: settings.quality }),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.followReducedMotion,
+          description: tr(osReduced ? "settings.reduced.on" : "settings.reduced.off"),
+          label: tr("settings.reduced.label"),
+          onChange: (value) => updateSettings({ followReducedMotion: value })
+        }
+      ),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.pauseUnfocused,
+          description: tr("settings.pause.desc"),
+          label: tr("settings.pause.label"),
+          onChange: (value) => updateSettings({ pauseUnfocused: value })
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.more"), children: [
+      /* @__PURE__ */ jsx5(
+        sdk.ListRow,
+        {
+          action: /* @__PURE__ */ jsx5(PointerSelect, {}),
+          description: tr("settings.pointer.desc", {
+            modes: POINTER_MODES.map((m) => tr("settings.pointer.mode", { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(", ")
+          }),
+          title: tr("settings.pointer.title")
+        }
+      ),
+      /* @__PURE__ */ jsx5(
+        sdk.ToggleRow,
+        {
+          checked: settings.toast,
+          description: tr("settings.toast.desc"),
+          label: tr("settings.toast.label"),
+          onChange: (value) => updateSettings({ toast: value })
+        }
+      )
+    ] })
   ] });
 }
 
