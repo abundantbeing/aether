@@ -210,6 +210,7 @@ class Surface {
     this.typedAt = 0
     this.lastPointer = { x: -1, y: -1, at: 0 }
     this.sends = life.sends
+    this.gone = null
     this.dirty = true
   }
 
@@ -229,7 +230,12 @@ class Surface {
   }
 
   addLedge(key, el, session) {
-    this.ledges.set(key, new Ledge(el, session))
+    const ledge = new Ledge(el, session)
+    const gone = this.gone
+    const now = performance.now()
+    if (gone && session && now - gone.at < 4000 && (!gone.session || now - (this.sentAt || -1e9) < 6000)) ledge.carry = gone.h
+    this.gone = null
+    this.ledges.set(key, ledge)
     this.dirty = true
     this.settle()
   }
@@ -246,6 +252,7 @@ class Surface {
   removeLedge(key) {
     const ledge = this.ledges.get(key)
     if (ledge && ledge.blow >= 0) this.stepBlow(ledge, BLOW_SECONDS)
+    if (ledge && ledge.n && ledge.started) this.gone = { h: ledge.h, session: ledge.session, at: performance.now() }
     this.ledges.delete(key)
     this.dirty = true
   }
@@ -433,6 +440,7 @@ class Surface {
     if (now - (this.measuredAt || 0) > 1000) this.measure()
     if (life.sends !== this.sends) {
       this.sends = life.sends
+      this.sentAt = now
       if (this.reactive && this.moving) this.react('send', life.origin)
     }
     for (const ledge of this.ledges.values()) {
@@ -440,7 +448,11 @@ class Surface {
       if (!ledge.visible || !ledge.n) continue
       if (!ledge.started) {
         ledge.started = true
-        if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40)
+        const carry = ledge.carry
+        ledge.carry = null
+        if (carry && carry.length) {
+          for (let i = 0; i < ledge.n; i++) ledge.h[i] = Math.min(ledge.cap[i], carry[Math.min(carry.length - 1, Math.round((i / Math.max(1, ledge.n - 1)) * (carry.length - 1)))])
+        } else ledge.fill(0.95, hash(ledge.n, 7) * 40)
       }
       if (this.blowsOn(ledge, now)) {
         ledge.blowAt = this.blowAt
