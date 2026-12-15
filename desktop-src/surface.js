@@ -3,6 +3,7 @@ import { life } from './life.js'
 const COL = 3
 const FILL_SECONDS = 150
 const BLOW_SECONDS = 0.55
+const WIPE = 15
 const GRAVITY = 420
 const FLAKES = { battery: 0, balanced: 10, high: 18 }
 const CALM = { send: 0, think: 0, gust: 0, done: 0 }
@@ -211,6 +212,7 @@ class Surface {
     this.lastPointer = { x: -1, y: -1, at: 0 }
     this.sends = life.sends
     this.gone = null
+    this.wipeFrame = 0
     this.dirty = true
   }
 
@@ -429,7 +431,7 @@ class Surface {
         for (let px = from; px <= to; px += 10) this.burst(ledge, px, 12, vx * 260)
       }
     }
-    if (this.frost) this.wipeFrost(x, y)
+    if (this.frost) this.wipeFrost(last.x < 0 || now - last.at > 120 ? null : last, x, y)
   }
 
   step(dt) {
@@ -571,18 +573,18 @@ class Surface {
   }
 
   buildFrost(rect) {
-    const cs = 6
+    const cs = 4
     const cols = Math.ceil(rect.width / cs)
     const rows = Math.ceil(rect.height / cs)
     const band = this.headBand()
-    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows) }
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows), hold: new Float32Array(cols * rows) }
     for (let j = 0; j < rows; j++) {
       const clear = smooth(band - 8, band + 26, (j + 0.5) * cs)
       for (let i = 0; i < cols; i++) {
         const x = i / cols
         const y = j / rows
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1)
-        const grain = fbm(i * 0.35, j * 0.35) * 0.9 + 0.35
+        const grain = fbm(i * 0.23, j * 0.23) * 0.9 + 0.35
         f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6)) * clear
         f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05)) * clear
       }
@@ -652,25 +654,53 @@ class Surface {
     const reach = Math.min(1, fr.age / 90)
     for (let i = 0; i < fr.v.length; i++) {
       const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep
+      if (fr.hold[i] > 0) {
+        fr.hold[i] -= dt
+        if (fr.v[i] <= target) continue
+      }
       fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down)
     }
   }
 
-  wipeFrost(x, y) {
+  wipeFrost(from, x, y) {
     const f = this.frost
-    const sx = x - f.rect.left
-    const sy = y - f.rect.top
-    if (sx < -20 || sy < -20 || sx > f.rect.width + 20 || sy > f.rect.height + 20) return
-    const r = 4
-    const ci = Math.floor(sx / f.cs)
-    const cj = Math.floor(sy / f.cs)
-    for (let j = cj - r; j <= cj + r; j++) {
-      for (let i = ci - r; i <= ci + r; i++) {
-        if (i < 0 || j < 0 || i >= f.cols || j >= f.rows) continue
-        const d = Math.hypot(i - ci, j - cj) / r
-        if (d < 1) f.v[j * f.cols + i] *= d * d
+    const ax = (from ? from.x : x) - f.rect.left
+    const ay = (from ? from.y : y) - f.rect.top
+    const bx = x - f.rect.left
+    const by = y - f.rect.top
+    if (Math.max(ax, bx) < -WIPE || Math.max(ay, by) < -WIPE || Math.min(ax, bx) > f.rect.width + WIPE || Math.min(ay, by) > f.rect.height + WIPE) return
+    const cs = f.cs
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - WIPE) / cs))
+    const i1 = Math.min(f.cols - 1, Math.ceil((Math.max(ax, bx) + WIPE) / cs))
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by) - WIPE) / cs))
+    const j1 = Math.min(f.rows - 1, Math.ceil((Math.max(ay, by) + WIPE) / cs))
+    const dx = bx - ax
+    const dy = by - ay
+    const len = dx * dx + dy * dy
+    let touched = false
+    for (let j = j0; j <= j1; j++) {
+      const py = (j + 0.5) * cs
+      for (let i = i0; i <= i1; i++) {
+        const px = (i + 0.5) * cs
+        const t = len ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len)) : 0
+        const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) / WIPE
+        if (d >= 1) continue
+        const k = 1 - d * d * (3 - 2 * d)
+        const c = j * f.cols + i
+        if (f.v[c] > 0.01) touched = true
+        f.v[c] *= 1 - 0.9 * k
+        f.hold[c] = Math.max(f.hold[c], 6 * Math.min(1, k * 2))
       }
     }
+    if (touched) this.paint()
+  }
+
+  paint() {
+    if (this.wipeFrame) return
+    this.wipeFrame = requestAnimationFrame(() => {
+      this.wipeFrame = 0
+      this.draw()
+    })
   }
 
   stepIcicles(dt, now) {
@@ -923,6 +953,8 @@ class Surface {
   }
 
   dispose() {
+    if (this.wipeFrame) cancelAnimationFrame(this.wipeFrame)
+    this.wipeFrame = 0
     if (this.canvas) this.canvas.remove()
     this.canvas = null
     this.g = null
