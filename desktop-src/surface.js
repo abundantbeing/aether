@@ -223,8 +223,7 @@ class Surface {
   }
 
   configure(record, settings, weather) {
-    const living = settings.living && settings.living !== 'off'
-    const touches = living && settings.touches !== false ? touchesFor(record, weather) : null
+    const touches = settings.touches !== false ? touchesFor(record, weather) : null
     const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches)
     this.record = record
     this.touches = touches

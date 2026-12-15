@@ -100,7 +100,6 @@ export function SettingsPage() {
       <sdk.ToggleRow
         checked={settings.touches !== false}
         description={tr('settings.touches.desc')}
-        disabled={settings.living === 'off'}
         label={tr('settings.touches.label')}
         onChange={value => updateSettings({ touches: value })}
       />
