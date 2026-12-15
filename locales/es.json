@@ -303,7 +303,6 @@
     "accents": "Colores de acento",
     "any": "Cualquier color",
     "chooseAny": "Elegir cualquier color de acento",
-    "hex": "Valor hexadecimal del acento",
     "button": "Botón",
     "link": "Un enlace resaltado",
     "own": "Ese es el acento propio de {name}.",

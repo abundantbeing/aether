@@ -151,13 +151,13 @@ export const CSS = `
 .ae-ed-fields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ae-ed-name { display: flex; flex-direction: column; gap: 6px; }
 .ae-ed-legend { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-text-tertiary); padding: 0; margin-bottom: 2px; }
-.ae-sw { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px 22px; align-items: center; gap: 8px; }
-.ae-sw-pick { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; cursor: pointer; background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
-.ae-sw-pick::-webkit-color-swatch-wrapper { padding: 2px; }
-.ae-sw-pick::-webkit-color-swatch { border: 0; border-radius: 6px; }
-.ae-sw-pick:focus-visible, .ae-act:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-.ae-sw-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.ae-act:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-rc-any { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 3px; border-radius: 8px; font: inherit; cursor: pointer;
+  color: var(--ui-text-primary); background: transparent; border: 1px solid var(--ui-stroke-secondary); }
+.ae-rc-any:hover, .ae-rc-any[data-state="open"] { background: var(--ui-bg-quaternary); }
+.ae-rc-any:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-rc-any-sw { width: 26px; height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
+.ae-rc-any-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
 .ae-fin-range:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .ae-fin-range { width: 100%; accent-color: var(--ui-accent); }
 .ae-select { font: inherit; font-size: 0.8125rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; min-width: 9.5rem;

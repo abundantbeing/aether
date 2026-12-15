@@ -11,6 +11,7 @@ import { t, useT } from '../i18n.js'
 import { closeRecolour, saveRecolour } from '../community.js'
 import { $recolouring, $themeList } from '../state.js'
 import { request } from '../sync.js'
+import { ColourButton } from './controls.jsx'
 import { Styles } from './styles.js'
 
 // Hermes's own accent swatches, with the names its accent picker uses.
@@ -45,7 +46,6 @@ function Recolour({ name, start }) {
   const list = sdk.useValue($themeList)
   const base = list.find(t => t.name === name) || { name, label: name, description: '' }
   const [hex, setHex] = useState(start)
-  const [text, setText] = useState(start || '')
   const [own, setOwn] = useState(null)
   const [phase, setPhase] = useState('idle') // idle | capture | done
   const previous = useRef(themeName)
@@ -110,7 +110,6 @@ function Recolour({ name, start }) {
     const next = normalize(value)
     if (!next) return
     setHex(next)
-    setText(next)
   }
 
   const dark = mode === 'dark'
@@ -160,27 +159,10 @@ function Recolour({ name, start }) {
         </div>
         <div className="ae-rc-custom">
           <span className="ae-ed-legend">{tr('recolour.any')}</span>
-          <div className="ae-sw" style={{ gridTemplateColumns: '28px 96px' }}>
-            <input
-              aria-label={tr('recolour.chooseAny')}
-              className="ae-sw-pick"
-              onChange={event => pick(event.target.value)}
-              type="color"
-              value={hex || own || '#ffffff'}
-            />
-            <sdk.Input
-              aria-label={tr('recolour.hex')}
-              className="ae-sw-hex"
-              maxLength={7}
-              onBlur={() => pick(text)}
-              onChange={event => {
-                setText(event.target.value)
-                if (normalize(event.target.value)) pick(event.target.value)
-              }}
-              placeholder={own || '#rrggbb'}
-              value={text}
-            />
-          </div>
+          <ColourButton className="ae-rc-any" label={tr('recolour.chooseAny')} onChange={pick} value={hex || own || '#ffffff'}>
+            <span className="ae-rc-any-sw" style={{ backgroundColor: hex || own || '#ffffff' }} />
+            <span className="ae-rc-any-hex">{hex || own || '#rrggbb'}</span>
+          </ColourButton>
         </div>
         <div className="ae-rc-sample" aria-hidden>
           <span className="ae-rc-btn">{tr('recolour.button')}</span>

@@ -303,7 +303,6 @@
     "accents": "Accent colours",
     "any": "Any colour",
     "chooseAny": "Choose any accent colour",
-    "hex": "Accent hex value",
     "button": "Button",
     "link": "A highlighted link",
     "own": "That is {name}'s own accent.",

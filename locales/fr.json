@@ -303,7 +303,6 @@
     "accents": "Couleurs d'accent",
     "any": "N'importe quelle couleur",
     "chooseAny": "Choisir n'importe quelle couleur d'accent",
-    "hex": "Valeur hexadécimale de l'accent",
     "button": "Bouton",
     "link": "Un lien en surbrillance",
     "own": "C'est l'accent d'origine de {name}.",

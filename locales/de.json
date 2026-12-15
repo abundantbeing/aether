@@ -303,7 +303,6 @@
     "accents": "Akzentfarben",
     "any": "Beliebige Farbe",
     "chooseAny": "Eine beliebige Akzentfarbe wählen",
-    "hex": "Hex-Wert des Akzents",
     "button": "Schaltfläche",
     "link": "Ein hervorgehobener Link",
     "own": "Das ist der eigene Akzent von {name}.",
