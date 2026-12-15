@@ -114,6 +114,35 @@ const CSS = `
   --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
   --portal-sidebar-agent-texture-opacity: 0.22;
 }
+:root.dark[${ATTR}][data-shell='portal'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 13%, transparent),
+    inset 0 16px 14px -14px color-mix(in oklab, #fff 9%, transparent),
+    inset 0 -14px 18px -14px color-mix(in srgb, var(--ui-accent) 30%, transparent),
+    0 6px 14px -10px rgb(0 0 0 / 0.55),
+    0 0 16px -7px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  --portal-sidebar-agent-texture-opacity: 0.16;
+}
+:root.dark[${ATTR}][data-shell='portal'][data-portal-sidebar='rows'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 12%, transparent),
+    inset 0 8px 8px -8px color-mix(in oklab, #fff 8%, transparent),
+    inset 0 -8px 10px -8px color-mix(in srgb, var(--ui-accent) 30%, transparent),
+    0 0 10px -6px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+:root.dark[${ATTR}][data-shell='portal'] [data-active-agent] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 18%, transparent),
+    inset 0 16px 14px -14px color-mix(in oklab, #fff 12%, transparent),
+    inset 0 -16px 20px -14px color-mix(in srgb, var(--ui-accent) 50%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--ui-accent) 80%, transparent);
+}
+:root:not(.dark)[${ATTR}][data-shell='portal'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -12px 16px -12px color-mix(in srgb, var(--ui-accent) 16%, transparent),
+    0 4px 12px -8px color-mix(in srgb, var(--ui-accent) 50%, transparent);
+}
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background: var(--ui-bg-chrome);
