@@ -31,6 +31,12 @@ check('clean schedule keeps two or three sorted unique slots, off by default', (
   assert.equal(one.on, true)
 })
 
+check('the schedule remembers which slot it already switched, and nothing else', () => {
+  assert.equal(cleanSchedule({ done: '2026-349:1:19:00|aether-hestia' }).done, '2026-349:1:19:00|aether-hestia')
+  assert.equal(cleanSchedule({ done: 7 }).done, '')
+  assert.equal(cleanSchedule(null).done, '')
+})
+
 check('the active slot wraps past midnight', () => {
   const slots = cleanSchedule({ slots: [{ at: '07:00' }, { at: '17:00' }, { at: '22:00' }] }).slots
   assert.equal(activeIndex(slots, 3 * 60), 2)

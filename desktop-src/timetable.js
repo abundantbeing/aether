@@ -48,7 +48,8 @@ export function cleanSchedule(raw) {
     on: src.on === true,
     zone: typeof src.zone === 'string' && validZone(src.zone) ? src.zone : '',
     slots: unique,
-    hold: typeof src.hold === 'string' ? src.hold : ''
+    hold: typeof src.hold === 'string' ? src.hold : '',
+    done: typeof src.done === 'string' ? src.done : ''
   }
 }
 

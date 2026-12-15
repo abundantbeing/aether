@@ -38,7 +38,7 @@ class ScheduleEngine {
     this.state = null
     this.applying = ''
     this.lastKey = ''
-    this.lastWanted = ''
+    this.applyingToken = ''
     this.waiting = false
     this.quietUntil = 0
   }
@@ -67,6 +67,7 @@ class ScheduleEngine {
     if (!name) return
     if (this.applying) {
       const mine = sameTheme(name, this.applying)
+      if (mine) setSchedule({ done: this.applyingToken })
       if (mine || performance.now() > this.applyingSince + 5000) this.applying = ''
       if (mine) return
     }
@@ -87,29 +88,28 @@ class ScheduleEngine {
     }
     if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: '' })
     const wanted = schedule.slots[now.index].theme
+    const token = `${key}|${wanted}`
+    this.lastKey = key
     if (now.held && wanted && sameTheme($themeName.get(), wanted)) {
       setSchedule({ hold: '' })
       return
     }
-    if (now.held && !force) {
-      this.lastKey = key
-      return
-    }
-    if (!wanted || sameTheme($themeName.get(), wanted)) {
-      this.lastKey = key
-      this.lastWanted = wanted
+    if (!wanted || (schedule.done === token && !force) || (now.held && !force)) {
       this.waiting = false
       return
     }
-    if (this.lastKey === key && this.lastWanted === wanted && !force) return
+    if (sameTheme($themeName.get(), wanted)) {
+      this.waiting = false
+      setSchedule({ done: token })
+      return
+    }
     if (isBusy(this.state)) {
       this.waiting = true
       return
     }
     this.waiting = false
-    this.lastKey = key
-    this.lastWanted = wanted
     this.applying = wanted
+    this.applyingToken = token
     this.applyingSince = performance.now()
     backdrop.slowNext = wanted.startsWith('aether-')
     request(wanted)
