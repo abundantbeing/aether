@@ -240,7 +240,7 @@ def _scene(raw: Any, appearance: str, colors: Dict[str, str], second: str,
 
 
 def _weather(raw: Any, engine: str, notes: List[str]) -> Optional[Dict[str, Any]]:
-    if raw is None:
+    if raw is None or raw is False:
         return None
     if isinstance(raw, str):
         raw = {"default": raw}
@@ -282,7 +282,7 @@ LIVING_EVENTS = ("send", "thinking", "tool", "done")
 
 
 def _living(raw: Any, notes: List[str]) -> Optional[Dict[str, str]]:
-    if raw is None:
+    if raw is None or raw is False:
         return None
     if not isinstance(raw, dict):
         raise SpecError("living must be an object like {\"send\": \"gust\", \"done\": \"flare\"}")
@@ -300,14 +300,20 @@ TOUCHES = ("chatbox_snow", "frost", "icicles", "garland")
 SCHEDULE_HINTS = ("morning", "evening", "night")
 
 
+def _on(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "yes", "on", "1")
+    return bool(value)
+
+
 def _touches(raw: Any, notes: List[str]) -> Optional[Dict[str, Any]]:
-    if raw is None:
+    if raw is None or raw is False:
         return None
     if raw is True:
         raw = {"chatbox_snow": True, "frost": True, "icicles": True}
     if not isinstance(raw, dict):
         raise SpecError("touches must be an object like {\"chatbox_snow\": true, \"frost\": true}")
-    out: Dict[str, Any] = {key: bool(raw.get(key, False)) for key in TOUCHES}
+    out: Dict[str, Any] = {key: _on(raw.get(key, False)) for key in TOUCHES}
     unknown = [k for k in raw if k not in TOUCHES and k != "snow_color"]
     if unknown:
         notes.append(f"touches {', '.join(map(str, unknown))} ignored: the app touches are {', '.join(TOUCHES)} and snow_color")

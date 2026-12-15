@@ -52,6 +52,16 @@ def test_touches_and_snow_colour():
     assert "touches" not in normalize(spec(touches={"frost": False}))["scene"]
 
 
+def test_touches_read_text_flags():
+    touches = normalize(spec(touches={"chatbox_snow": "true", "frost": "false", "icicles": "no"}))["scene"]["touches"]
+    assert touches["chatbox_snow"] is True and touches["frost"] is False and touches["icicles"] is False
+
+
+def test_false_means_none_for_weather_touches_and_living():
+    for key in ("weather", "touches", "living"):
+        assert key not in normalize(spec(**{key: False}))["scene"]
+
+
 def test_touches_true_turns_on_the_winter_set():
     touches = normalize(spec(touches=True))["scene"]["touches"]
     assert touches["chatbox_snow"] and touches["frost"] and touches["icicles"]
