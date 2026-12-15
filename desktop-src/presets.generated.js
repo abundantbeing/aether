@@ -3142,7 +3142,7 @@ export const PRESETS = [
   {
     "slug": "aether-saturnalia",
     "label": "Saturnalia",
-    "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+    "description": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
     "appearance": "dark",
     "source": "preset",
     "created_at": 0.0,
@@ -3150,7 +3150,7 @@ export const PRESETS = [
     "theme": {
       "name": "aether-saturnalia",
       "label": "Saturnalia",
-      "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+      "description": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
       "colors": {
         "background": "#08160f",
         "foreground": "#f3eee3",
@@ -3249,13 +3249,13 @@ export const PRESETS = [
       }
     },
     "scene": {
-      "engine": "lanterns",
+      "engine": "yule",
       "colors": [
-        "#06120e",
-        "#0f2a20",
-        "#1f5a3a",
-        "#d9a63a",
-        "#ffe9a8"
+        "#07130e",
+        "#174a2c",
+        "#c4252f",
+        "#eab54a",
+        "#fff4dc"
       ],
       "speed": 0.7,
       "scale": 1.0,
@@ -3272,7 +3272,7 @@ export const PRESETS = [
         "pattern": "bayer8"
       },
       "glass": {
-        "tint": 0.6,
+        "tint": 0.61,
         "focus": 0.2
       },
       "weather": {

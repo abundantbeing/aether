@@ -87,7 +87,7 @@ def test_winter_presets_are_a_collection_with_the_new_engines():
     for record in winter:
         assert record["scene"]["engine"] in ENGINES
         assert record["scene"].get("touches", {}).get("chatbox_snow") is True
-    assert {r["scene"]["engine"] for r in winter} >= {"hearth", "drift", "pines", "lanterns", "fireworks", "cabin"}
+    assert {r["scene"]["engine"] for r in winter} >= {"hearth", "drift", "pines", "yule", "fireworks", "cabin"}
 
 
 def test_presets_without_living_fields_are_unchanged():
