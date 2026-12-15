@@ -1446,12 +1446,13 @@ float engine(vec2 p, float t) {
   float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0);
   float flash = 0.0;
   float fx = 0.0;
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 2; k++) {
     float fk = float(k);
-    float per = 3.4 + 0.6 * fk;
-    float ph = t / per + fk * 0.37;
+    float per = 15.0 + 8.0 * fk;
+    float ph = t / per + fk * 0.43;
     float cyc = floor(ph);
     float age = fract(ph) * per - 0.8;
+    if (hash(vec2(cyc, fk + 23.0)) < 0.3) continue;
     vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.08 + 0.22 * hash(vec2(cyc, fk + 5.0)));
     float kind = floor(hash(vec2(cyc, fk + 11.0)) * 3.0);
     float tint = hash(vec2(cyc, fk + 13.0)) < 0.5 ? 0.75 : (hash(vec2(cyc, fk + 17.0)) < 0.5 ? 0.5 : 1.0);
@@ -1469,6 +1470,10 @@ float engine(vec2 p, float t) {
       fx = max(fx, shell(p, at, a - 0.6, 1.05, 30.0, 0.0, 1.0, 51.0));
       flash = max(flash, 1.0 - (a - 0.6) / 0.35);
     }
+    vec2 at2 = vec2(at.x + 0.32, 0.12);
+    float a2 = a - 0.35;
+    if (a2 > 0.0 && a2 < 0.6) fx = max(fx, rocket(p, at2, a2 / 0.6, t, 4.0));
+    if (a2 >= 0.6) fx = max(fx, shell(p, at2, a2 - 0.6, 0.6, 22.0, 1.0, 0.75, 53.0));
   }
   if (N_TOOL > 0.0) fx = max(fx, shell(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.4, 28.0, 2.0, 0.5, 61.0));
   if (N_DONE > 0.0) {
