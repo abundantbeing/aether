@@ -158,6 +158,12 @@ export function SettingsPage() {
           label={tr('settings.chatSnow.label')}
           onChange={value => updateSettings({ chatSnowAll: value })}
         />
+        <sdk.ToggleRow
+          checked={settings.frostAll === true}
+          description={tr('settings.frostAll.desc')}
+          label={tr('settings.frostAll.label')}
+          onChange={value => updateSettings({ frostAll: value })}
+        />
       </Section>
       <Section title={tr('settings.living.title')}>
         <PictureChoice

@@ -70,6 +70,10 @@
       "label": "Schnee auf dem Eingabefeld bei jedem Theme",
       "desc": "Lässt bei jedem Theme Schnee auf das Eingabefeld fallen und sich dort türmen. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
     },
+    "frostAll": {
+      "label": "Frost auf der Seitenleiste bei jedem Theme",
+      "desc": "Auf dem Glas der Seitenleiste bildet sich bei jedem Theme Frost, den du mit dem Zeiger wegwischen kannst. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
     "seasonal": {
       "label": "Wetter nach Jahreszeit",
       "desc": "Von Dezember bis Februar schneit es an manchen Tagen in Szenen, zu denen es passt."
@@ -205,6 +209,7 @@
     "extras": "In diesem Theme",
     "extraSnow": "Schnee und Frost",
     "extraChatSnow": "Schnee auf dem Eingabefeld",
+    "extraFrost": "Frost auf der Seitenleiste",
     "extraWeather": "Wetter",
     "extraReactions": "Reaktionen",
     "extraReactionsNote": "Reagiert beim Senden, auf Werkzeugaufrufe und Antworten",

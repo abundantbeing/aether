@@ -70,6 +70,10 @@
       "label": "Snow on the chat box for every theme",
       "desc": "Lets snow fall and pile up on the chat box whatever theme is on. Each theme can still turn it off in Customise."
     },
+    "frostAll": {
+      "label": "Frost on the sidebar for every theme",
+      "desc": "Frost forms on the sidebar glass whatever theme is on, and you can wipe it away with the pointer. Each theme can still turn it off in Customise."
+    },
     "seasonal": {
       "label": "Seasonal weather",
       "desc": "From December to February, scenes that suit it get snow some days."
@@ -205,6 +209,7 @@
     "extras": "In this theme",
     "extraSnow": "Snow and frost",
     "extraChatSnow": "Snow on the chat box",
+    "extraFrost": "Frost on the sidebar",
     "extraWeather": "Weather",
     "extraReactions": "Reactions",
     "extraReactionsNote": "Reacts when you send, on tool calls and replies",

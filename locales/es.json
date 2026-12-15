@@ -70,6 +70,10 @@
       "label": "Nieve en el cuadro de texto con cualquier tema",
       "desc": "Hace que la nieve caiga y se acumule en el cuadro de texto sea cual sea el tema. Cada tema puede quitarla en Personalizar."
     },
+    "frostAll": {
+      "label": "Escarcha en la barra lateral con cualquier tema",
+      "desc": "La escarcha se forma en el cristal de la barra lateral sea cual sea el tema, y puedes limpiarla con el puntero. Cada tema puede quitarla en Personalizar."
+    },
     "seasonal": {
       "label": "Tiempo de temporada",
       "desc": "De diciembre a febrero, las escenas a las que les va bien tienen nieve algunos días."
@@ -205,6 +209,7 @@
     "extras": "En este tema",
     "extraSnow": "Nieve y escarcha",
     "extraChatSnow": "Nieve en el cuadro de texto",
+    "extraFrost": "Escarcha en la barra lateral",
     "extraWeather": "Clima",
     "extraReactions": "Reacciones",
     "extraReactionsNote": "Reacciona al enviar, a las llamadas a herramientas y a las respuestas",

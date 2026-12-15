@@ -70,6 +70,10 @@
       "label": "Neige sur la zone de saisie pour tous les thèmes",
       "desc": "Fait tomber la neige et l'entasse sur la zone de saisie, quel que soit le thème. Chaque thème peut toujours la couper dans Personnaliser."
     },
+    "frostAll": {
+      "label": "Givre sur la barre latérale pour tous les thèmes",
+      "desc": "Le givre se forme sur la vitre de la barre latérale quel que soit le thème, et tu peux l'effacer avec le pointeur. Chaque thème peut toujours le couper dans Personnaliser."
+    },
     "seasonal": {
       "label": "Météo de saison",
       "desc": "De décembre à février, les scènes qui s'y prêtent ont de la neige certains jours."
@@ -205,6 +209,7 @@
     "extras": "Dans ce thème",
     "extraSnow": "Neige et givre",
     "extraChatSnow": "Neige sur la zone de saisie",
+    "extraFrost": "Givre sur la barre latérale",
     "extraWeather": "Météo",
     "extraReactions": "Réactions",
     "extraReactionsNote": "Réagit à l'envoi, aux appels d'outils et aux réponses",

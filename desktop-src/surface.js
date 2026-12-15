@@ -251,6 +251,8 @@ class Surface {
     const bare = { chatbox: false, frost: false, icicles: false, garland: false, color: '', full: false }
     if (settings.chatSnow === true) touches = { ...bare, ...touches, chatbox: true }
     else if (settings.chatSnow === false && touches) touches = { ...touches, chatbox: false }
+    if (settings.frost === true) touches = { ...bare, ...touches, frost: true }
+    else if (settings.frost === false && touches) touches = { ...touches, frost: false }
     const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches)
     this.record = record
     this.touches = touches

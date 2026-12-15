@@ -152,6 +152,7 @@ export function themeSettings(settings, slug) {
     ...settings,
     touches: settings.touches !== false && own.touches !== false,
     chatSnow: typeof own.chatSnow === 'boolean' ? own.chatSnow : settings.chatSnowAll === true ? true : null,
+    frost: typeof own.frost === 'boolean' ? own.frost : settings.frostAll === true ? true : null,
     weather: own.weather !== false,
     living: own.reactions === false && settings.living === 'reactive' ? 'ambient' : settings.living
   }
