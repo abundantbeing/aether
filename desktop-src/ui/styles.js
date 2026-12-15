@@ -253,6 +253,7 @@ export const CSS = `
 .ae-cp-row { display: flex; align-items: center; gap: 8px; }
 .ae-cp-now { width: 28px; height: 28px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
 .ae-cp-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.ae-ed-reset { margin-inline-end: auto; }
 .ae-ed-foot { margin-inline: calc(-1 * var(--dialog-body-padding, 1rem)); padding-inline: var(--dialog-body-padding, 1rem); background-color: var(--ui-chat-bubble-background) !important; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
    caption for section labels) and its squarer corners, from the redesign's own tokens. */

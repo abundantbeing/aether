@@ -346,7 +346,7 @@ function Editor({ base }) {
         </div>
       </div>
       <sdk.DialogFooter className="ae-ed-foot">
-        <sdk.Button disabled={!changed} onClick={reset} variant="ghost">
+        <sdk.Button className="ae-ed-reset" disabled={!changed} onClick={reset} variant="ghost">
           {tr('editor.reset')}
         </sdk.Button>
         <sdk.Button onClick={() => closeEditor()} variant="secondary">
