@@ -2,6 +2,7 @@ import { life } from './life.js'
 
 const COL = 3
 const FILL_SECONDS = 150
+const BLOW_SECONDS = 0.55
 const GRAVITY = 420
 const FLAKES = { battery: 0, balanced: 10, high: 18 }
 const CALM = { send: 0, think: 0, gust: 0, done: 0 }
@@ -208,6 +209,7 @@ class Surface {
     this.paneRight = 0
     this.typedAt = 0
     this.lastPointer = { x: -1, y: -1, at: 0 }
+    this.sends = life.sends
     this.dirty = true
   }
 
@@ -242,6 +244,8 @@ class Surface {
   }
 
   removeLedge(key) {
+    const ledge = this.ledges.get(key)
+    if (ledge && ledge.blow >= 0) this.stepBlow(ledge, BLOW_SECONDS)
     this.ledges.delete(key)
     this.dirty = true
   }
@@ -316,26 +320,50 @@ class Surface {
   }
 
   react(name, session) {
-    if (!this.active() || name !== 'send') return
-    for (const ledge of this.ledges.values()) {
-      if (!ledge.visible) continue
-      if (session && ledge.session && ledge.session !== session && this.ledges.size > 1) continue
-      this.shake(ledge, 0.22)
-    }
+    if (!this.active() || name !== 'send' || !this.touches.chatbox) return
+    this.blowAt = performance.now()
+    this.blowSession = session
   }
 
-  shake(ledge, share) {
-    for (let i = 0; i < ledge.n; i += 2) {
-      const take = ledge.h[i] * share
-      if (take < 0.4) continue
-      ledge.h[i] -= take
-      if (i + 1 < ledge.n) ledge.h[i + 1] *= 1 - share
-      this.throwSnow(ledge.left + i * COL, ledge.base(i) - ledge.h[i], (Math.random() - 0.5) * 50, -40 - Math.random() * 60, Math.ceil(take))
+  blowsOn(ledge, now) {
+    if (!this.blowAt || now - this.blowAt > 1600 || ledge.blowAt === this.blowAt) return false
+    const session = this.blowSession
+    return !(session && ledge.session && ledge.session !== session && this.ledges.size > 1)
+  }
+
+  stepBlow(ledge, dt) {
+    if (!(ledge.blow >= 0)) return
+    ledge.blow += dt
+    const reach = Math.floor(ledge.n * (1 - Math.min(1, ledge.blow / BLOW_SECONDS)))
+    for (let i = ledge.blown - 1; i >= reach; i--) this.gust(ledge, i, 1 - i / ledge.n)
+    ledge.blown = Math.min(ledge.blown, reach)
+    if (ledge.blow >= BLOW_SECONDS) ledge.blow = -1
+  }
+
+  gust(ledge, i, late) {
+    const take = ledge.h[i] * 0.95
+    ledge.h[i] -= take
+    ledge.pend[i] = 0
+    if (take < 0.2) return
+    const x = ledge.left + i * COL
+    const y = ledge.base(i) - ledge.h[i]
+    const lift = 0.55 + 0.45 * Math.min(1, take / 6)
+    const count = Math.min(6, Math.ceil(take / 1.1))
+    for (let k = 0; k < count && this.particles.length < 1400; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 3,
+        y: y - Math.random() * take,
+        vx: -(120 + Math.random() * 240) * (1 - 0.35 * late),
+        vy: -(60 + Math.random() * 190) * lift,
+        life: 0.9 + Math.random() * 1,
+        r: 0.6 + Math.random() * 1.5,
+        blow: true
+      })
     }
   }
 
   throwSnow(x, y, vx, vy, count) {
-    for (let k = 0; k < count && this.particles.length < 700; k++) {
+    for (let k = 0; k < count && this.particles.length < 1400; k++) {
       this.particles.push({
         x: x + (Math.random() - 0.5) * 3,
         y: y + Math.random() * 2,
@@ -403,11 +431,9 @@ class Surface {
     const away = this.moving && this.steppedAt ? Math.min(3600, Math.max(0, (now - this.steppedAt) / 1000 - dt)) : 0
     this.steppedAt = this.moving ? now : 0
     if (now - (this.measuredAt || 0) > 1000) this.measure()
-    if (this.cue().send > 0.97 && !this.sent) {
-      this.sent = true
-      this.react('send', life.origin)
-    } else if (this.cue().send < 0.5) {
-      this.sent = false
+    if (life.sends !== this.sends) {
+      this.sends = life.sends
+      if (this.reactive && this.moving) this.react('send', life.origin)
     }
     for (const ledge of this.ledges.values()) {
       ledge.measure(now)
@@ -415,6 +441,11 @@ class Surface {
       if (!ledge.started) {
         ledge.started = true
         if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40)
+      }
+      if (this.blowsOn(ledge, now)) {
+        ledge.blowAt = this.blowAt
+        ledge.blow = 0
+        ledge.blown = ledge.n
       }
       this.stepLedge(ledge, dt, away > 1 ? away : 0)
     }
@@ -425,6 +456,7 @@ class Surface {
 
   stepLedge(ledge, dt, away = 0) {
     if (!this.touches.chatbox) return
+    this.stepBlow(ledge, dt)
     const grow = this.moving ? (dt + away) / FILL_SECONDS : 0
     const h = ledge.h
     const pend = ledge.pend
@@ -486,13 +518,13 @@ class Surface {
   stepParticles(dt) {
     const keep = []
     for (const p of this.particles) {
-      p.vy += GRAVITY * dt
-      p.vx *= Math.pow(0.5, dt)
+      p.vy += (p.blow ? GRAVITY * 0.45 : GRAVITY) * dt
+      p.vx *= Math.pow(p.blow ? 0.35 : 0.5, dt)
       p.x += p.vx * dt
       p.y += p.vy * dt
       p.life -= dt
       if (p.life <= 0 || p.y > this.h) continue
-      if (p.vy > 0 && p.life < 1.1) {
+      if (p.vy > 0 && p.life < 1.1 && !p.blow) {
         const ledge = this.ledgeAt(p.x, p.y, 2)
         if (ledge) {
           const i = ledge.colAt(p.x)

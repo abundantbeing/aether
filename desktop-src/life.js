@@ -7,13 +7,17 @@ class Life {
     this.target = { think: 0, stream: 0 }
     this.toolAt = 0
     this.origin = null
+    this.sends = 0
   }
 
   pulse(name, origin) {
     if (!(name in FADE)) return
     this.value[name] = 1
     if (origin) this.origin = origin
-    if (name === 'send') this.value.gust = 1
+    if (name === 'send') {
+      this.value.gust = 1
+      this.sends += 1
+    }
     if (name === 'tool') {
       this.value.flash = Math.max(this.value.flash, 0.6)
       this.toolAt = Math.random() * 2 - 1
