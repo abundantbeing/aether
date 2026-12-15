@@ -1211,15 +1211,34 @@ float curtains(vec2 p, float t, float amp, float wave) {
   }
   return v * amp * 0.58;
 }
-float pine(vec2 p, float base, float n, float seed) {
-  float cell = floor(p.x * n);
-  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
-  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
-  if (p.y < base || p.y > base + ht) return -1.0;
-  float w = (base + ht - p.y) * 0.36;
-  float dx = abs(p.x - cx);
-  if (dx > w) return -1.0;
-  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+float pinesGround(float x, float aurora, float t) {
+  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+}
+float firWidth(float y, float ht) {
+  float u = clamp(y / ht, 0.0, 1.0);
+  return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
+}
+float fir(vec2 p, float n, float seed, float aurora, float t) {
+  float c0 = floor(p.x * n);
+  float res = -1.0;
+  for (int k = -1; k <= 1; k++) {
+    float cell = c0 + float(k);
+    float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.45 / n;
+    float ht = 0.08 + 0.1 * hash(vec2(cell, seed + 2.0));
+    float y = p.y - pinesGround(cx, aurora, t);
+    float dx = abs(p.x - cx);
+    if (y < -0.012 || y > ht) continue;
+    if (y < 0.012) {
+      if (dx < max(0.005, ht * 0.045)) res = max(res, 0.0);
+      continue;
+    }
+    float yy = y - 0.012;
+    float hh = ht - 0.012;
+    if (dx > firWidth(yy, hh)) continue;
+    float band = max(0.011, hh * 0.07);
+    res = max(res, yy + band > hh || dx > firWidth(yy + band, hh) ? 1.0 : 0.0);
+  }
+  return res;
 }
 float engine(vec2 p, float t) {
   float aurora = step(0.35, u_density);
@@ -1227,7 +1246,7 @@ float engine(vec2 p, float t) {
   float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
   float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
   float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
-  float ground = -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(p.x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+  float ground = pinesGround(p.x, aurora, t);
   if (aurora > 0.5) {
     if (p.y > ground) v += curtains(p, t, amp, wave);
     else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
@@ -1242,7 +1261,7 @@ float engine(vec2 p, float t) {
       if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
     }
   }
-  float tree = pine(p, ground - 0.01, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora));
+  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora, t);
   if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
   return clamp(v, 0.0, 1.0);
 }`,
