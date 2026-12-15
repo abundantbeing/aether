@@ -73,6 +73,49 @@ function PointerSelect() {
   )
 }
 
+const FLAKES = Array.from({ length: 10 }, (_, i) => <i key={i} />)
+
+function Picture({ kind, pick }) {
+  return (
+    <span aria-hidden="true" className="ae-pic" data-kind={kind} data-pick={pick}>
+      <span className="ae-pic-glow" />
+      <span className="ae-pic-flakes">{FLAKES}</span>
+      <span className="ae-pic-veil" />
+      <span className="ae-pic-ring" />
+      <span className="ae-pic-lines"><i /><i /></span>
+    </span>
+  )
+}
+
+function PictureChoice({ group, ids, value, onChange, bare = false }) {
+  const tr = useT()
+  return (
+    <div className="ae-pick">
+      <div>
+        {bare ? null : <div className="ae-pick-title">{tr(`settings.${group}.title`)}</div>}
+        <div className="ae-pick-desc">{tr(`settings.${group}.desc`)}</div>
+      </div>
+      <div aria-label={tr(`settings.${group}.title`)} className="ae-choices" role="radiogroup">
+        {ids.map(id => (
+          <button aria-checked={id === value} className="ae-choice" key={id} onClick={() => onChange(id)} role="radio" type="button">
+            <Picture kind={group} pick={id} />
+            <span>{tr(`settings.${group}.${id}`)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="ae-sect">
+      <h3 className="ae-sect-title">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
 export function SettingsPage() {
   const tr = useT()
   const settings = sdk.useValue($settings)
@@ -81,100 +124,82 @@ export function SettingsPage() {
     <div className="ae-settings">
       <Styles />
       <sdk.ListRow
-        action={<MotionControl />}
-        description={tr('settings.motion.desc')}
-        title={tr('settings.motion.title')}
-      />
-      <sdk.ListRow
         action={
-          <sdk.SegmentedControl
-            onChange={living => updateSettings({ living })}
-            options={choices(tr, 'living', LIVING_CHOICES)}
-            sizing="content"
-            value={settings.living || 'off'}
-          />
-        }
-        description={tr('settings.living.desc')}
-        title={tr('settings.living.title')}
-      />
-      <sdk.ToggleRow
-        checked={settings.touches !== false}
-        description={tr('settings.touches.desc')}
-        label={tr('settings.touches.label')}
-        onChange={value => updateSettings({ touches: value })}
-      />
-      <sdk.ToggleRow
-        checked={settings.seasonal !== false}
-        description={tr('settings.seasonal.desc')}
-        disabled={settings.living === 'off'}
-        label={tr('settings.seasonal.label')}
-        onChange={value => updateSettings({ seasonal: value })}
-      />
-      <ScheduleSection />
-      <sdk.ListRow
-        action={
-          <sdk.SegmentedControl
-            onChange={strength => updateSettings({ strength })}
-            options={choices(tr, 'strength', STRENGTH)}
-            sizing="content"
-            value={settings.strength || 'balanced'}
-          />
-        }
-        description={tr('settings.strength.desc')}
-        title={tr('settings.strength.title')}
-      />
-      <sdk.ToggleRow
-        checked={settings.sidebarGlass !== false}
-        description={tr('settings.glass.desc')}
-        label={tr('settings.glass.label')}
-        onChange={value => updateSettings({ sidebarGlass: value })}
-      />
-      <sdk.ToggleRow
-        checked={settings.followReducedMotion}
-        description={tr(osReduced ? 'settings.reduced.on' : 'settings.reduced.off')}
-        label={tr('settings.reduced.label')}
-        onChange={value => updateSettings({ followReducedMotion: value })}
-      />
-      <sdk.ToggleRow
-        checked={settings.pauseUnfocused}
-        description={tr('settings.pause.desc')}
-        label={tr('settings.pause.label')}
-        onChange={value => updateSettings({ pauseUnfocused: value })}
-      />
-      <sdk.ListRow
-        action={<PointerSelect />}
-        description={tr('settings.pointer.desc', {
-          modes: POINTER_MODES.map(m => tr('settings.pointer.mode', { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(', ')
-        })}
-        title={tr('settings.pointer.title')}
-      />
-      <sdk.ListRow
-        action={
-          <sdk.SegmentedControl
-            onChange={quality => updateSettings({ quality })}
-            options={choices(tr, 'quality', QUALITY)}
-            sizing="content"
-            value={settings.quality}
-          />
-        }
-        description={tr('settings.quality.desc')}
-        title={tr('settings.quality.title')}
-      />
-      <sdk.ToggleRow
-        checked={settings.toast}
-        description={tr('settings.toast.desc')}
-        label={tr('settings.toast.label')}
-        onChange={value => updateSettings({ toast: value })}
-      />
-      <sdk.ListRow
-        action={
-          <sdk.Button onClick={() => sdk.host.navigate('/aether')} size="sm" variant="secondary">
+          <sdk.Button onClick={() => sdk.host.navigate('/aether')} size="sm">
             {tr('settings.gallery.open')}
           </sdk.Button>
         }
         description={tr('settings.gallery.desc')}
         title={tr('settings.gallery.title')}
       />
+      <Section title={tr('settings.section.look')}>
+        <PictureChoice group="motion" ids={MOTION} onChange={motion => updateSettings({ motion })} value={settings.motion} />
+        <PictureChoice
+          group="strength"
+          ids={STRENGTH}
+          onChange={strength => updateSettings({ strength })}
+          value={settings.strength || 'balanced'}
+        />
+        <sdk.ToggleRow
+          checked={settings.sidebarGlass !== false}
+          description={tr('settings.glass.desc')}
+          label={tr('settings.glass.label')}
+          onChange={value => updateSettings({ sidebarGlass: value })}
+        />
+        <sdk.ToggleRow
+          checked={settings.touches !== false}
+          description={tr('settings.touches.desc')}
+          label={tr('settings.touches.label')}
+          onChange={value => updateSettings({ touches: value })}
+        />
+      </Section>
+      <Section title={tr('settings.living.title')}>
+        <PictureChoice
+          bare
+          group="living"
+          ids={LIVING_CHOICES}
+          onChange={living => updateSettings({ living })}
+          value={settings.living || 'off'}
+        />
+        <sdk.ToggleRow
+          checked={settings.seasonal !== false}
+          description={tr('settings.seasonal.desc')}
+          disabled={settings.living === 'off'}
+          label={tr('settings.seasonal.label')}
+          onChange={value => updateSettings({ seasonal: value })}
+        />
+        <ScheduleSection />
+      </Section>
+      <Section title={tr('settings.section.speed')}>
+        <PictureChoice group="quality" ids={QUALITY} onChange={quality => updateSettings({ quality })} value={settings.quality} />
+        <sdk.ToggleRow
+          checked={settings.followReducedMotion}
+          description={tr(osReduced ? 'settings.reduced.on' : 'settings.reduced.off')}
+          label={tr('settings.reduced.label')}
+          onChange={value => updateSettings({ followReducedMotion: value })}
+        />
+        <sdk.ToggleRow
+          checked={settings.pauseUnfocused}
+          description={tr('settings.pause.desc')}
+          label={tr('settings.pause.label')}
+          onChange={value => updateSettings({ pauseUnfocused: value })}
+        />
+      </Section>
+      <Section title={tr('settings.section.more')}>
+        <sdk.ListRow
+          action={<PointerSelect />}
+          description={tr('settings.pointer.desc', {
+            modes: POINTER_MODES.map(m => tr('settings.pointer.mode', { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(', ')
+          })}
+          title={tr('settings.pointer.title')}
+        />
+        <sdk.ToggleRow
+          checked={settings.toast}
+          description={tr('settings.toast.desc')}
+          label={tr('settings.toast.label')}
+          onChange={value => updateSettings({ toast: value })}
+        />
+      </Section>
     </div>
   )
 }
