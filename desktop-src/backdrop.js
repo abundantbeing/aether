@@ -313,6 +313,7 @@ class Backdrop {
     this.renderer = null
     this.loop = null
     this.time = STILL_TIME
+    this.spin = STILL_TIME
     this.lastNow = 0
     this.settings = null
     this.ctx = null
@@ -478,6 +479,7 @@ class Backdrop {
     this.layer.insertBefore(node, this.layer.querySelector('.aether-veil'))
     this.scene = node
     this.time = STILL_TIME
+    this.spin = STILL_TIME
     this.resize()
   }
 
@@ -489,7 +491,7 @@ class Backdrop {
   }
 
   paintOnce() {
-    if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute('data-ready', '')
+    if (this.renderer && this.renderer.draw(this.time, this.spin)) this.scene.setAttribute('data-ready', '')
   }
 
   restartLoop() {
@@ -516,9 +518,12 @@ class Backdrop {
       this.time += dt * speed
       this.stepPointer(dt)
       this.stepLife(dt)
+      const v = life.value
+      const boost = this.settings.living === 'reactive' ? 240 * v.send * v.send + 4 * v.think + 40 * v.tool + 30 * v.done : 0
+      this.spin += dt * speed * (1 + boost)
       surface.step(dt)
       surface.draw()
-      if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute('data-ready', '')
+      if (this.renderer && this.renderer.draw(this.time, this.spin)) this.scene.setAttribute('data-ready', '')
     }, fps, Boolean(this.settings.pauseUnfocused))
   }
 

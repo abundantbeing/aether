@@ -40,6 +40,7 @@ uniform vec4 u_life2;
 uniform vec4 u_clock;
 uniform vec4 u_weather;
 uniform vec4 u_react;
+uniform float u_spin;
 #define L_SEND u_life.x
 #define L_THINK u_life.y
 #define L_TOOL u_life.z
@@ -563,7 +564,7 @@ float engine(vec2 p, float t) {
   float sA = sin(tilt);
   float living = step(0.5, C_LIVING);
   float k = u_weather.x;
-  float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
+  float lon0 = mix(0.26, radians(C_OFFSET * 15.0), living) + (u_spin + u_seed * 7.31) * 0.012;
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
   if (living > 0.5) {
     float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;

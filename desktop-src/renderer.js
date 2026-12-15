@@ -113,7 +113,7 @@ export class SceneRenderer {
     const names = ['u_res', 'u_time', 'u_c0', 'u_c1', 'u_c2', 'u_c3', 'u_c4', 'u_n', 'u_scale', 'u_intensity',
       'u_density', 'u_seed', 'u_dir', 'u_cell', 'u_levels', 'u_pattern', 'u_glyphs', 'u_glyphCount', 'u_tex',
       'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3',
-      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react']
+      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react', 'u_spin']
     const loc = {}
     for (const n of names) loc[n] = gl.getUniformLocation(p, n)
     const entry = { program: p, loc, pos: gl.getAttribLocation(p, 'a_pos') }
@@ -182,7 +182,7 @@ export class SceneRenderer {
     return this.size
   }
 
-  draw(time) {
+  draw(time, spin = time) {
     if (!this.ok || !this.entry || !this.scene) return false
     const gl = this.gl
     const { program, loc, pos } = this.entry
@@ -201,6 +201,7 @@ export class SceneRenderer {
     gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
     gl.uniform2f(loc.u_res, this.canvas.width, this.canvas.height)
     gl.uniform1f(loc.u_time, time)
+    gl.uniform1f(loc.u_spin, spin)
     for (let i = 0; i < 5; i++) {
       const c = rgb[Math.min(i, rgb.length - 1)]
       gl.uniform3f(loc[`u_c${i}`], c[0], c[1], c[2])
