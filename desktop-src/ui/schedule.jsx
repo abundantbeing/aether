@@ -4,6 +4,7 @@ import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
 import { $catalog, $settings, $themeList, $themeName } from '../state.js'
 import { SLOT_NAMES, cleanSchedule, formatMinutes, minutesOf, resumeSchedule, scheduleNow, setSchedule } from '../schedule.js'
+import { Picker } from './controls.jsx'
 import { ScenePreview } from './preview.jsx'
 
 const countChoices = tr => [
@@ -47,30 +48,6 @@ function swatch(name, list, catalog) {
   const colors = hit && hit.colors
   if (colors && colors.background) return `linear-gradient(90deg, ${colors.background}, ${colors.primary || colors.background})`
   return 'var(--ui-bg-quaternary)'
-}
-
-function Picker({ label, value, options, onChange }) {
-  if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
-    return (
-      <sdk.Select onValueChange={onChange} value={value || '__none'}>
-        <sdk.SelectTrigger aria-label={label} className="ae-select-trigger">
-          <sdk.SelectValue />
-        </sdk.SelectTrigger>
-        <sdk.SelectContent>
-          {options.map(o => (
-            <sdk.SelectItem key={o.value || '__none'} value={o.value || '__none'}>
-              {o.label}
-            </sdk.SelectItem>
-          ))}
-        </sdk.SelectContent>
-      </sdk.Select>
-    )
-  }
-  return (
-    <select aria-label={label} className="ae-select" onChange={event => onChange(event.target.value)} value={value || '__none'}>
-      {options.map(o => <option key={o.value || '__none'} value={o.value || '__none'}>{o.label}</option>)}
-    </select>
-  )
 }
 
 function ThemeThumb({ name, list, catalog }) {
