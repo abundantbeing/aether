@@ -298,6 +298,52 @@ const CSS = `
   border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
+  --aether-pane-glow: 16%;
+  --aether-pane-glint: 62%;
+  isolation: isolate;
+}
+:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
+  --aether-pane-glow: 9%;
+  --aether-pane-glint: 45%;
+}
+:root[${GLASS_ATTR}='calm'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 11%; }
+:root[${GLASS_ATTR}='vivid'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 22%; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before,
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; mix-blend-mode: plus-lighter;
+}
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before {
+  inset: 0;
+  background:
+    var(--aether-glass-edge) right top / 1px 100% no-repeat,
+    linear-gradient(to left, color-mix(in oklab, var(--aether-film-a) var(--aether-pane-glow), transparent), transparent 40px),
+    radial-gradient(130% 50% at 0 0, color-mix(in oklab, var(--aether-film-b) var(--aether-pane-glow), transparent), transparent 72%),
+    radial-gradient(110% 38% at 100% 100%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glow) * 0.75), transparent), transparent 72%);
+}
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
+  top: -25%; bottom: -25%; left: -100%; right: -100%; opacity: 0;
+  background: linear-gradient(112deg, transparent 41%,
+    color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.3), transparent) 45%,
+    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.55), transparent) 48%,
+    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 49.6%,
+    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 50.2%,
+    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-pane-glint) * 0.55), transparent) 51.8%,
+    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.25), transparent) 54.5%, transparent 57%,
+    transparent 59.5%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.35), transparent) 60.3%, transparent 61.2%);
+}
+@keyframes aether-pane-glint {
+  0% { transform: translate3d(-36%, 0, 0); opacity: 0; }
+  1.5% { opacity: 1; }
+  10% { opacity: 1; }
+  12%, 100% { transform: translate3d(36%, 0, 0); opacity: 0; }
+}
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion]) .portal-sidebar::after {
+  animation: aether-pane-glint 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
+}
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion='calm']) .portal-sidebar::after { animation-duration: 26s; }
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-paused]) .portal-sidebar::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
