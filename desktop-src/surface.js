@@ -4,6 +4,7 @@ const COL = 3
 const FILL_SECONDS = 150
 const GRAVITY = 420
 const FLAKES = { battery: 0, balanced: 10, high: 18 }
+const CALM = { send: 0, think: 0, gust: 0, done: 0 }
 
 function hash(a, b) {
   let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)
@@ -176,6 +177,7 @@ class Surface {
     this.record = null
     this.quality = 'balanced'
     this.moving = true
+    this.reactive = false
     this.w = 0
     this.h = 0
     this.dpr = 1
@@ -219,6 +221,7 @@ class Surface {
     this.touches = touches
     this.colours = touches ? snowColours(record, touches) : null
     this.quality = settings.quality || 'balanced'
+    this.reactive = settings.living === 'reactive'
     if (this.canvas) this.canvas.style.display = touches ? '' : 'none'
     if (changed) {
       this.particles = []
@@ -249,6 +252,10 @@ class Surface {
     this.frost = null
     this.icicles = []
     this.dirty = true
+  }
+
+  cue() {
+    return this.reactive ? life.value : CALM
   }
 
   active() {
@@ -344,10 +351,10 @@ class Surface {
   step(dt) {
     if (!this.active()) return
     const now = performance.now()
-    if (life.value.send > 0.97 && !this.sent) {
+    if (this.cue().send > 0.97 && !this.sent) {
       this.sent = true
       this.react('send', life.origin)
-    } else if (life.value.send < 0.5) {
+    } else if (this.cue().send < 0.5) {
       this.sent = false
     }
     for (const ledge of this.ledges.values()) {
@@ -396,7 +403,7 @@ class Surface {
     const flakes = ledge.flakes
     while (flakes.length < want) flakes.push(this.newFlake(ledge, true))
     if (flakes.length > want) flakes.length = want
-    const wind = 10 + 26 * life.value.gust
+    const wind = 10 + 26 * this.cue().gust
     for (const f of flakes) {
       f.ph += dt
       f.x += (Math.sin(f.ph * 1.4 + f.seed) * 9 + wind * 0.4) * dt
@@ -730,7 +737,7 @@ class Surface {
     const span = (right - left) / swags
     const sag = Math.min(26, span * 0.12)
     const t = performance.now() / 1000
-    const sway = Math.sin(t * 0.7) * 1.2 + life.value.gust * 3
+    const sway = Math.sin(t * 0.7) * 1.2 + this.cue().gust * 3
     const at = (k, u) => {
       const x0 = left + k * span
       return [x0 + u * span, top + 4 * sag * u * (1 - u) + sway * Math.sin(u * Math.PI)]
@@ -767,13 +774,13 @@ class Surface {
     }
     const bulbs = ['#ffcd42', '#ff6b5a', '#7fd3ff', '#fff3c4', '#9be38a']
     const count = swags * 6
-    const thinking = life.value.think > 0.25
+    const thinking = this.cue().think > 0.25
     for (let i = 0; i < count; i++) {
       const k = Math.floor(i / 6)
       const u = ((i % 6) + 0.5) / 6
       const [x, y] = at(k, u)
       const on = thinking ? (i + Math.floor(t * 9)) % 5 < 2 : hash(i, Math.floor(t * 0.9 + i * 0.13)) > 0.25
-      const flash = life.value.done
+      const flash = this.cue().done
       const colour = bulbs[i % bulbs.length]
       g.strokeStyle = 'rgba(20,30,20,0.9)'
       g.lineWidth = 1
