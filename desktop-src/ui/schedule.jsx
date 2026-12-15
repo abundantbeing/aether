@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
@@ -113,6 +113,142 @@ function ThemeGrid({ label, value, onChange, list, catalog }) {
   )
 }
 
+const ROW = 30
+
+function twelveHour() {
+  try {
+    const cycle = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle
+    return cycle === 'h11' || cycle === 'h12'
+  } catch {
+    return false
+  }
+}
+
+function clockText(at) {
+  const m = Math.max(0, minutesOf(at))
+  try {
+    return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, Math.floor(m / 60), m % 60))
+  } catch {
+    return at
+  }
+}
+
+function dayPeriods() {
+  try {
+    const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric', hour12: true })
+    const at = h => (format.formatToParts(new Date(2000, 0, 1, h)).find(part => part.type === 'dayPeriod') || {}).value
+    return [at(9) || 'AM', at(21) || 'PM']
+  } catch {
+    return ['AM', 'PM']
+  }
+}
+
+function Wheel({ items, index, onPick, label }) {
+  const ref = useRef(null)
+  const n = items.length
+  const place = k => {
+    if (ref.current) ref.current.scrollTop = (k - 2) * ROW
+  }
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const centred = Math.round(el.scrollTop / ROW) + 2
+    if (centred < n || centred >= 2 * n || centred % n !== index) place(n + index)
+  }, [index, n])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const settle = () => {
+      const k = Math.round(el.scrollTop / ROW) + 2
+      const i = ((k % n) + n) % n
+      if (k < n || k >= 2 * n) place(n + i)
+      if (i !== index) onPick(i)
+    }
+    el.addEventListener('scrollend', settle)
+    return () => el.removeEventListener('scrollend', settle)
+  })
+  const onKeyDown = event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    onPick((index + (event.key === 'ArrowDown' ? 1 : n - 1)) % n)
+  }
+  return (
+    <div aria-label={label} className="ae-wheel" onKeyDown={onKeyDown} ref={ref} role="listbox" tabIndex={0}>
+      {[0, 1, 2].map(copy =>
+        items.map((item, i) => (
+          <button
+            aria-hidden={copy === 1 ? undefined : true}
+            aria-selected={copy === 1 ? i === index : undefined}
+            className="ae-wheel-item"
+            data-on={i === index ? '' : undefined}
+            key={`${copy}-${i}`}
+            onClick={() => onPick(i)}
+            role={copy === 1 ? 'option' : undefined}
+            tabIndex={-1}
+            type="button"
+          >
+            {item}
+          </button>
+        ))
+      )}
+    </div>
+  )
+}
+
+function TimeWheel({ value, onChange, label }) {
+  const tr = useT()
+  const twelve = useMemo(twelveHour, [])
+  const periods = useMemo(dayPeriods, [])
+  const total = Math.max(0, minutesOf(value))
+  const hour = Math.floor(total / 60)
+  const minute = total % 60
+  const minutes = useMemo(() => {
+    const out = []
+    for (let m = 0; m < 60; m += 5) out.push(m)
+    if (!out.includes(minute)) out.push(minute)
+    return out.sort((a, b) => a - b)
+  }, [minute])
+  const pm = hour >= 12
+  const hours = twelve ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : Array.from({ length: 24 }, (_, h) => h)
+  const set = (h, m) => onChange(formatMinutes(h * 60 + m))
+  return (
+    <sdk.Popover>
+      <sdk.PopoverTrigger asChild>
+        <button aria-label={label} className="ae-select ae-time" type="button">
+          <span>{clockText(value)}</span>
+          <sdk.Codicon name="watch" />
+        </button>
+      </sdk.PopoverTrigger>
+      <sdk.PopoverContent align="start" className="ae-wheel-pop" side="bottom">
+        <div className="ae-wheels">
+          <Wheel
+            index={twelve ? hour % 12 : hour}
+            items={hours.map(h => (twelve ? String(h) : String(h).padStart(2, '0')))}
+            label={tr('schedule.hours')}
+            onPick={i => set(twelve ? i + (pm ? 12 : 0) : i, minute)}
+          />
+          <span className="ae-wheel-sep">:</span>
+          <Wheel
+            index={minutes.indexOf(minute)}
+            items={minutes.map(m => String(m).padStart(2, '0'))}
+            label={tr('schedule.minutes')}
+            onPick={i => set(hour, minutes[i])}
+          />
+          {twelve ? (
+            <div className="ae-wheel-period">
+              {periods.map((period, i) => (
+                <button aria-pressed={pm === (i === 1)} key={period} onClick={() => set((hour % 12) + (i ? 12 : 0), minute)} type="button">
+                  {period}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </sdk.PopoverContent>
+    </sdk.Popover>
+  )
+}
+
 function Timeline({ schedule, list, catalog, minutes }) {
   const tr = useT()
   const slots = schedule.slots
@@ -203,13 +339,7 @@ export function ScheduleSection() {
             <div className="ae-sched-slot" key={`${i}-${schedule.slots.length}`}>
               <span className="ae-sched-swatch" style={{ background: swatch(slot.theme, list, catalog) }} />
               <span className="ae-sched-name">{names[i]}</span>
-              <input
-                aria-label={tr('schedule.startsAt', { part: names[i] })}
-                className="ae-select ae-time"
-                onChange={event => minutesOf(event.target.value) >= 0 && setSlot(i, { at: event.target.value })}
-                type="time"
-                value={slot.at}
-              />
+              <TimeWheel label={tr('schedule.startsAt', { part: names[i] })} onChange={at => setSlot(i, { at })} value={slot.at} />
               <ThemeGrid
                 catalog={catalog}
                 label={tr('schedule.themeOf', { part: names[i] })}

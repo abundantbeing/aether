@@ -152,6 +152,8 @@
     "keeps": "{part}: تبقى السمة المفعّلة حتى {time}.",
     "resumeNow": "استئناف الآن",
     "startsAt": "يبدأ {part} عند",
+    "hours": "الساعات",
+    "minutes": "الدقائق",
     "themeOf": "سمة {part}",
     "slot": "{part}: {name}",
     "zone": "المنطقة الزمنية",

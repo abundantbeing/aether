@@ -152,6 +152,8 @@
     "keeps": "{part}: включённая тема остаётся до {time}.",
     "resumeNow": "Продолжить сейчас",
     "startsAt": "{part} начинается в",
+    "hours": "Часы",
+    "minutes": "Минуты",
     "themeOf": "Тема: {part}",
     "slot": "{part}: {name}",
     "zone": "Часовой пояс",

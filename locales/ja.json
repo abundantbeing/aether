@@ -152,6 +152,8 @@
     "keeps": "{part}: {time} まで今のテーマのままです。",
     "resumeNow": "今すぐ再開",
     "startsAt": "{part}の開始時刻",
+    "hours": "時",
+    "minutes": "分",
     "themeOf": "{part}のテーマ",
     "slot": "{part}: {name}",
     "zone": "タイムゾーン",

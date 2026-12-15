@@ -152,6 +152,8 @@
     "keeps": "{part}：保持目前主題，直到 {time}。",
     "resumeNow": "立即繼續",
     "startsAt": "{part}開始時間",
+    "hours": "小時",
+    "minutes": "分鐘",
     "themeOf": "{part}主題",
     "slot": "{part}：{name}",
     "zone": "時區",

@@ -152,6 +152,8 @@
     "keeps": "{part} behält das aktive Theme bis {time}.",
     "resumeNow": "Jetzt fortsetzen",
     "startsAt": "{part} beginnt um",
+    "hours": "Stunden",
+    "minutes": "Minuten",
     "themeOf": "{part}-Theme",
     "slot": "{part}: {name}",
     "zone": "Zeitzone",

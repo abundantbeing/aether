@@ -201,7 +201,23 @@ export const CSS = `
 .ae-tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
-.ae-time { min-width: 0; color-scheme: light dark; }
+.ae-time { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ae-wheel-pop { width: auto; padding: 8px; }
+.ae-wheels { position: relative; display: flex; align-items: center; gap: 2px; }
+.ae-wheels::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 30px; margin-top: -15px; border-radius: 8px; background: var(--ui-bg-quaternary); pointer-events: none; }
+.ae-wheel { position: relative; width: 2.75rem; height: 150px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; border-radius: 8px;
+  -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+.ae-wheel::-webkit-scrollbar { display: none; }
+.ae-wheel:focus-visible { background: color-mix(in srgb, var(--ui-accent) 14%, transparent); }
+.ae-wheel-item { display: block; width: 100%; height: 30px; padding: 0; scroll-snap-align: center; border: 0; background: none; font: inherit; font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums; color: var(--ui-text-tertiary); cursor: pointer; }
+.ae-wheel-item:hover { color: var(--ui-text-secondary); }
+.ae-wheel-item[data-on] { color: var(--ui-text-primary); font-weight: 600; }
+.ae-wheel-sep { position: relative; color: var(--ui-text-secondary); font-weight: 600; }
+.ae-wheel-period { position: relative; display: flex; flex-direction: column; gap: 4px; margin-inline-start: 6px; }
+.ae-wheel-period > button { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--ui-stroke-tertiary); background: none; color: var(--ui-text-secondary);
+  font: inherit; font-size: 0.75rem; cursor: pointer; }
+.ae-wheel-period > button[aria-pressed='true'] { border-color: transparent; background: var(--ui-accent); color: var(--ui-accent-foreground, #fff); }
 @media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-tcurrent { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }

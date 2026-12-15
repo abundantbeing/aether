@@ -152,6 +152,8 @@
     "keeps": "{part} keeps whatever theme is on until {time}.",
     "resumeNow": "Resume now",
     "startsAt": "{part} starts at",
+    "hours": "Hours",
+    "minutes": "Minutes",
     "themeOf": "{part} theme",
     "slot": "{part}: {name}",
     "zone": "Time zone",

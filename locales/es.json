@@ -152,6 +152,8 @@
     "keeps": "{part}: se mantiene el tema que esté activo hasta las {time}.",
     "resumeNow": "Reanudar ahora",
     "startsAt": "{part} empieza a las",
+    "hours": "Horas",
+    "minutes": "Minutos",
     "themeOf": "Tema de {part}",
     "slot": "{part}: {name}",
     "zone": "Zona horaria",
