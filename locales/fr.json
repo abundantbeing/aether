@@ -122,6 +122,11 @@
       "title": "Galerie de thèmes",
       "desc": "Les préréglages, les thèmes qu'Hermes a faits pour toi, les thèmes d'autres créateurs que tu as installés, et un champ pour en décrire un nouveau.",
       "open": "Ouvrir la galerie"
+    },
+    "section": {
+      "look": "Apparence",
+      "speed": "Performances",
+      "more": "Plus"
     }
   },
   "schedule": {

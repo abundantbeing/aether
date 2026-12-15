@@ -122,6 +122,11 @@
       "title": "Theme-Galerie",
       "desc": "Voreinstellungen, Themes, die Hermes für dich gemacht hat, installierte Themes anderer Kreativer und ein Feld, um ein neues zu beschreiben.",
       "open": "Galerie öffnen"
+    },
+    "section": {
+      "look": "Aussehen",
+      "speed": "Leistung",
+      "more": "Weitere"
     }
   },
   "schedule": {

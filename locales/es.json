@@ -122,6 +122,11 @@
       "title": "Galería de temas",
       "desc": "Ajustes predefinidos, temas que Hermes hizo para ti, temas de otros creadores que tienes instalados y un cuadro para describir uno nuevo.",
       "open": "Abrir galería"
+    },
+    "section": {
+      "look": "Apariencia",
+      "speed": "Rendimiento",
+      "more": "Más"
     }
   },
   "schedule": {

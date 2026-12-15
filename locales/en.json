@@ -122,6 +122,11 @@
       "title": "Theme gallery",
       "desc": "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
       "open": "Open gallery"
+    },
+    "section": {
+      "look": "Look",
+      "speed": "Performance",
+      "more": "More"
     }
   },
   "schedule": {
