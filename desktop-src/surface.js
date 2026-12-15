@@ -100,14 +100,17 @@ class Ledge {
 
   findFrame() {
     const own = this.el.getBoundingClientRect()
-    const same = (a, b) => Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5 && Math.abs(a.width - b.width) < 0.5
+    let best = this.el
+    let at = own
     let node = this.el.parentElement
-    for (let k = 0; node && k < 3 && same(node.getBoundingClientRect(), own); k++) node = node.parentElement
-    if (!node) return this.el
-    const box = node.getBoundingClientRect()
-    if (own.top - box.top > 24 || own.top < box.top - 0.5 || box.width - own.width > 48 || box.width < own.width - 0.5) return this.el
-    for (let k = 0; k < 2 && node.parentElement && same(node.parentElement.getBoundingClientRect(), box); k++) node = node.parentElement
-    return node
+    for (let k = 0; node && k < 7; k++, node = node.parentElement) {
+      const b = node.getBoundingClientRect()
+      if (b.width < own.width - 0.5 || b.width > own.width + 48 || b.top > own.top + 0.5 || own.top - b.top > 160) break
+      if (b.width > at.width + 0.5 && b.top > at.top - 0.5 && best !== this.el) break
+      best = node
+      at = b
+    }
+    return best
   }
 
   measure(now) {
