@@ -89,6 +89,18 @@
       "label": "Cristal esmerilado tras la barra lateral",
       "desc": "Esmerila la escena detrás de la barra lateral para que su texto se lea bien en temas claros. Sigue la intensidad de la escena: más grueso con Tranquila, más claro con Viva."
     },
+    "glassTint": {
+      "label": "Tinte del cristal",
+      "desc": "Cuánto color del tema lleva el cristal. Menos deja ver más de la escena."
+    },
+    "glassBlur": {
+      "label": "Desenfoque del cristal",
+      "desc": "Lo suave que el cristal desenfoca la escena que hay detrás."
+    },
+    "glassShine": {
+      "label": "Brillo del cristal",
+      "desc": "La luz sobre el cristal: su borde, su reflejo y el destello que lo cruza de vez en cuando."
+    },
     "reduced": {
       "label": "Seguir la reducción de movimiento del sistema",
       "on": "Tu sistema pide menos movimiento, así que las escenas se quedan quietas.",

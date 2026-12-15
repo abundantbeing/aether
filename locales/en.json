@@ -89,6 +89,18 @@
       "label": "Frosted glass behind the sidebar",
       "desc": "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid."
     },
+    "glassTint": {
+      "label": "Glass tint",
+      "desc": "How much of the theme's colour the glass holds. Lower lets more of the scene through."
+    },
+    "glassBlur": {
+      "label": "Glass blur",
+      "desc": "How softly the glass blurs the scene behind it."
+    },
+    "glassShine": {
+      "label": "Glass shine",
+      "desc": "The light on the glass: its rim, its sheen and the glisten that crosses it now and then."
+    },
     "reduced": {
       "label": "Follow the system's reduced motion",
       "on": "Your system asks for reduced motion, so scenes are held still.",

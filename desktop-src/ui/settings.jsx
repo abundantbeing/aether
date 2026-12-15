@@ -107,6 +107,33 @@ function PictureChoice({ group, ids, value, onChange, bare = false }) {
   )
 }
 
+function GlassSlider({ id, settings }) {
+  const tr = useT()
+  const value = Math.round((typeof settings[id] === 'number' ? settings[id] : 1) * 100)
+  return (
+    <sdk.ListRow
+      action={
+        <label className="ae-glass-slider">
+          <input
+            aria-label={tr(`settings.${id}.label`)}
+            className="ae-fin-range"
+            max={200}
+            min={0}
+            onChange={event => updateSettings({ [id]: Number(event.target.value) / 100 })}
+            onDoubleClick={() => updateSettings({ [id]: 1 })}
+            step={5}
+            type="range"
+            value={value}
+          />
+          <span className="ae-fin-val">{value}%</span>
+        </label>
+      }
+      description={tr(`settings.${id}.desc`)}
+      title={tr(`settings.${id}.label`)}
+    />
+  )
+}
+
 function Section({ title, children }) {
   return (
     <section className="ae-sect">
@@ -146,6 +173,13 @@ export function SettingsPage() {
           label={tr('settings.glass.label')}
           onChange={value => updateSettings({ sidebarGlass: value })}
         />
+        {settings.sidebarGlass !== false ? (
+          <>
+            <GlassSlider id="glassTint" settings={settings} />
+            <GlassSlider id="glassBlur" settings={settings} />
+            <GlassSlider id="glassShine" settings={settings} />
+          </>
+        ) : null}
         <sdk.ToggleRow
           checked={settings.touches !== false}
           description={tr('settings.touches.desc')}

@@ -89,6 +89,18 @@
       "label": "Milchglas hinter der Seitenleiste",
       "desc": "Mattiert die Szene hinter der Seitenleiste, damit ihr Text auf hellen Themes gut lesbar bleibt. Es folgt der Stärke der Szene: dicker bei Ruhig, klarer bei Kräftig."
     },
+    "glassTint": {
+      "label": "Glastönung",
+      "desc": "Wie viel von der Farbe des Themes das Glas trägt. Weniger lässt mehr von der Szene durch."
+    },
+    "glassBlur": {
+      "label": "Glasunschärfe",
+      "desc": "Wie weich das Glas die Szene dahinter verschwimmen lässt."
+    },
+    "glassShine": {
+      "label": "Glasglanz",
+      "desc": "Das Licht auf dem Glas: sein Rand, sein Schimmer und das Glitzern, das ab und zu darüberzieht."
+    },
     "reduced": {
       "label": "Reduzierte Bewegung des Systems beachten",
       "on": "Dein System bittet um reduzierte Bewegung, daher stehen die Szenen still.",

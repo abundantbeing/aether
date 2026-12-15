@@ -89,6 +89,18 @@
       "label": "Verre dépoli derrière la barre latérale",
       "desc": "Dépolit la scène derrière la barre latérale pour que son texte reste lisible sur les thèmes clairs. Il suit l'intensité de la scène : plus épais en Calme, plus clair en Vif."
     },
+    "glassTint": {
+      "label": "Teinte de la vitre",
+      "desc": "La part de la couleur du thème que garde la vitre. Moins laisse passer davantage la scène."
+    },
+    "glassBlur": {
+      "label": "Flou de la vitre",
+      "desc": "La douceur avec laquelle la vitre floute la scène derrière elle."
+    },
+    "glassShine": {
+      "label": "Éclat de la vitre",
+      "desc": "La lumière sur la vitre : son bord, son reflet et la lueur qui la traverse de temps en temps."
+    },
     "reduced": {
       "label": "Suivre la réduction des animations du système",
       "on": "Ton système demande moins d'animations, donc les scènes restent immobiles.",

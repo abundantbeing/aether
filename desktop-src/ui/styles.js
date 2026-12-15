@@ -160,6 +160,7 @@ export const CSS = `
 .ae-rc-any-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
 .ae-fin-range:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .ae-fin-range { width: 100%; accent-color: var(--ui-accent); }
+.ae-glass-slider { display: flex; align-items: center; gap: 10px; width: min(15rem, 42vw); }
 .ae-select { font: inherit; font-size: 0.8125rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; min-width: 9.5rem;
   color: var(--ui-text-primary); background: var(--ui-bg-secondary, transparent); border: 1px solid var(--ui-stroke-secondary); }
 .ae-select:hover { background: var(--ui-bg-quaternary); }
