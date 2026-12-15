@@ -21,6 +21,7 @@ import {
   $themeList,
   $themeName,
   bindStorage,
+  rememberColours,
   updateSettings
 } from './state.js'
 import { refreshFromBase, wireCommunity } from './community.js'
@@ -65,6 +66,10 @@ function BackdropHost() {
   // A creator's theme painted as they made it keeps your recolours of it in step with their latest styles.
   useEffect(() => {
     if (theme && !(sdk.$accentOverride && sdk.$accentOverride.get())) refreshFromBase(theme, painted)
+  }, [theme, painted])
+
+  useEffect(() => {
+    if (theme && painted) rememberColours(painted, theme.colors)
   }, [theme, painted])
 
   useEffect(() => {

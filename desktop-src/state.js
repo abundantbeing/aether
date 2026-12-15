@@ -8,6 +8,7 @@ import { accentParts, slugIn } from './names.js'
 import { PRESETS } from './presets.generated.js'
 
 export const SETTINGS_KEY = 'settings.v1'
+const SEEN_KEY = 'seen.v1'
 export const SAVED_KEY = 'saved.v1'
 export const PREVIOUS_KEY = 'previous.v1'
 export const SEEN_PENDING_KEY = 'pending-seen.v1'
@@ -67,6 +68,8 @@ let storage = null
 
 export const LIVING = ['off', 'ambient', 'reactive']
 
+export const $seenColours = sdk.atom({})
+
 function readSettings(saved) {
   const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) }
   if (merged.livingSet !== true || !LIVING.includes(merged.living)) merged.living = DEFAULT_SETTINGS.living
@@ -81,6 +84,18 @@ export function bindStorage(ctxStorage) {
   $saved.set(saved && typeof saved === 'object' ? sanitizeSaved(saved) : {})
   const recolours = storage.get(RECOLOURS_KEY, {})
   $recolours.set(recolours && typeof recolours === 'object' ? sanitizeRecolours(recolours) : {})
+  const seen = storage.get(SEEN_KEY, {})
+  $seenColours.set(seen && typeof seen === 'object' ? seen : {})
+}
+
+export function rememberColours(name, colors) {
+  if (!name || !colors || typeof colors.background !== 'string') return
+  const next = { background: colors.background, foreground: colors.foreground, primary: colors.primary }
+  const had = $seenColours.get()[name]
+  if (had && had.background === next.background && had.foreground === next.foreground && had.primary === next.primary) return
+  const all = { ...$seenColours.get(), [name]: next }
+  $seenColours.set(all)
+  if (storage) storage.set(SEEN_KEY, all)
 }
 
 export { accentParts }

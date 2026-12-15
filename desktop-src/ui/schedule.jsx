@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
-import { $catalog, $settings, $themeList, $themeName } from '../state.js'
+import { $catalog, $seenColours, $settings, $themeList, $themeName } from '../state.js'
 import { SLOT_NAMES, cleanSchedule, formatMinutes, minutesOf, resumeSchedule, scheduleNow, setSchedule } from '../schedule.js'
 import { Picker } from './controls.jsx'
 import { ScenePreview } from './preview.jsx'
@@ -134,7 +134,9 @@ function Timeline({ schedule, list, catalog, minutes }) {
 export function ScheduleSection() {
   const tr = useT()
   const settings = sdk.useValue($settings)
-  const list = sdk.useValue($themeList)
+  const listed = sdk.useValue($themeList)
+  const seen = sdk.useValue($seenColours)
+  const list = useMemo(() => listed.map(t => (t.colors || !seen[t.name] ? t : { ...t, colors: seen[t.name] })), [listed, seen])
   const catalog = sdk.useValue($catalog)
   const current = sdk.useValue($themeName)
   const schedule = cleanSchedule(settings.schedule)
