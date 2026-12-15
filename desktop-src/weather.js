@@ -30,7 +30,8 @@ const SUITS = {
   pines: ['clear', 'snow'],
   lanterns: ['clear', 'snow'],
   fireworks: ['clear', 'snow'],
-  cabin: ['clear', 'snow']
+  cabin: ['clear', 'snow'],
+  yule: ['clear', 'snow']
 }
 
 function hashString(s) {

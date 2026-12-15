@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks', 'cabin'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks', 'cabin', 'yule'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -1264,6 +1264,139 @@ float engine(vec2 p, float t) {
     float idle = hash(vec2(i, floor(t * 1.5))) > 0.3 ? 1.0 : 0.0;
     v = mix(idle, chase, step(0.25, N_THINK)) > 0.5 ? 0.98 : 0.5;
   }
+  return clamp(v, 0.0, 1.0);
+}`,
+  yule: `
+#define SNOW_V 0.97
+float yuleFront(float x) { return -0.29 + 0.03 * sin(x * 2.2 + 0.4) + 0.012 * sin(x * 6.1); }
+float yuleBack(float x) { return -0.17 + 0.04 * sin(x * 1.9 + 1.0) + 0.015 * sin(x * 5.3); }
+float yuleTree(vec2 p, vec2 base, float h, float w, float t, float seed) {
+  vec2 q = p - base;
+  if (q.y < -0.03 || q.y > h) return -1.0;
+  if (q.y < 0.0) return abs(q.x) < w * 0.1 ? 0.05 : -1.0;
+  float u = q.y / h;
+  float f = fract(u * 3.0);
+  float hw = w * (1.0 - u) * (0.6 + 0.4 * (1.0 - f)) + 0.003 * sin(q.y * 170.0 + seed);
+  if (abs(q.x) > hw) return -1.0;
+  float side = q.x / max(hw, 0.001);
+  float v = 0.25 - 0.07 * smoothstep(0.1, 0.9, side) + 0.03 * (noise(q * 90.0 + seed) - 0.5);
+  if (f < 0.08 && abs(side) > 0.5) v = 0.97;
+  if (abs(f - (0.58 - 0.3 * side * side)) < 0.035 && f > 0.12) v = 0.75;
+  vec2 bs = vec2(w * 0.3, h * 0.12);
+  vec2 bc = q / bs;
+  vec2 bi = floor(bc);
+  float bh = hash(bi + seed);
+  vec2 bd = (fract(bc) - 0.5 - (vec2(hash(bi + seed + 1.7), hash(bi + seed + 3.3)) - 0.5) * 0.4) * bs;
+  if (bh > 0.42 && abs(side) < 0.82 && length(bd) < max(0.007, w * 0.071)) {
+    float flash = N_TOOL * step(fract(bh * 7.0 + N_TOOL * 2.5), 0.45);
+    v = length(bd - vec2(-0.0035, 0.0035)) < 0.0035 || flash > 0.3 ? 1.0 : (bh > 0.8 ? 0.75 : 0.5);
+  }
+  vec2 ls = vec2(w * 0.17, h * 0.075);
+  vec2 li = floor(q / ls);
+  float lh = hash(li + seed + 9.0);
+  if (lh > 0.45 && abs(side) < 0.94 && length((fract(q / ls) - 0.5) * ls) < 0.0062) {
+    float on = step(0.3, fract(lh * 13.0 + t * (0.25 + 0.5 * lh)));
+    on = mix(on, step(mod(li.y - floor(t * 7.0), 4.0), 0.5), step(0.2, N_THINK));
+    on = max(on, step(0.05, N_DONE));
+    float tint = mod(floor(lh * 31.0), 3.0);
+    v = on > 0.5 ? (tint < 0.5 ? 0.5 : tint < 1.5 ? 0.75 : 1.0) : 0.16;
+  }
+  return v;
+}
+float yuleStar(vec2 p, vec2 at, float t) {
+  vec2 q = p - at;
+  float r = length(q);
+  float a = atan(q.x, q.y);
+  float glow = 0.85 + 0.15 * sin(t * 2.0) + 0.5 * N_DONE + 0.3 * N_SEND;
+  if (r < 0.024 * glow * (0.45 + 0.55 * pow(0.5 + 0.5 * cos(a * 5.0), 3.0))) return 1.0;
+  float v = -1.0;
+  if ((abs(q.x) < 0.0016 || abs(q.y) < 0.0016) && r < 0.045 * glow + 0.12 * N_DONE) v = 0.75;
+  if (r < 0.05 + 0.3 * N_DONE && hash(floor(q * 260.0) + floor(t * 8.0)) > 0.992 - 0.04 * N_DONE) v = 0.97;
+  return v;
+}
+float yuleHouse(vec2 p, float t) {
+  float cell = floor(p.x * 5.0);
+  if (hash(vec2(cell, 21.0)) < 0.4) return -1.0;
+  float cx = (cell + 0.5) / 5.0 + (hash(vec2(cell, 22.0)) - 0.5) * 0.08;
+  float w = 0.032 + 0.018 * hash(vec2(cell, 23.0));
+  float h = 0.032 + 0.014 * hash(vec2(cell, 24.0));
+  vec2 q = vec2(p.x - cx, p.y - yuleBack(cx) + 0.006);
+  if (q.y < 0.0) return -1.0;
+  if (q.y < h && abs(q.x) < w) {
+    if (abs(q.x) < w * 0.16 && q.y < h * 0.6) return 0.5;
+    vec2 wq = vec2(abs(abs(q.x) - w * 0.55), q.y - h * 0.55);
+    float lit = step(0.25, hash(vec2(cell, floor(t * 0.15)))) + step(0.2, N_TOOL);
+    if (wq.x < w * 0.17 && abs(wq.y) < h * 0.17) return lit > 0.5 ? 0.75 : 0.08;
+    return 0.04;
+  }
+  if (q.y >= h && q.y - h < (w * 1.15 - abs(q.x)) * 0.75) return 0.97;
+  return -1.0;
+}
+float yuleSleigh(vec2 p, float t) {
+  float a = 1.0 - N_SEND;
+  float hx = mix(-1.1, 1.1, a);
+  float path = 0.283 + 0.025 * sin(p.x * 3.0);
+  float v = -1.0;
+  float behind = hx - p.x;
+  if (behind > 0.0 && behind < 0.7 && abs(p.y - path - 0.004) < 0.006 + 0.02 * behind) {
+    if (hash(floor(p * 220.0) + floor(t * 12.0)) > 0.9 + 0.12 * behind) v = behind < 0.25 ? 0.97 : 0.75;
+  }
+  vec2 s = (p - vec2(hx, 0.283 + 0.025 * sin(hx * 3.0))) / 0.019;
+  if (s.x > -2.4 && s.x < 0.6 && s.y > 0.0 && s.y < 1.3 - 0.4 * smoothstep(-0.4, 0.6, s.x)) v = s.y > 1.05 - 0.4 * smoothstep(-0.4, 0.6, s.x) ? 0.75 : 0.5;
+  if (s.y > -0.5 && s.y < -0.2 && s.x > -2.6 && s.x < 0.9) v = 0.75;
+  for (int k = 0; k < 2; k++) {
+    vec2 d = s - vec2(2.2 + 2.2 * float(k), 0.9);
+    if (length(d * vec2(0.6, 1.4)) < 0.6) v = 0.75;
+    if (length(d - vec2(0.95, 0.5)) < 0.3) v = 0.75;
+    if (abs(d.x + 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 1.0 - 0.3 * (d.y - 0.7)) < 0.1 && d.y > 0.7 && d.y < 1.6) v = 0.75;
+    if (k == 1 && length(d - vec2(1.28, 0.45)) < 0.2) v = 0.5;
+  }
+  if (abs(s.y - 0.6 - 0.1 * s.x) < 0.06 && s.x > 0.5 && s.x < 4.6) v = 0.75;
+  return v;
+}
+float engine(vec2 p, float t) {
+  float v = 0.03 + 0.1 * exp(-(p.y + 0.18) * 3.0);
+  if (stars(p, 38.0, t, 4.0, 0.22) > 0.6) v = 0.97;
+  vec2 m = p - vec2(-0.5, 0.27);
+  if (length(m) < 0.05 && length(m - vec2(0.022, 0.012)) > 0.045) v = 1.0;
+  if (N_SEND > 0.0) {
+    float s = yuleSleigh(p, t);
+    if (s >= 0.0) v = s;
+  }
+  if (p.y < yuleBack(p.x)) {
+    v = 0.12 + 0.05 * noise(p * vec2(10.0, 30.0));
+    float cell = floor(p.x * 16.0);
+    float cx = (cell + 0.5) / 16.0;
+    float ph = 0.03 + 0.03 * hash(vec2(cell, 31.0));
+    float py = p.y - yuleBack(cx) + 0.02;
+    if (hash(vec2(cell, 32.0)) > 0.35 && py > 0.0 && py < ph && abs(p.x - cx) < (ph - py) * 0.35) v = py > ph * 0.7 ? 0.97 : 0.22;
+  }
+  float house = yuleHouse(p, t);
+  if (house >= 0.0) v = house;
+  float g = yuleFront(p.x);
+  if (p.y < g) {
+    v = 0.955 + 0.045 * noise(p * vec2(8.0, 30.0));
+    if (p.y > g - 0.012) v = 1.0;
+  }
+  vec2 tb = vec2(0.42, yuleFront(0.42) - 0.012);
+  for (int k = 0; k < 5; k++) {
+    float fk = float(k);
+    float bx = tb.x + (fk - 2.0) * 0.062 + (hash(vec2(fk, 41.0)) - 0.5) * 0.015;
+    float bw = 0.017 + 0.009 * hash(vec2(fk, 42.0));
+    vec2 q = vec2(p.x - bx, p.y - (yuleFront(bx) - 0.006));
+    if (k != 2 && abs(q.x) < bw && q.y > 0.0 && q.y < bw * 1.4) {
+      float red = step(0.45, hash(vec2(fk, 43.0)));
+      v = abs(q.x) < 0.003 || abs(q.y - bw * 0.7) < 0.003 ? mix(0.5, 0.75, red) : mix(0.75, 0.5, red);
+    }
+  }
+  float tree = yuleTree(p, tb, 0.46, 0.155, t, 0.0);
+  if (tree >= 0.0) v = tree;
+  float small = yuleTree(p, vec2(-0.6, yuleFront(-0.6) - 0.01), 0.24, 0.08, t, 5.0);
+  if (small >= 0.0) v = small;
+  float star = yuleStar(p, tb + vec2(0.0, 0.475), t);
+  if (star >= 0.0) v = max(v, star);
   return clamp(v, 0.0, 1.0);
 }`,
   fireworks: `
