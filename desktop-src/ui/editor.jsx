@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { randomHarmony } from '../harmony.js'
 import { FINISHES } from '../presets.generated.js'
 import { $agentHalf, $catalog, $editing, $settings, closeEditor, updateThemeSettings } from '../state.js'
-import { later, previewColours, saveColours } from '../sync.js'
+import { later, previewColours, saveColours, sync } from '../sync.js'
 import { allowedWeather } from '../weather.js'
 import { ColourButton, ColourTile, Picker } from './controls.jsx'
 import { ScenePreview } from './preview.jsx'
@@ -143,6 +143,7 @@ function Editor({ base }) {
   const [result, setResult] = useState(null)
   const [status, setStatus] = useState('checking') // checking | ready | saving | unavailable | error
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const ticket = useRef(0)
 
   const coloursChanged = textChosen || JSON.stringify(colours) !== JSON.stringify(start)
@@ -162,6 +163,7 @@ function Editor({ base }) {
   useEffect(() => {
     if (agent === false) {
       setStatus('unavailable')
+      sync()
       return undefined
     }
     const mine = ++ticket.current
@@ -179,10 +181,12 @@ function Editor({ base }) {
           setStatus('error')
         }
       } catch {
-        if (mine === ticket.current) setStatus('unavailable')
+        if (mine !== ticket.current) return
+        setStatus('unavailable')
+        later(() => setAttempt(n => n + 1), 2000)
       }
     }, 220)
-  }, [agent, key]) // keyed on the params' content, not the object, so a re-render never re-asks
+  }, [agent, key, attempt]) // keyed on the params' content, not the object, so a re-render never re-asks
 
   // The scene follows the swatches at once; the palette and glass follow the agent half's answer
   // for exactly these colours, and until it lands, the closest approximation.
@@ -233,6 +237,7 @@ function Editor({ base }) {
       }
     } catch {
       setStatus('unavailable')
+      later(() => setAttempt(n => n + 1), 2000)
     }
   }
 

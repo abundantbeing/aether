@@ -129,11 +129,12 @@ function handleEvent(event) {
 }
 
 let syncing = null
-// A plugin RPC can fail for a moment right after the window reloads or reconnects. Retry a few times, further
-// apart each time, before treating the agent half as missing (the editor is read-only without it).
+// A plugin RPC can fail for a while after the window reloads or reconnects, or while the gateway starts. Keep
+// retrying, further apart each time up to 15 seconds; until it answers the agent half counts as missing (the
+// editor is read-only without it).
 let retryCtx = null
 let retries = 0
-const MAX_RETRIES = 6
+let retrying = false
 
 export function sync() {
   if (syncing) return syncing
@@ -156,9 +157,13 @@ export function sync() {
     } catch {
       // Method not found: the agent half is not enabled for this profile. Presets still work.
       $agentHalf.set(false)
-      if (retryCtx && retries < MAX_RETRIES) {
+      if (retryCtx && !retrying) {
         retries += 1
-        retryCtx.setTimeout(() => sync(), 700 * retries)
+        retrying = true
+        retryCtx.setTimeout(() => {
+          retrying = false
+          sync()
+        }, Math.min(15000, 700 * retries))
       }
     } finally {
       syncing = null
