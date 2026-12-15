@@ -195,6 +195,23 @@ export const CSS = `
 .ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 0.8125rem; color: var(--ui-text-secondary); }
 .ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.ae-tpick { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ae-tcurrent { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 10px 5px 5px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
+  background: var(--ui-bg-quinary, transparent); color: var(--ui-text-primary); font: inherit; font-size: 0.8125rem; text-align: start; cursor: pointer; }
+.ae-tcurrent:hover { background: var(--chrome-action-hover, var(--ui-bg-quaternary)); }
+.ae-tcurrent:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-tcurrent > .ae-tthumb { width: 64px; flex: none; }
+.ae-tcurrent > .ae-tname { flex: 1; min-width: 0; }
+.ae-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+.ae-tcard { min-width: 0; }
+.ae-tthumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--ui-bg-quaternary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.ae-tthumb > i { position: absolute; left: 12%; height: 7%; border-radius: 99px; opacity: 0.8; }
+.ae-tthumb > i:nth-child(1) { top: 24%; width: 58%; }
+.ae-tthumb > i:nth-child(2) { top: 40%; width: 42%; }
+.ae-tthumb > i:nth-child(3) { top: 62%; width: 22%; opacity: 1; }
+.ae-tthumb[data-keep] { background: repeating-linear-gradient(135deg, var(--ui-bg-quaternary) 0 6px, transparent 6px 12px); }
+.ae-tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
 .ae-time { min-width: 0; color-scheme: light dark; }

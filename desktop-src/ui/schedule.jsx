@@ -1,7 +1,10 @@
+import { useState } from 'react'
+
 import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
 import { $catalog, $settings, $themeList, $themeName } from '../state.js'
 import { SLOT_NAMES, cleanSchedule, formatMinutes, minutesOf, resumeSchedule, scheduleNow, setSchedule } from '../schedule.js'
+import { ScenePreview } from './preview.jsx'
 
 const countChoices = tr => [
   { id: '2', label: tr('schedule.two') },
@@ -70,6 +73,56 @@ function Picker({ label, value, options, onChange }) {
   )
 }
 
+function ThemeThumb({ name, list, catalog }) {
+  const record = name ? catalog[name] : null
+  if (record) return <ScenePreview className="ae-tthumb" record={record} />
+  const hit = name ? list.find(t => t.name === name) : null
+  const colors = (hit && hit.colors) || {}
+  if (!name) return <span className="ae-tthumb" data-keep="" />
+  return (
+    <span className="ae-tthumb" style={{ background: colors.background || swatch(name, list, catalog) }}>
+      <i style={{ background: colors.foreground || 'currentColor' }} />
+      <i style={{ background: colors.foreground || 'currentColor' }} />
+      <i style={{ background: colors.primary || 'currentColor' }} />
+    </span>
+  )
+}
+
+function ThemeGrid({ label, value, onChange, list, catalog }) {
+  const tr = useT()
+  const [open, setOpen] = useState(false)
+  const choices = [{ name: '', label: tr('schedule.keep') }, ...list]
+  return (
+    <div className="ae-tpick">
+      <button aria-expanded={open} aria-label={label} className="ae-tcurrent" onClick={() => setOpen(!open)} type="button">
+        <ThemeThumb catalog={catalog} list={list} name={value} />
+        <span className="ae-tname">{themeLabel(value, list, tr)}</span>
+        <sdk.Codicon name={open ? 'chevron-up' : 'chevron-down'} />
+      </button>
+      {open ? (
+        <div aria-label={label} className="ae-tgrid" role="radiogroup">
+          {choices.map(t => (
+            <button
+              aria-checked={(value || '') === t.name}
+              className="ae-choice ae-tcard"
+              key={t.name || '__none'}
+              onClick={() => {
+                onChange(t.name)
+                setOpen(false)
+              }}
+              role="radio"
+              type="button"
+            >
+              <ThemeThumb catalog={catalog} list={list} name={t.name} />
+              <span className="ae-tname">{t.label || t.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 function Timeline({ schedule, list, catalog, minutes }) {
   const tr = useT()
   const slots = schedule.slots
@@ -110,7 +163,6 @@ export function ScheduleSection() {
   const schedule = cleanSchedule(settings.schedule)
   const now = scheduleNow()
   const names = (schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map(name => partName(tr, name))
-  const themeOptions = [{ value: '', label: tr('schedule.keep') }, ...list.map(t => ({ value: t.name, label: t.label || t.name }))]
   const system = systemZone()
   const zoneOptions = [{ value: '', label: system ? tr('schedule.computerZone', { zone: system }) : tr('schedule.computer') }, ...zones().map(z => ({ value: z, label: z.replace(/_/g, ' ') }))]
   const setSlot = (i, patch) => setSchedule({ slots: schedule.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
@@ -166,10 +218,11 @@ export function ScheduleSection() {
                 type="time"
                 value={slot.at}
               />
-              <Picker
+              <ThemeGrid
+                catalog={catalog}
                 label={tr('schedule.themeOf', { part: names[i] })}
-                onChange={value => setSlot(i, { theme: value === '__none' ? '' : value })}
-                options={themeOptions}
+                list={list}
+                onChange={value => setSlot(i, { theme: value })}
                 value={slot.theme}
               />
             </div>
