@@ -1145,15 +1145,20 @@ float engine(vec2 p, float t) {
       v = 0.05 + 0.14 * exp(-gd * 3.0) * fl * heat;
       float lean = L_GUST * 0.22 * (fy - 0.12) + 0.02 * sin(t * 1.7);
       float bx2 = X - lean - 0.03 * (noise(vec2(X * 5.0, fy * 3.0 - t * 2.2)) - 0.5);
-      float h = (0.33 + 0.06 * noise(vec2(X * 5.0 + t * 0.4, t * 0.6))) * heat;
       if (fy > 0.09 && fy < 0.13 && ax < 0.2) v = max(v, 0.55 + 0.2 * noise(vec2(X * 20.0, t * 3.0)));
-      if (fy > 0.08 && fy < 0.1 + h * 1.25 && ax < 0.34) {
-        float base = clamp(1.0 - (fy - 0.1) / h, 0.0, 1.0);
-        float width = (0.19 + 0.03 * N_DONE) * pow(base, 0.5) + 0.01;
-        float n = fbm(vec2(X * 7.0, fy * 4.5 - t * 3.3));
-        float heatField = (1.0 - abs(bx2) / width) * 0.9 + base * 0.5 - 0.5 + (n - 0.5) * (1.8 - base * 0.7);
-        if (heatField > 0.0) v = max(v, clamp(0.36 + 0.75 * heatField, 0.0, 1.0));
+      float fire = -1.0;
+      for (int k = 0; k < 5; k++) {
+        float fk = float(k);
+        float cx = (fk - 2.0) * 0.07 + 0.012 * sin(t * (1.3 + fk * 0.37) + fk * 2.0);
+        float hk = (0.14 + 0.15 * (1.0 - abs(fk - 2.0) * 0.5) + 0.07 * noise(vec2(fk * 7.0, t * 1.6))) * heat;
+        float yy = (fy - 0.1) / hk;
+        if (yy < 0.0 || yy > 1.0) continue;
+        float wob = 0.05 * (noise(vec2(fk * 3.0 + yy * 2.0, yy * 3.0 - t * 2.8)) - 0.5) * (0.2 + yy);
+        float w = 0.075 * pow(1.0 - yy, 0.55) + 0.004;
+        fire = max(fire, (1.0 - abs(bx2 - cx - wob) / w) * (1.0 - 0.55 * yy));
       }
+      fire += 0.3 * (fbm(vec2(X * 9.0, fy * 6.0 - t * 3.6)) - 0.5) * smoothstep(0.1, 0.3, fy);
+      if (fire > 0.0) v = max(v, clamp(0.42 + 0.9 * fire, 0.0, 1.0));
       float l1 = abs(fy - 0.1 - 0.12 * X);
       float l2 = abs(fy - 0.1 + 0.12 * X);
       if ((l1 < 0.019 && ax < 0.19) || (l2 < 0.017 && ax < 0.17)) {
