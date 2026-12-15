@@ -33,6 +33,7 @@ const STYLE_ID = 'aether-backdrop-style'
 const ATTR = 'data-aether-backdrop'
 const GLASS_ATTR = 'data-aether-glass'
 const FROST_SIDES = ['left', 'right']
+const GLASS_DIALS = [['--aether-tint-k', 'glassTint'], ['--aether-blur-k', 'glassBlur'], ['--aether-shine-k', 'glassShine']]
 // A fine grey grain, laid over the glass tint so the frost reads matte rather than wet.
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`
 const CALM_LIFE = { send: 0, think: 0, tool: 0, done: 0, stream: 0, gust: 0, flash: 0 }
@@ -110,32 +111,25 @@ const CSS = `
   --portal-sidebar-agent-fill-open: var(--portal-sidebar-agent-fill);
 }
 :root.dark[${ATTR}][data-shell='portal'] {
-  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 78%, transparent);
-  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
-  --portal-sidebar-agent-texture-opacity: 0.22;
+  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 62%, transparent);
+  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 24%, color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 80%, transparent));
 }
 :root.dark[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 13%, transparent),
-    inset 0 16px 14px -14px color-mix(in oklab, #fff 9%, transparent),
-    inset 0 -14px 18px -14px color-mix(in srgb, var(--ui-accent) 30%, transparent),
-    0 6px 14px -10px rgb(0 0 0 / 0.55),
-    0 0 16px -7px color-mix(in srgb, var(--ui-accent) 45%, transparent);
-  --portal-sidebar-agent-texture-opacity: 0.16;
+    inset 0 1px 0 color-mix(in oklab, #fff 11%, transparent),
+    inset 0 -10px 14px -12px color-mix(in srgb, var(--ui-accent) 18%, transparent),
+    0 4px 10px -8px rgb(0 0 0 / 0.5);
 }
 :root.dark[${ATTR}][data-shell='portal'][data-portal-sidebar='rows'] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 12%, transparent),
-    inset 0 8px 8px -8px color-mix(in oklab, #fff 8%, transparent),
-    inset 0 -8px 10px -8px color-mix(in srgb, var(--ui-accent) 30%, transparent),
-    0 0 10px -6px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    inset 0 1px 0 color-mix(in oklab, #fff 10%, transparent),
+    inset 0 -6px 8px -7px color-mix(in srgb, var(--ui-accent) 18%, transparent);
 }
 :root.dark[${ATTR}][data-shell='portal'] [data-active-agent] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 18%, transparent),
-    inset 0 16px 14px -14px color-mix(in oklab, #fff 12%, transparent),
-    inset 0 -16px 20px -14px color-mix(in srgb, var(--ui-accent) 50%, transparent),
-    0 8px 24px -10px color-mix(in srgb, var(--ui-accent) 80%, transparent);
+    inset 0 1px 0 color-mix(in oklab, #fff 15%, transparent),
+    inset 0 -12px 16px -12px color-mix(in srgb, var(--ui-accent) 34%, transparent),
+    0 6px 16px -10px color-mix(in srgb, var(--ui-accent) 50%, transparent);
 }
 :root:not(.dark)[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-shadow:
@@ -173,34 +167,37 @@ const CSS = `
     color-mix(in srgb, var(--ui-bg-chrome) var(--aether-tint, 60%), transparent);
   transition: background 400ms ease;
 }
-/* Glass under the side panels: a blur of the scene, lifted in colour, under the theme's sidebar colour
-   kept at the strength's share and a matte grain. Over it a glare crosses the glass from the top
-   corner, and the edge facing the conversation catches the light, both in a thin-film shimmer drawn
-   from the theme's accent turned a little each way round the colour wheel. The shimmer moves: the
-   glare drifts slowly along the glass while its colours breathe, the colours flow along the lit
-   edge, and now and then a glint crosses the pane. Only transforms, opacity and a hue turn animate,
-   so it runs on the compositor; Still motion and Battery quality hold it, and it pauses with the
-   scene while Hermes is in the background. */
+/* Glass under the side panels: a blur of the scene, lifted a little in colour, under the theme's
+   sidebar colour kept at the strength's share and a matte grain. Light from the top corner blooms in
+   it and the edge facing the conversation catches the light in a thin-film shimmer drawn from the
+   theme's accent. Now and then a broad soft light drifts down the pane and the rim lights where it
+   crosses, and a faint light follows the pointer across the glass and along its rim. The tint, blur
+   and shine settings scale all of it. */
 :root[${GLASS_ATTR}] {
-  --aether-glass-keep: 58%;
-  --aether-glass-blur: 18px;
+  --aether-keep-base: 58%;
+  --aether-blur-base: 18px;
+  --aether-glass-keep: min(97%, calc(var(--aether-keep-base) * var(--aether-tint-k, 1)));
+  --aether-glass-blur: calc(var(--aether-blur-base) * var(--aether-blur-k, 1));
   --aether-glass-lift: 1.2;
   --aether-glass-shine: 9%;
   --aether-glass-rim: 38%;
   --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
   --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
+  --aether-lamp-colour: var(--aether-film-b);
+  --aether-lamp: 14%;
+  --aether-lamp-rim: 80%;
+  --aether-sheen: 26%;
   --aether-film-a: #fff;
   --aether-film-b: #fff;
   --aether-film-c: #fff;
-  --aether-glass-bloom: linear-gradient(162deg, color-mix(in oklab, var(--aether-film-b) var(--aether-glass-shine), transparent) 0, transparent 30%);
-  --aether-glass-sheen: linear-gradient(116deg, transparent 30%, color-mix(in oklab, var(--aether-film-a) var(--aether-glass-shine), transparent) 40%,
-      color-mix(in oklab, var(--aether-film-c) calc(var(--aether-glass-shine) * 0.6), transparent) 47%, transparent 55%,
-      transparent 60%, color-mix(in oklab, var(--aether-film-b) calc(var(--aether-glass-shine) * 0.5), transparent) 63%, transparent 66%);
+  --aether-bloom-a: min(100%, calc(var(--aether-glass-shine) * var(--aether-shine-k, 1)));
+  --aether-rim-a: min(100%, calc(var(--aether-glass-rim) * var(--aether-shine-k, 1)));
+  --aether-glass-bloom: linear-gradient(162deg, color-mix(in oklab, var(--aether-film-b) var(--aether-bloom-a), transparent) 0, transparent 30%);
   --aether-glass-edge: linear-gradient(to bottom,
-    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent),
-    color-mix(in oklab, var(--aether-film-b) var(--aether-glass-rim), transparent) 36%,
-    color-mix(in oklab, var(--aether-film-c) var(--aether-glass-rim), transparent) 72%,
-    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent));
+    color-mix(in oklab, var(--aether-film-a) var(--aether-rim-a), transparent),
+    color-mix(in oklab, var(--aether-film-b) var(--aether-rim-a), transparent) 36%,
+    color-mix(in oklab, var(--aether-film-c) var(--aether-rim-a), transparent) 72%,
+    color-mix(in oklab, var(--aether-film-a) var(--aether-rim-a), transparent));
 }
 @supports (color: oklch(from red l c h)) {
   :root[${GLASS_ATTR}] {
@@ -209,20 +206,24 @@ const CSS = `
     --aether-film-c: oklch(from var(--ui-accent, #9db8e0) 0.9 0.12 calc(h - 70));
   }
 }
-:root[${GLASS_ATTR}='calm'] { --aether-glass-keep: 72%; }
-:root[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 42%; }
+:root[${GLASS_ATTR}='calm'] { --aether-keep-base: 72%; }
+:root[${GLASS_ATTR}='vivid'] { --aether-keep-base: 42%; }
 /* On a light theme the veil under the glass already holds text to the theme's contrast floor, so the
    glass adds only a breath of colour and a lighter blur: the scene stays in view, softened, its
    colours lifted, the way a pane of glass shows a garden. */
 :root:not(.dark)[${GLASS_ATTR}] {
-  --aether-glass-keep: 14%;
-  --aether-glass-blur: 6px;
+  --aether-lamp-colour: #fff;
+  --aether-lamp: 40%;
+  --aether-lamp-rim: 100%;
+  --aether-sheen: 40%;
+  --aether-keep-base: 14%;
+  --aether-blur-base: 6px;
   --aether-glass-lift: 1.4;
   --aether-glass-shine: 20%;
   --aether-glass-rim: 75%;
 }
-:root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-glass-keep: 30%; }
-:root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 6%; }
+:root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-keep-base: 30%; }
+:root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-keep-base: 6%; }
 #${LAYER_ID} > .aether-frost {
   position: absolute; top: 0; bottom: 0; display: none; pointer-events: none; overflow: hidden;
   background: var(--aether-glass-bloom), var(--aether-glass-grain), var(--aether-glass-tint);
@@ -234,14 +235,11 @@ const CSS = `
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-sheen { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
-/* The glare's bands, on a sheet taller than the pane so they can slide along it. */
-#${LAYER_ID} > .aether-frost::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -20%; height: 140%;
-  background: var(--aether-glass-sheen);
-}
 /* The lit edge: a hairline of the shimmer where the glass meets the conversation, and its glow
    fading back into the pane. Its colours repeat every 640px, so they can flow along it without a
    seam. */
@@ -257,69 +255,108 @@ const CSS = `
   -webkit-mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
   mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
 }
-/* The glint: one soft bright band that crosses the pane, then rests out of sight. */
-#${LAYER_ID} > .aether-frost > .aether-glint {
-  position: absolute; top: -40%; bottom: -40%; left: -60%; right: -60%; opacity: 0;
-  background: linear-gradient(116deg, transparent 45%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-glass-shine) * 1.5), transparent) 49%,
-    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-glass-shine) * 1.2), transparent) 51%, transparent 55%);
+/* The pointer's light: a soft glow on the glass under the pointer and a brighter one on its rim. */
+#${LAYER_ID} > .aether-frost > .aether-glint,
+#${LAYER_ID} > .aether-frost > .aether-lamp > i {
+  position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; will-change: transform;
+  opacity: 0; transition: opacity 600ms ease;
 }
-@keyframes aether-glare-drift {
-  from { transform: translate3d(0, -7%, 0); filter: hue-rotate(-28deg); }
-  to { transform: translate3d(0, 7%, 0); filter: hue-rotate(28deg); }
+#${LAYER_ID} > .aether-frost > .aether-glint {
+  width: 460px; height: 460px; margin: -230px 0 0 -230px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp {
+  position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp > i {
+  width: 300px; height: 300px; margin: -150px 0 0 -150px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+#${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-glint,
+#${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-lamp > i { opacity: 1; }
+/* The drifting light: a broad glow with no edge to it, wider than the pane, that rolls down the glass
+   and rests out of sight; its copy inside the rim lights the edge where it crosses. */
+#${LAYER_ID} > .aether-frost > .aether-sheen,
+#${LAYER_ID} > .aether-frost > .aether-lamp > b {
+  position: absolute; left: -35%; top: -50%; width: 170%; height: 44%; opacity: 0; pointer-events: none;
+  transform: translate3d(0, 0, 0); will-change: transform, opacity;
+}
+#${LAYER_ID} > .aether-frost > .aether-sheen {
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--aether-film-b) min(100%, calc(var(--aether-sheen) * var(--aether-shine-k, 1))), transparent),
+    color-mix(in oklab, var(--aether-film-a) min(100%, calc(var(--aether-sheen) * 0.4 * var(--aether-shine-k, 1))), transparent) 55%,
+    transparent);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp > b {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+@keyframes aether-sheen {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  4% { opacity: 1; }
+  15% { opacity: 1; }
+  18%, 100% { transform: translate3d(0, 380%, 0); opacity: 0; }
 }
 @keyframes aether-edge-flow {
   from { transform: translate3d(0, -640px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
-@keyframes aether-glint {
-  0% { transform: translate3d(-30%, 0, 0); opacity: 0; }
-  2% { opacity: 1; }
-  12% { opacity: 1; }
-  15%, 100% { transform: translate3d(30%, 0, 0); opacity: 0; }
-}
-#${LAYER_ID}[data-glass-motion] {
-  --aether-glare-time: 19s;
-  --aether-edge-time: 16s;
-  --aether-glint-time: 14s;
-}
-#${LAYER_ID}[data-glass-motion='calm'] {
-  --aether-glare-time: 38s;
-  --aether-edge-time: 32s;
-  --aether-glint-time: 30s;
-}
-#${LAYER_ID}[data-glass-motion] > .aether-frost::before {
-  animation: aether-glare-drift var(--aether-glare-time) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
+#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; --aether-sheen-time: 17s; }
+#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; --aether-sheen-time: 34s; }
 #${LAYER_ID}[data-glass-motion] > .aether-frost::after {
   animation: aether-edge-flow var(--aether-edge-time) linear infinite;
 }
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-glint {
-  animation: aether-glint var(--aether-glint-time) cubic-bezier(0.37, 0, 0.63, 1) 3s infinite;
+#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-sheen,
+#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-lamp > b {
+  animation: aether-sheen var(--aether-sheen-time) cubic-bezier(0.45, 0, 0.35, 1) 4s infinite;
 }
-#${LAYER_ID}[data-paused] > .aether-frost::before,
 #${LAYER_ID}[data-paused] > .aether-frost::after,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-glint { animation-play-state: paused; }
+#${LAYER_ID}[data-paused] > .aether-frost > .aether-sheen,
+#${LAYER_ID}[data-paused] > .aether-frost > .aether-lamp > b { animation-play-state: paused; }
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
-   the workspace frame's rounded corners. The rails stay clear canvas. The glare, the glint and the
-   lit edge stay on the frost, under the panel's tint, a little brighter on dark themes to show
-   through it. The frost is there only while the redesign says its chat sidebar is docked at the
-   window's start and no page covers the chat (the same root gates its own artwork veil follows),
-   and it takes the sidebar's own width token (the user's sash width, else the default): around a
-   page such as Capabilities, which folds the sidebar away, the published main-pane edge lags a
-   change behind. Its outer corners follow the workspace frame's radius (the draft named it
-   --portal-panel-radius). */
+   the workspace frame's rounded corners. The rails stay clear canvas. The frost is there only while
+   the redesign says its chat sidebar is docked at the window's start and no page covers the chat,
+   and it takes the sidebar's own width token. The panel itself carries the rim and the sheen, so
+   they stay crisp over its tint; dark and light glass each take their own, from the theme's own
+   appearance, so a recolour that turns a theme dark turns its glass dark too. */
 :root[${GLASS_ATTR}][data-shell='portal'] {
   --portal-sidebar-panel-background: var(--aether-glass-tint);
   --artwork-panel-noise: var(--aether-glass-grain);
+  --aether-keep-base: 58%;
+  --aether-blur-base: 24px;
+  --aether-glass-lift: 1.3;
+  --aether-pane-bright: 1;
+  --aether-sheen: 38%;
+  --aether-rim-hi: color-mix(in oklab, var(--aether-film-b) min(100%, calc(30% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-mid: color-mix(in oklab, var(--aether-film-b) min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-lo: color-mix(in oklab, var(--aether-film-c) min(100%, calc(12% * var(--aether-shine-k, 1))), transparent);
+  --aether-pane-sheen: color-mix(in oklab, #fff min(100%, calc(4% * var(--aether-shine-k, 1))), transparent);
 }
-:root.dark[${GLASS_ATTR}][data-shell='portal'] {
-  --aether-glass-shine: 18%;
-  --aether-glass-rim: 70%;
+:root[${GLASS_ATTR}='calm'][data-shell='portal'] { --aether-keep-base: 72%; }
+:root[${GLASS_ATTR}='vivid'][data-shell='portal'] { --aether-keep-base: 44%; }
+:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] {
+  --aether-keep-base: 34%;
+  --aether-blur-base: 20px;
+  --aether-glass-lift: 1.3;
+  --aether-pane-bright: 1.02;
+  --aether-sheen: 42%;
+  --aether-rim-hi: color-mix(in oklab, #fff min(100%, calc(85% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-mid: color-mix(in oklab, #fff min(100%, calc(40% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-lo: color-mix(in oklab, #000 min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
+  --aether-pane-sheen: color-mix(in oklab, #fff min(100%, calc(22% * var(--aether-shine-k, 1))), transparent);
 }
-:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
+:root:not(.dark)[${GLASS_ATTR}='calm'][data-shell='portal'] { --aether-keep-base: 50%; }
+:root:not(.dark)[${GLASS_ATTR}='vivid'][data-shell='portal'] { --aether-keep-base: 20%; }
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost {
+  background: none;
+  -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift)) brightness(var(--aether-pane-bright));
+  backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift)) brightness(var(--aether-pane-bright));
+}
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost::after { display: none; }
 :root[data-shell='portal']:not([data-sessions-docked]) #${LAYER_ID} > .aether-frost,
 :root[data-shell='portal'][data-route-covered] #${LAYER_ID} > .aether-frost { display: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
@@ -330,52 +367,21 @@ const CSS = `
   border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
-:root[data-shell='portal'] #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
-:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
-  --aether-pane-glow: 16%;
-  --aether-pane-glint: 62%;
-  isolation: isolate;
-}
-:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
-  --aether-pane-glow: 9%;
-  --aether-pane-glint: 45%;
-}
-:root[${GLASS_ATTR}='calm'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 11%; }
-:root[${GLASS_ATTR}='vivid'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 22%; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar { isolation: isolate; }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before,
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
-  content: ''; position: absolute; z-index: -1; pointer-events: none; mix-blend-mode: plus-lighter;
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before {
-  inset: 0;
-  background:
-    var(--aether-glass-edge) right top / 1px 100% no-repeat,
-    linear-gradient(to left, color-mix(in oklab, var(--aether-film-a) var(--aether-pane-glow), transparent), transparent 40px),
-    radial-gradient(130% 50% at 0 0, color-mix(in oklab, var(--aether-film-b) var(--aether-pane-glow), transparent), transparent 72%),
-    radial-gradient(110% 38% at 100% 100%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glow) * 0.75), transparent), transparent 72%);
+  padding: 1px;
+  background: linear-gradient(162deg, var(--aether-rim-hi) 0, var(--aether-rim-mid) 16%, transparent 42%, transparent 72%, var(--aether-rim-lo) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
-  top: -25%; bottom: -25%; left: -100%; right: -100%; opacity: 0;
-  background: linear-gradient(112deg, transparent 41%,
-    color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.3), transparent) 45%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.55), transparent) 48%,
-    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 49.6%,
-    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 50.2%,
-    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-pane-glint) * 0.55), transparent) 51.8%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.25), transparent) 54.5%, transparent 57%,
-    transparent 59.5%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.35), transparent) 60.3%, transparent 61.2%);
+  background: linear-gradient(to bottom, var(--aether-pane-sheen), transparent 160px);
 }
-@keyframes aether-pane-glint {
-  0% { transform: translate3d(-36%, 0, 0); opacity: 0; }
-  1.5% { opacity: 1; }
-  10% { opacity: 1; }
-  12%, 100% { transform: translate3d(36%, 0, 0); opacity: 0; }
-}
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion]) .portal-sidebar::after {
-  animation: aether-pane-glint 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
-}
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion='calm']) .portal-sidebar::after { animation-duration: 26s; }
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-paused]) .portal-sidebar::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
@@ -435,9 +441,28 @@ class Backdrop {
     }
     this.onPointer = event => {
       surface.pointer(event.clientX, event.clientY)
+      this.light(event.clientX, event.clientY)
       this.pointerTarget = { x: event.clientX, y: event.clientY, at: performance.now() }
       if (this.pointerNow.x < 0) this.pointerNow = { x: event.clientX, y: event.clientY, s: 0, vx: 0, vy: 0 }
     }
+  }
+
+  light(x, y) {
+    this.lightAt = { x, y }
+    if (this.lightFrame || !this.lamps) return
+    this.lightFrame = requestAnimationFrame(() => {
+      this.lightFrame = 0
+      const at = this.lightAt
+      for (const lamp of this.lamps) {
+        const r = lamp.frost.getBoundingClientRect()
+        const lit = r.width > 20 && at.x > r.left - 64 && at.x < r.right + 64 && at.y > r.top - 64 && at.y < r.bottom + 64
+        lamp.frost.toggleAttribute('data-lit', lit)
+        if (!lit) continue
+        const move = `translate3d(${at.x - r.left}px, ${at.y - r.top}px, 0)`
+        lamp.glint.style.transform = move
+        lamp.dot.style.transform = move
+      }
+    })
   }
 
   /** Listeners and timers go through ctx so the plugin host retires them on unload. */
@@ -469,6 +494,11 @@ class Backdrop {
     const glassMotion = effectiveMotion(settings)
     if (glassMotion === 'still' || settings.quality === 'battery') this.layer.removeAttribute('data-glass-motion')
     else this.layer.setAttribute('data-glass-motion', glassMotion === 'calm' ? 'calm' : 'full')
+    const rootStyle = document.documentElement.style
+    for (const [name, key] of GLASS_DIALS) {
+      const value = settings[key]
+      rootStyle.setProperty(name, String(typeof value === 'number' && Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 1))
+    }
     this.onFocusChange()
     if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR)
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
@@ -498,14 +528,22 @@ class Backdrop {
       const veil = document.createElement('div')
       veil.className = 'aether-veil'
       this.layer.append(veil)
+      this.lamps = []
       for (const side of FROST_SIDES) {
         const frost = document.createElement('div')
         frost.className = 'aether-frost'
         frost.setAttribute('data-side', side)
         const glint = document.createElement('div')
         glint.className = 'aether-glint'
-        frost.append(glint)
+        const lamp = document.createElement('div')
+        lamp.className = 'aether-lamp'
+        const dot = document.createElement('i')
+        lamp.append(dot, document.createElement('b'))
+        const sheen = document.createElement('div')
+        sheen.className = 'aether-sheen'
+        frost.append(sheen, glint, lamp)
         this.layer.append(frost)
+        this.lamps.push({ frost, glint, dot })
         if (side === 'left') this.frostLeft = frost
       }
       document.body.prepend(this.layer)
@@ -694,6 +732,8 @@ class Backdrop {
 
   hide() {
     this.disposeScene()
+    if (this.lightFrame) cancelAnimationFrame(this.lightFrame)
+    this.lightFrame = 0
     if (this.layer) this.layer.remove()
     if (this.style) this.style.remove()
     if (this.offResize) this.offResize()
@@ -705,6 +745,7 @@ class Backdrop {
     surface.dispose()
     document.documentElement.removeAttribute(ATTR)
     document.documentElement.removeAttribute(GLASS_ATTR)
+    for (const [name] of GLASS_DIALS) document.documentElement.style.removeProperty(name)
     this.offResize = null
     this.offPointer = null
     this.offClick = null
