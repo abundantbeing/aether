@@ -586,19 +586,20 @@ float engine(vec2 p, float t) {
     float lat = asin(clamp(wy, -1.0, 1.0));
     float lon = atan(q.x, wz) + lon0;
     vec3 w3 = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
-    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.008;
+    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.003;
     vec2 e = earthAt(vec2(lon, lat) + jitter);
-    float land = smoothstep(0.3, 0.7, e.x);
+    float land = smoothstep(0.42, 0.58, e.x);
     float light = dot(n, L);
     float day = smoothstep(-0.08, 0.22, light);
-    float relief = fbm(w3.xz * 7.0 + w3.y * 4.0);
+    float relief = 0.55 * fbm(w3.xz * 7.0 + w3.y * 4.0) + 0.45 * fbm(w3.zx * 23.0 - w3.y * 11.0);
     float ice = smoothstep(1.12, 1.22, abs(lat));
     if (k > 0.5 && k < 1.5) ice = max(ice, smoothstep(0.88, 1.02, abs(lat)) * mix(0.55, 1.0, land));
     float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
-    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
-    float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
+    float shelf = smoothstep(0.02, 0.4, e.x) * (1.0 - land);
+    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.12;
+    float ground = mix(0.05 + 0.02 * noise(w3.xz * 14.0) + 0.05 * shelf, 0.24 + 0.34 * relief * relief + 0.14 * arid, land) + coast;
     ground = mix(ground, 0.72, ice);
-    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : 0.0);
+    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : -0.06);
     float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
     if (k > 1.5) {
       vec2 cy = vec2(w3.x - 0.25, w3.y - 0.52);
