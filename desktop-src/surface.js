@@ -120,10 +120,29 @@ class Ledge {
     const r = (this.frame || this.el).getBoundingClientRect()
     this.visible = r.width > 40 && r.bottom > 0 && r.top < window.innerHeight
     if (!this.visible) return
-    this.radius = Math.min(r.width / 4, this.radius)
-    this.left = r.left
-    this.top = r.top
-    if (Math.abs(r.width - this.width) > 0.5) this.resize(r.width)
+    const box = this.stacked(r)
+    this.radius = Math.min(box.width / 4, this.radius)
+    this.left = box.left
+    this.top = box.top
+    if (Math.abs(box.width - this.width) > 0.5) this.resize(box.width)
+  }
+
+  stacked(r) {
+    const box = { left: r.left, top: r.top, width: r.width }
+    let node = this.frame || this.el
+    for (let depth = 0; depth < 6 && node.parentElement; depth++) {
+      for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
+        const b = sib.getBoundingClientRect()
+        if (b.height < 3 || b.width < r.width * 0.5 || b.right < r.left || b.left > r.right) continue
+        if (b.bottom > box.top + 6 || b.bottom < box.top - 16 || b.height > window.innerHeight * 0.45) break
+        box.left = b.left
+        box.top = b.top
+        box.width = b.width
+      }
+      node = node.parentElement
+      if (node.getBoundingClientRect().width > r.width + 24) break
+    }
+    return box
   }
 
   resize(width) {
