@@ -66,6 +66,10 @@
       "label": "Snow and frost on the app",
       "desc": "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean."
     },
+    "chatSnow": {
+      "label": "Snow on the chat box for every theme",
+      "desc": "Lets snow fall and pile up on the chat box whatever theme is on. Each theme can still turn it off in Customise."
+    },
     "seasonal": {
       "label": "Seasonal weather",
       "desc": "From December to February, scenes that suit it get snow some days."
@@ -200,6 +204,7 @@
     "readable": "Readable as it is: nothing had to move.",
     "extras": "In this theme",
     "extraSnow": "Snow and frost",
+    "extraChatSnow": "Snow on the chat box",
     "extraWeather": "Weather",
     "extraReactions": "Reactions",
     "extraReactionsNote": "Reacts when you send, on tool calls and replies",

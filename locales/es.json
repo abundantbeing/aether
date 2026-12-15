@@ -66,6 +66,10 @@
       "label": "Nieve y escarcha en la app",
       "desc": "Nieve que se acumula en el cuadro de texto, escarcha en el cristal de la barra lateral y carámbanos bajo la barra de título, en los temas que los tienen. Haz clic en la nieve para tirarla, o pasa el dedo por encima para limpiarla."
     },
+    "chatSnow": {
+      "label": "Nieve en el cuadro de texto con cualquier tema",
+      "desc": "Hace que la nieve caiga y se acumule en el cuadro de texto sea cual sea el tema. Cada tema puede quitarla en Personalizar."
+    },
     "seasonal": {
       "label": "Tiempo de temporada",
       "desc": "De diciembre a febrero, las escenas a las que les va bien tienen nieve algunos días."
@@ -200,6 +204,7 @@
     "readable": "Legible tal cual: no hubo que ajustar nada.",
     "extras": "En este tema",
     "extraSnow": "Nieve y escarcha",
+    "extraChatSnow": "Nieve en el cuadro de texto",
     "extraWeather": "Clima",
     "extraReactions": "Reacciones",
     "extraReactionsNote": "Reacciona al enviar, a las llamadas a herramientas y a las respuestas",

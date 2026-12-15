@@ -110,6 +110,8 @@ function Extras({ base }) {
   const set = patch => updateThemeSettings(base.slug, patch)
   const weathers = allowedWeather(base.scene)
   const snowy = Boolean(base.scene.touches) || weathers.includes('snow')
+  const ownSnow = (base.scene.touches && base.scene.touches.chatbox_snow !== false) || weathers.includes('snow')
+  const chatSnow = typeof own.chatSnow === 'boolean' ? own.chatSnow : settings.chatSnowAll === true || (ownSnow && own.touches !== false && settings.touches !== false)
   return (
     <section className="ae-ed-sec">
       <div className="ae-ed-head">
@@ -118,6 +120,7 @@ function Extras({ base }) {
       </div>
       <div className="ae-ed-switches">
         {snowy ? <SwitchRow checked={own.touches !== false} label={tr('editor.extraSnow')} onChange={value => set({ touches: value })} /> : null}
+        <SwitchRow checked={chatSnow} label={tr('editor.extraChatSnow')} onChange={value => set({ chatSnow: value })} />
         {weathers.length > 1 ? <SwitchRow checked={own.weather !== false} label={tr('editor.extraWeather')} onChange={value => set({ weather: value })} /> : null}
         <SwitchRow
           checked={own.reactions !== false}

@@ -152,6 +152,12 @@ export function SettingsPage() {
           label={tr('settings.touches.label')}
           onChange={value => updateSettings({ touches: value })}
         />
+        <sdk.ToggleRow
+          checked={settings.chatSnowAll === true}
+          description={tr('settings.chatSnow.desc')}
+          label={tr('settings.chatSnow.label')}
+          onChange={value => updateSettings({ chatSnowAll: value })}
+        />
       </Section>
       <Section title={tr('settings.living.title')}>
         <PictureChoice

@@ -66,6 +66,10 @@
       "label": "Neige et givre sur l'app",
       "desc": "De la neige qui s'entasse sur la zone de saisie, du givre sur la vitre de la barre latérale et des stalactites sous la barre de titre, sur les thèmes qui en ont. Clique sur la neige pour la faire tomber, ou balaie-la pour l'effacer."
     },
+    "chatSnow": {
+      "label": "Neige sur la zone de saisie pour tous les thèmes",
+      "desc": "Fait tomber la neige et l'entasse sur la zone de saisie, quel que soit le thème. Chaque thème peut toujours la couper dans Personnaliser."
+    },
     "seasonal": {
       "label": "Météo de saison",
       "desc": "De décembre à février, les scènes qui s'y prêtent ont de la neige certains jours."
@@ -200,6 +204,7 @@
     "readable": "Lisible tel quel : rien n'a dû être ajusté.",
     "extras": "Dans ce thème",
     "extraSnow": "Neige et givre",
+    "extraChatSnow": "Neige sur la zone de saisie",
     "extraWeather": "Météo",
     "extraReactions": "Réactions",
     "extraReactionsNote": "Réagit à l'envoi, aux appels d'outils et aux réponses",

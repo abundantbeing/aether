@@ -66,6 +66,10 @@
       "label": "Schnee und Frost in der App",
       "desc": "Schnee, der sich auf dem Eingabefeld türmt, Frost auf dem Glas der Seitenleiste und Eiszapfen unter der Titelleiste, bei Themes, die sie haben. Klicke auf den Schnee, um ihn herunterzustoßen, oder wische darüber, um ihn wegzuwischen."
     },
+    "chatSnow": {
+      "label": "Schnee auf dem Eingabefeld bei jedem Theme",
+      "desc": "Lässt bei jedem Theme Schnee auf das Eingabefeld fallen und sich dort türmen. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
     "seasonal": {
       "label": "Wetter nach Jahreszeit",
       "desc": "Von Dezember bis Februar schneit es an manchen Tagen in Szenen, zu denen es passt."
@@ -200,6 +204,7 @@
     "readable": "So lesbar, wie es ist: Nichts musste verschoben werden.",
     "extras": "In diesem Theme",
     "extraSnow": "Schnee und Frost",
+    "extraChatSnow": "Schnee auf dem Eingabefeld",
     "extraWeather": "Wetter",
     "extraReactions": "Reaktionen",
     "extraReactionsNote": "Reagiert beim Senden, auf Werkzeugaufrufe und Antworten",
