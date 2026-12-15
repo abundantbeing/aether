@@ -158,7 +158,7 @@ export function SettingsPage() {
           bare
           group="living"
           ids={LIVING_CHOICES}
-          onChange={living => updateSettings({ living })}
+          onChange={living => updateSettings({ living, livingSet: true })}
           value={settings.living || 'off'}
         />
         <sdk.ToggleRow

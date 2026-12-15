@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS = {
   sidebarGlass: true, // frosted glass behind the side panels
   quality: 'balanced', // battery | balanced | high
   toast: true,
-  living: 'off',
+  living: 'reactive',
   touches: true,
   seasonal: true,
   schedule: null
@@ -69,7 +69,7 @@ export const LIVING = ['off', 'ambient', 'reactive']
 
 function readSettings(saved) {
   const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) }
-  if (!LIVING.includes(merged.living)) merged.living = 'off'
+  if (merged.livingSet !== true || !LIVING.includes(merged.living)) merged.living = DEFAULT_SETTINGS.living
   if (merged.pointerSet !== true) merged.pointer = false
   return merged
 }
