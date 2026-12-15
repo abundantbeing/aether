@@ -821,19 +821,24 @@ float sky(vec2 p, float t) {
 float massif(float x, float c, float h, float w) { return h * pow(max(0.0, 1.0 - abs(x - c) / w), 1.15); }
 float farRange(float x) { return -0.3 + 0.06 * ridge(x * 1.3 + 5.0, 4.0) + massif(x, 0.1, 0.08, 0.45); }
 float nearRange(float x) {
-  float m = max(max(massif(x, 0.42, 0.24, 0.44), massif(x, 0.9, 0.2, 0.36)), massif(x, -0.6, 0.2, 0.5));
-  return -0.36 + m + 0.03 * ridge(x * 3.4 + 2.0, 11.0) * (0.4 + m * 2.0) - 0.012 * ridge(x * 11.0, 3.0);
+  float m = max(max(massif(x, 0.42, 0.27, 0.4), massif(x, 0.9, 0.21, 0.34)), max(massif(x, -0.6, 0.22, 0.46), massif(x, 0.64, 0.15, 0.2)));
+  return -0.36 + m + 0.04 * ridge(x * 3.4 + 2.0, 11.0) * (0.3 + m * 2.4) + 0.016 * ridge(x * 9.0 + 1.3, 5.0) * (0.2 + m * 3.0) - 0.01 * ridge(x * 23.0, 3.0);
 }
 float land(vec2 p, float t, float glow) {
   float n = nearRange(p.x);
   if (p.y < n) {
-    float line = 0.035 + 0.07 * fbm(vec2(p.x * 9.0, 4.0)) * smoothstep(-0.25, -0.1, n) + 0.025 * noise(vec2(p.x * 70.0, p.y * 30.0));
     float slope = nearRange(p.x + 0.003) - nearRange(p.x - 0.003);
-    float lit = mix(0.55, 1.0, smoothstep(-0.002, 0.002, slope));
+    float gully = smoothstep(0.45, 0.75, noise(vec2(p.x * 52.0 + (n - p.y) * 30.0 * sign(slope), (n - p.y) * 5.0)));
+    float line = 0.035 + 0.07 * fbm(vec2(p.x * 9.0, 4.0)) * smoothstep(-0.25, -0.1, n) + 0.025 * noise(vec2(p.x * 70.0, p.y * 30.0)) + 0.07 * gully * smoothstep(-0.27, -0.15, n);
+    float lit = mix(0.35, 1.0, smoothstep(-0.002, 0.002, slope));
     float rock = smoothstep(0.62, 0.7, fbm(vec2(p.x * 28.0 + p.y * 10.0, p.y * 22.0)));
     float snow = smoothstep(-0.28, -0.21, n) * smoothstep(n - line - 0.012, n - line + 0.012, p.y) * (1.0 - 0.75 * rock);
     float rim = smoothstep(n - 0.12, n, p.y) * 0.05 * (0.5 + glow);
-    return 0.075 + 0.025 * fbm(p * 12.0) + rim + snow * (0.12 + lit * 0.34 + 0.2 * glow);
+    float tree = -0.335 + 0.01 * noise(vec2(p.x * 30.0, 2.0));
+    float tx = p.x * 110.0;
+    float th = 0.02 * (0.5 + 0.5 * hash(vec2(floor(tx), 7.0)));
+    if (p.y < tree + th * (1.0 - 2.0 * abs(fract(tx) - 0.5)) * step(0.25, hash(vec2(floor(tx), 8.0)))) return 0.03 + 0.03 * glow;
+    return 0.075 + 0.025 * fbm(p * 12.0) + rim + snow * (0.12 + lit * 0.36 + 0.22 * glow);
   }
   float f = farRange(p.x);
   if (p.y < f) {
