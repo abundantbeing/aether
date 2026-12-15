@@ -131,6 +131,22 @@ export function updateSettings(patch) {
   if (storage) storage.set(SETTINGS_KEY, next)
 }
 
+export function themeSettings(settings, slug) {
+  const own = (settings.perTheme && settings.perTheme[slug]) || {}
+  return {
+    ...settings,
+    touches: settings.touches !== false && own.touches !== false,
+    weather: own.weather !== false,
+    living: own.reactions === false && settings.living === 'reactive' ? 'ambient' : settings.living
+  }
+}
+
+export function updateThemeSettings(slug, patch) {
+  const all = { ...($settings.get().perTheme || {}) }
+  all[slug] = { ...(all[slug] || {}), ...patch }
+  updateSettings({ perTheme: all })
+}
+
 export function rememberRecords(records) {
   const next = { ...$saved.get() }
   let changed = false

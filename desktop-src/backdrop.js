@@ -22,7 +22,7 @@
 import { cssFallback, SceneRenderer, svgDataUrl, svgLooksSafe } from './renderer.js'
 import { makeLoop } from './loop.js'
 import { CLICK_SLOTS, modeIndex } from './pointer.js'
-import { effectiveMotion, QUALITY } from './state.js'
+import { effectiveMotion, QUALITY, themeSettings } from './state.js'
 import { readClock } from './clock.js'
 import { life } from './life.js'
 import { surface } from './surface.js'
@@ -368,7 +368,8 @@ class Backdrop {
     surface.attach(ctx)
   }
 
-  show(record, settings) {
+  show(record, all) {
+    const settings = themeSettings(all, record.slug)
     const key = `${record.slug}:${record.updated_at}:${JSON.stringify(settings)}`
     if (key === this.key && this.layer) return
     const sceneChanged = !this.record || this.record.slug !== record.slug || this.record.updated_at !== record.updated_at
@@ -395,7 +396,7 @@ class Backdrop {
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : 'balanced')
     this.clock = readClock()
     this.clockAt = performance.now()
-    this.weather = settings.living === 'off' ? 'clear' : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false)
+    this.weather = settings.living === 'off' || !settings.weather ? 'clear' : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false)
     surface.configure(record, settings, this.weather)
     if (sceneChanged || !this.scene) this.buildScene(record.scene)
     this.mode = modeIndex(settings, record.scene.engine)
