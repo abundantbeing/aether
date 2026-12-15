@@ -242,7 +242,7 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
         "glass": {"tint": 0.6, "focus": 0.2},
         "weather": {"default": "snow", "density": 0.05},
-        "touches": {"chatbox_snow": True, "garland": True, "snow_color": "#fffaf0"},
+        "touches": {"chatbox_snow": True, "frost": True, "garland": True, "snow_color": "#fffaf0"},
         "schedule_hint": "evening",
     },
     {
@@ -254,7 +254,7 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
         "glass": {"tint": 0.6, "focus": 0.2},
         "weather": {"default": "clear"},
-        "touches": {"chatbox_snow": True, "snow_color": "#ffffff"},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#ffffff"},
         "schedule_hint": "night",
     },
     {

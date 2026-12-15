@@ -3285,7 +3285,7 @@ export const PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": true,
         "snow_color": "#fffaf0"
@@ -3440,7 +3440,7 @@ export const PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": false,
         "snow_color": "#ffffff"
