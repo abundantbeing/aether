@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
@@ -68,16 +68,29 @@ function ThemeThumb({ name, list, catalog }) {
 function ThemeGrid({ label, value, onChange, list, catalog }) {
   const tr = useT()
   const [open, setOpen] = useState(false)
-  const choices = [{ name: '', label: tr('schedule.keep') }, ...list]
+  const trigger = useRef(null)
+  const choices = [...list.filter(t => catalog[t.name]), { name: '', label: tr('schedule.keep') }, ...list.filter(t => !catalog[t.name])]
+  const onBlur = event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }
+  const onKeyDown = event => {
+    if (event.key !== 'Escape' || !open) return
+    event.preventDefault()
+    event.stopPropagation()
+    setOpen(false)
+    if (trigger.current) trigger.current.focus()
+  }
   return (
-    <div className="ae-tpick">
-      <button aria-expanded={open} aria-label={label} className="ae-tcurrent" onClick={() => setOpen(!open)} type="button">
-        <ThemeThumb catalog={catalog} list={list} name={value} />
+    <div className="ae-tpick" onBlur={onBlur} onKeyDown={onKeyDown}>
+      <button aria-expanded={open} aria-label={label} className="ae-tcurrent" onClick={() => setOpen(!open)} ref={trigger} type="button">
+        <span className="ae-tmini">
+          <ThemeThumb catalog={catalog} list={list} name={value} />
+        </span>
         <span className="ae-tname">{themeLabel(value, list, tr)}</span>
         <sdk.Codicon name={open ? 'chevron-up' : 'chevron-down'} />
       </button>
       {open ? (
-        <div aria-label={label} className="ae-tgrid" role="radiogroup">
+        <div aria-label={label} className="ae-tgrid" role="radiogroup" tabIndex={-1}>
           {choices.map(t => (
             <button
               aria-checked={(value || '') === t.name}

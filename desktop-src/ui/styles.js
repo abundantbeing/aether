@@ -181,14 +181,15 @@ export const CSS = `
 .ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 0.8125rem; color: var(--ui-text-secondary); }
 .ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
-.ae-tpick { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.ae-tcurrent { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 10px 5px 5px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
+.ae-tpick { display: contents; }
+.ae-tcurrent { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding: 4px 10px 4px 4px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
   background: var(--ui-bg-quinary, transparent); color: var(--ui-text-primary); font: inherit; font-size: 0.8125rem; text-align: start; cursor: pointer; }
 .ae-tcurrent:hover { background: var(--chrome-action-hover, var(--ui-bg-quaternary)); }
 .ae-tcurrent:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-.ae-tcurrent > .ae-tthumb { width: 64px; flex: none; }
+.ae-tmini { width: 48px; flex: none; }
+.ae-tmini > .ae-tthumb { width: 100%; border-radius: 5px; }
 .ae-tcurrent > .ae-tname { flex: 1; min-width: 0; }
-.ae-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+.ae-tgrid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; outline: none; }
 .ae-tcard { min-width: 0; }
 .ae-tthumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--ui-bg-quaternary);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
@@ -201,7 +202,7 @@ export const CSS = `
 .ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
 .ae-time { min-width: 0; color-scheme: light dark; }
-@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
+@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-tcurrent { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
 .ae-ed-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
