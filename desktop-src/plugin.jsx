@@ -183,6 +183,9 @@ export default {
 
     ctx.register({ id: 'backdrop-host', area: sdk.TITLEBAR_AREAS.center, render: () => <BackdropHost /> })
     ctx.register({ id: 'page', area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => <Gallery /> })
+    if (typeof sdk.SIDEBAR_NAV_AREA === 'string') {
+      ctx.register({ id: 'nav', area: sdk.SIDEBAR_NAV_AREA, data: { codicon: 'paintcan', label: 'Aether', path: ROUTE } })
+    }
     let unPalette = ctx.registerMany(paletteCommands())
     ctx.onDispose(onLocaleChange(() => {
       if (typeof unPalette === 'function') unPalette()
