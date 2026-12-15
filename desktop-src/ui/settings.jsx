@@ -49,7 +49,7 @@ function PointerSelect() {
   const tr = useT()
   const settings = sdk.useValue($settings)
   const choice = pointerChoice(settings)
-  const pick = id => updateSettings({ pointer: id !== 'off', pointerMode: id === 'off' ? settings.pointerMode || 'auto' : id })
+  const pick = id => updateSettings({ pointer: id !== 'off', pointerSet: true, pointerMode: id === 'off' ? settings.pointerMode || 'auto' : id })
   if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
     return (
       <sdk.Select onValueChange={pick} value={choice}>

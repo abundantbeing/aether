@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS = {
   motion: 'full', // full | calm | still
   followReducedMotion: true,
   pauseUnfocused: false,
-  pointer: true, // false keeps meaning Off (older saves)
+  pointer: false, // false keeps meaning Off (older saves)
   pointerMode: 'auto', // auto | lens | ripples | well | repel | wind | off: how the scene reacts to the pointer
   strength: 'balanced', // calm | balanced | vivid: how much the glass veil covers the scene
   sidebarGlass: true, // frosted glass behind the side panels
@@ -70,6 +70,7 @@ export const LIVING = ['off', 'ambient', 'reactive']
 function readSettings(saved) {
   const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) }
   if (!LIVING.includes(merged.living)) merged.living = 'off'
+  if (merged.pointerSet !== true) merged.pointer = false
   return merged
 }
 
