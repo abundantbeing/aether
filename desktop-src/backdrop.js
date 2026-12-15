@@ -198,7 +198,11 @@ const CSS = `
   backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
+:root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost, #${LAYER_ID}[data-frost] > .aether-frost { display: block; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
 /* The glare's bands, on a sheet taller than the pane so they can slide along it. */
@@ -283,7 +287,7 @@ const CSS = `
   --aether-glass-shine: 18%;
   --aether-glass-rim: 70%;
 }
-:root[data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
 :root[data-shell='portal']:not([data-sessions-docked]) #${LAYER_ID} > .aether-frost,
 :root[data-shell='portal'][data-route-covered] #${LAYER_ID} > .aether-frost { display: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {

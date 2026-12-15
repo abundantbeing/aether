@@ -195,6 +195,7 @@ class Surface {
 
   mount(layer, before, frostEl) {
     this.frostEl = frostEl
+    this.layer = layer
     if (this.canvas && this.canvas.isConnected) return
     this.canvas = document.createElement('canvas')
     this.canvas.className = 'aether-surface'
@@ -213,6 +214,7 @@ class Surface {
     if (this.moving || !this.ctx) return
     this.ctx.setTimeout(() => {
       this.step(0)
+      if (this.frost) this.frost.v.set(this.frost.target)
       this.draw()
     }, 60)
   }
@@ -231,6 +233,7 @@ class Surface {
     this.quality = settings.quality || 'balanced'
     this.reactive = settings.living === 'reactive'
     if (this.canvas) this.canvas.style.display = touches ? '' : 'none'
+    if (this.layer) this.layer.toggleAttribute('data-frost', Boolean(touches && touches.frost))
     if (changed) {
       this.particles = []
       this.frost = null
