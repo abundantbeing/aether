@@ -83,7 +83,7 @@ Screenshots show the actual plugin in Hermes Desktop on Windows, with a real mod
 | Pocket Winter | Snow in four shades of handheld green, pines and a low moon |
 | Evergreen Folio | A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal |
 
-The winter themes sit in their own section of the gallery. With Living scenes on, each one dresses the app as well as the backdrop.
+The winter themes sit in their own section of the gallery. Each one dresses the app as well as the backdrop, with or without Living scenes. **Snow and frost on the app** in Settings turns it off.
 
 - **Snow on the chat box.** It is already piled up when the theme comes on, shaped to the box's rounded corners, and tops itself up from the flakes that land on it. Click it to knock some off, or swipe across it to wipe it clean. Sending a message shakes a little loose. It takes the theme's own colours, shaded on light themes so it never turns into a line.
 - **Frost, icicles and a garland.** Frost creeps over the sidebar glass and clears where your pointer passes. Icicles hang under the title bar and drip now and then. On Saturnalia a garland of lights hangs in swags across the top of the chat and chases while Hermes thinks.
