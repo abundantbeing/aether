@@ -373,6 +373,8 @@ class Surface {
   step(dt) {
     if (!this.active()) return
     const now = performance.now()
+    const away = this.moving && this.steppedAt ? Math.min(3600, Math.max(0, (now - this.steppedAt) / 1000 - dt)) : 0
+    this.steppedAt = this.moving ? now : 0
     if (now - (this.measuredAt || 0) > 1000) this.measure()
     if (this.cue().send > 0.97 && !this.sent) {
       this.sent = true
@@ -387,16 +389,16 @@ class Surface {
         ledge.started = true
         if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40)
       }
-      this.stepLedge(ledge, dt)
+      this.stepLedge(ledge, dt, away > 1 ? away : 0)
     }
     this.stepParticles(dt)
-    this.stepFrost(dt)
-    this.stepIcicles(dt, now)
+    this.stepFrost(away > 1 ? dt + away : dt)
+    this.stepIcicles(away > 1 ? dt + away : dt, now)
   }
 
-  stepLedge(ledge, dt) {
+  stepLedge(ledge, dt, away = 0) {
     if (!this.touches.chatbox) return
-    const grow = this.moving ? dt / FILL_SECONDS : 0
+    const grow = this.moving ? (dt + away) / FILL_SECONDS : 0
     const h = ledge.h
     const pend = ledge.pend
     const cap = ledge.cap
