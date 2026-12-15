@@ -488,15 +488,19 @@ class Surface {
     const cs = 6
     const cols = Math.ceil(rect.width / cs)
     const rows = Math.ceil(rect.height / cs)
-    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows) }
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows) }
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const x = i / cols
         const y = j / rows
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1)
-        f.target[j * cols + i] = Math.min(1, Math.max(0, fbm(i * 0.35, j * 0.35) * 0.9 + 0.35 - edge * 2.6))
+        const grain = fbm(i * 0.35, j * 0.35) * 0.9 + 0.35
+        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6))
+        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05))
       }
     }
+    f.age = 0
+    f.tint = this.colours && this.colours.light ? [196, 212, 236] : [255, 255, 255]
     if (this.touches.full) f.v.set(f.target.map(t => t * 0.85))
     f.mask = document.createElement('canvas')
     f.mask.width = cols
@@ -508,7 +512,7 @@ class Surface {
     f.tex.width = f.tmp.width = Math.ceil(rect.width)
     f.tex.height = f.tmp.height = Math.ceil(rect.height)
     const tc = f.tex.getContext('2d')
-    tc.strokeStyle = 'rgba(255,255,255,0.9)'
+    tc.strokeStyle = this.colours && this.colours.light ? 'rgba(92,116,156,0.9)' : 'rgba(255,255,255,0.9)'
     tc.lineWidth = 1
     const fern = (x, y, a, len, depth) => {
       if (depth > 5 || len < 3) return
@@ -556,8 +560,10 @@ class Surface {
     const keep = 1 - 0.7 * typing
     const up = Math.min(1, dt * 0.29)
     const down = Math.min(1, dt * 1.4)
+    fr.age += dt
+    const reach = Math.min(1, fr.age / 90)
     for (let i = 0; i < fr.v.length; i++) {
-      const target = fr.target[i] * keep
+      const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep
       fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down)
     }
   }
@@ -712,7 +718,9 @@ class Surface {
     let any = 0
     for (let i = 0; i < f.v.length; i++) {
       const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255)
-      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255
+      d[i * 4] = f.tint[0]
+      d[i * 4 + 1] = f.tint[1]
+      d[i * 4 + 2] = f.tint[2]
       d[i * 4 + 3] = a
       any |= a
     }
@@ -722,7 +730,7 @@ class Surface {
     tc.globalCompositeOperation = 'source-over'
     tc.clearRect(0, 0, f.tmp.width, f.tmp.height)
     tc.imageSmoothingEnabled = true
-    tc.globalAlpha = 0.55
+    tc.globalAlpha = this.colours.light ? 0.7 : 0.6
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
     tc.globalAlpha = 1
     tc.drawImage(f.tex, 0, 0)
