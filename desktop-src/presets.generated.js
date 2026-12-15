@@ -3598,10 +3598,10 @@ export const PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": false,
-        "snow_color": "#9bbc0f"
+        "snow_color": "#f2f8e4"
       }
     },
     "order": 24,

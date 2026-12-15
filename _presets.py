@@ -266,7 +266,7 @@ WINTER_SPECS: List[Dict[str, Any]] = [
         "finish": {"style": "pixel", "pixel": 5},
         "glass": {"tint": 0.55, "focus": 0.18},
         "weather": {"default": "snow", "density": 0.1},
-        "touches": {"chatbox_snow": True, "snow_color": "#9bbc0f"},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#f2f8e4"},
         "font": "jetbrains-mono",
     },
     {
