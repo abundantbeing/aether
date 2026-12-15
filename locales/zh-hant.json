@@ -194,7 +194,7 @@
   "editor": {
     "title": "自訂：{name}",
     "desc": "可以變更任何顏色或效果。Aether 會讓文字在動態場景上保持易讀，並告訴你它調整了什麼。",
-    "needsAgent": "儲存需要此設定檔啟用 Aether 的代理程式部分（Hermes Market 或功能，然後外掛程式，Aether）。開啟後即可編輯和儲存。",
+    "needsAgent": "儲存需要此設定檔啟用 Aether 的代理程式部分（Hermes Market 或功能，然後外掛程式，Aether）。現在就可以試用顏色；開啟後即可儲存。",
     "checkFailed": "無法檢查這些顏色。",
     "saveFailed": "無法儲存主題。",
     "readable": "目前就很好閱讀：不需要調整。",

@@ -194,7 +194,7 @@
   "editor": {
     "title": "自定义：{name}",
     "desc": "可以更改任何颜色或效果。Aether 会让文字在动态场景上保持可读，并告诉你它调整了什么。",
-    "needsAgent": "保存需要此配置文件启用 Aether 的智能体部分（Hermes Market 或能力，然后插件，Aether）。开启后即可编辑和保存。",
+    "needsAgent": "保存需要此配置文件启用 Aether 的智能体部分（Hermes Market 或能力，然后插件，Aether）。现在就可以试用颜色；开启后即可保存。",
     "checkFailed": "无法检查这些颜色。",
     "saveFailed": "无法保存主题。",
     "readable": "现在就很好读：无需调整。",

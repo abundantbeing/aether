@@ -194,7 +194,7 @@
   "editor": {
     "title": "Customise: {name}",
     "desc": "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move.",
-    "needsAgent": "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save.",
+    "needsAgent": "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). You can try colours now; turn it on to save.",
     "checkFailed": "These colours could not be checked.",
     "saveFailed": "The theme could not be saved.",
     "readable": "Readable as it is: nothing had to move.",

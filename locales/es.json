@@ -194,7 +194,7 @@
   "editor": {
     "title": "Personalizar: {name}",
     "desc": "Cambia cualquier color o el acabado. Aether mantiene el texto legible sobre la escena en movimiento y te dice qué tuvo que ajustar.",
-    "needsAgent": "Para guardar hace falta la mitad de agente de Aether en este perfil (Hermes Market o Capacidades, luego Plugins, Aether). Actívala para editar y guardar.",
+    "needsAgent": "Para guardar hace falta la mitad de agente de Aether en este perfil (Hermes Market o Capacidades, luego Plugins, Aether). Ya puedes probar colores; actívala para guardar.",
     "checkFailed": "No se pudieron comprobar estos colores.",
     "saveFailed": "No se pudo guardar el tema.",
     "readable": "Legible tal cual: no hubo que ajustar nada.",

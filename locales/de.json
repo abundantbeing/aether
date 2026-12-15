@@ -194,7 +194,7 @@
   "editor": {
     "title": "Anpassen: {name}",
     "desc": "Ändere jede Farbe oder die Oberfläche. Aether hält Text über der bewegten Szene lesbar und sagt dir, was es dafür verschieben musste.",
-    "needsAgent": "Zum Speichern braucht dieses Profil die Agenten-Hälfte von Aether (Hermes Market oder Fähigkeiten, dann Plugins, Aether). Schalte sie ein, um zu bearbeiten und zu speichern.",
+    "needsAgent": "Zum Speichern braucht dieses Profil die Agenten-Hälfte von Aether (Hermes Market oder Fähigkeiten, dann Plugins, Aether). Farben kannst du schon ausprobieren; zum Speichern schalte sie ein.",
     "checkFailed": "Diese Farben konnten nicht geprüft werden.",
     "saveFailed": "Das Theme konnte nicht gespeichert werden.",
     "readable": "So lesbar, wie es ist: Nichts musste verschoben werden.",

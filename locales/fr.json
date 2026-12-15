@@ -194,7 +194,7 @@
   "editor": {
     "title": "Personnaliser : {name}",
     "desc": "Change n'importe quelle couleur ou la finition. Aether garde le texte lisible sur la scène animée et te dit ce qu'il a dû ajuster.",
-    "needsAgent": "L'enregistrement nécessite la moitié agent d'Aether sur ce profil (Hermes Market ou Capacités, puis Plugins, Aether). Active-la pour modifier et enregistrer.",
+    "needsAgent": "L'enregistrement nécessite la moitié agent d'Aether sur ce profil (Hermes Market ou Capacités, puis Plugins, Aether). Tu peux déjà essayer des couleurs ; active-la pour enregistrer.",
     "checkFailed": "Ces couleurs n'ont pas pu être vérifiées.",
     "saveFailed": "Le thème n'a pas pu être enregistré.",
     "readable": "Lisible tel quel : rien n'a dû être ajusté.",

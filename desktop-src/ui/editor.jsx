@@ -179,7 +179,7 @@ function Editor({ base }) {
     return out
   }, [base, colours, name, textChosen, finish, finishChanged])
   const key = JSON.stringify(params)
-  const readOnly = status === 'unavailable' || agent === false
+  const offline = status === 'unavailable' || agent === false
 
   useEffect(() => {
     if (agent === false) {
@@ -261,9 +261,7 @@ function Editor({ base }) {
   const notes = (fresh && result.notes) || []
   const changed = coloursChanged || finishChanged || label !== null
   const updating = Boolean(fresh && result.replaces)
-  const banner = readOnly
-    ? tr('editor.needsAgent')
-    : null
+  const banner = offline ? tr('editor.needsAgent') : null
 
   return (
     <sdk.DialogContent banner={banner} bannerTone="warn" fitContent>
@@ -276,8 +274,8 @@ function Editor({ base }) {
       </sdk.DialogHeader>
       <div className="ae-ed">
         <div className="ae-ed-side">
-          <ScenePreview animate={!readOnly} record={draft} />
-          <FinishPicker disabled={readOnly} finish={finish} onChange={setFinish} start={startFinish} />
+          <ScenePreview animate record={draft} />
+          <FinishPicker finish={finish} onChange={setFinish} start={startFinish} />
           <div aria-live="polite" className="ae-ed-notes">
             {harmony ? (
               <div className="ae-ed-note" data-tone="quiet">
@@ -298,7 +296,7 @@ function Editor({ base }) {
               <div className="ae-ed-note" data-tone="ok">
                 {tr('editor.readable')}
               </div>
-            ) : status === 'checking' && !readOnly ? (
+            ) : status === 'checking' && !offline ? (
               <div className="ae-ed-note" data-tone="quiet">
                 {tr('editor.checking')}
               </div>
@@ -308,11 +306,10 @@ function Editor({ base }) {
         <div className="ae-ed-fields">
           <label className="ae-ed-name">
             <span className="ae-ed-legend">{tr('editor.name')}</span>
-            <sdk.Input disabled={readOnly} maxLength={40} onChange={event => setLabel(event.target.value)} value={name} />
+            <sdk.Input maxLength={40} onChange={event => setLabel(event.target.value)} value={name} />
           </label>
           <sdk.Button
             className="ae-ed-roll"
-            disabled={readOnly}
             onClick={randomize}
             size="sm"
             title={tr('editor.rollTitle', { name: base.label })}
@@ -320,12 +317,11 @@ function Editor({ base }) {
           >
             <sdk.Codicon name="sparkle" /> {tr('editor.roll')}
           </sdk.Button>
-          <fieldset className="ae-ed-group" disabled={readOnly}>
+          <fieldset className="ae-ed-group">
             <legend className="ae-ed-legend">{tr('editor.theme')}</legend>
-            <Swatch disabled={readOnly} label={tr('editor.background')} onChange={hex => set({ background: hex })} value={colours.background} />
-            <Swatch disabled={readOnly} label={tr('editor.accent')} onChange={hex => set({ accent: hex })} value={colours.accent} />
+            <Swatch label={tr('editor.background')} onChange={hex => set({ background: hex })} value={colours.background} />
+            <Swatch label={tr('editor.accent')} onChange={hex => set({ accent: hex })} value={colours.accent} />
             <Swatch
-              disabled={readOnly}
               label={tr(textChosen ? 'editor.text' : 'editor.textAuto')}
               onChange={hex => {
                 setTextChosen(true)
@@ -334,11 +330,10 @@ function Editor({ base }) {
               value={(fresh && fresh.theme.colors.foreground) || colours.foreground}
             />
           </fieldset>
-          <fieldset className="ae-ed-group" disabled={readOnly}>
+          <fieldset className="ae-ed-group">
             <legend className="ae-ed-legend">{tr('editor.scene')}</legend>
             {colours.stops.map((stop, i) => (
               <Swatch
-                disabled={readOnly}
                 key={i}
                 label={tr('editor.sceneColour', { n: i + 1 })}
                 onChange={hex => setStop(i, hex)}
@@ -347,7 +342,7 @@ function Editor({ base }) {
               />
             ))}
             {colours.stops.length < MAX_STOPS ? (
-              <sdk.Button disabled={readOnly} onClick={addStop} size="sm" variant="ghost">
+              <sdk.Button onClick={addStop} size="sm" variant="ghost">
                 <sdk.Codicon name="add" /> {tr('editor.addScene')}
               </sdk.Button>
             ) : null}
@@ -355,13 +350,13 @@ function Editor({ base }) {
         </div>
       </div>
       <sdk.DialogFooter>
-        <sdk.Button disabled={readOnly || !changed} onClick={reset} variant="ghost">
+        <sdk.Button disabled={!changed} onClick={reset} variant="ghost">
           {tr('editor.reset')}
         </sdk.Button>
         <sdk.Button onClick={() => closeEditor()} variant="secondary">
           {tr('common.cancel')}
         </sdk.Button>
-        <sdk.Button disabled={readOnly || status === 'saving' || status === 'error'} onClick={save}>
+        <sdk.Button disabled={offline || status === 'saving' || status === 'error'} onClick={save}>
           {tr(status === 'saving' ? 'editor.saving' : updating ? 'editor.update' : 'editor.save')}
         </sdk.Button>
       </sdk.DialogFooter>
