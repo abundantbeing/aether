@@ -66,8 +66,9 @@ class ScheduleEngine {
   onTheme(name) {
     if (!name) return
     if (this.applying) {
-      if (name === this.applying || performance.now() > this.applyingSince + 5000) this.applying = ''
-      return
+      const mine = sameTheme(name, this.applying)
+      if (mine || performance.now() > this.applyingSince + 5000) this.applying = ''
+      if (mine) return
     }
     if (performance.now() < this.quietUntil) return
     const now = scheduleNow()
