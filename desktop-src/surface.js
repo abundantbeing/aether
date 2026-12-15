@@ -252,15 +252,25 @@ class Surface {
     this.canvas.width = Math.round(this.w * this.dpr)
     this.canvas.height = Math.round(this.h * this.dpr)
     this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
-    const style = getComputedStyle(this.canvas)
-    const px = name => parseFloat(style.getPropertyValue(name)) || 0
-    this.bandTop = px('--titlebar-band-height')
-    this.paneLeft = px('--workspace-left')
-    this.paneRight = this.w - px('--workspace-right')
+    this.measure()
     this.frost = null
     this.icicles = []
     this.dirty = true
     this.settle()
+  }
+
+  measure() {
+    const style = getComputedStyle(this.canvas)
+    const px = name => parseFloat(style.getPropertyValue(name)) || 0
+    const side = this.frostRect()
+    const left = Math.max(side ? side.right : 0, px('--global-nav-width'), side ? 0 : px('--workspace-left'))
+    const right = this.w
+    this.measuredAt = performance.now()
+    this.bandTop = px('--titlebar-band-height')
+    if (Math.abs(left - this.paneLeft) < 2 && Math.abs(right - this.paneRight) < 2) return
+    this.paneLeft = left
+    this.paneRight = right
+    this.icicles = []
   }
 
   cue() {
@@ -360,6 +370,7 @@ class Surface {
   step(dt) {
     if (!this.active()) return
     const now = performance.now()
+    if (now - (this.measuredAt || 0) > 1000) this.measure()
     if (this.cue().send > 0.97 && !this.sent) {
       this.sent = true
       this.react('send', life.origin)
