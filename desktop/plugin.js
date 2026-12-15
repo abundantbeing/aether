@@ -2,7 +2,7 @@
 import * as sdk from "@hermes/plugin-sdk";
 
 // desktop-src/plugin.jsx
-import { useEffect as useEffect6 } from "react";
+import { useEffect as useEffect7 } from "react";
 
 // desktop-src/pointer.js
 var POINTER_MODES = [
@@ -1328,15 +1328,34 @@ float curtains(vec2 p, float t, float amp, float wave) {
   }
   return v * amp * 0.58;
 }
-float pine(vec2 p, float base, float n, float seed) {
-  float cell = floor(p.x * n);
-  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
-  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
-  if (p.y < base || p.y > base + ht) return -1.0;
-  float w = (base + ht - p.y) * 0.36;
-  float dx = abs(p.x - cx);
-  if (dx > w) return -1.0;
-  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+float pinesGround(float x, float aurora, float t) {
+  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+}
+float firWidth(float y, float ht) {
+  float u = clamp(y / ht, 0.0, 1.0);
+  return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
+}
+float fir(vec2 p, float n, float seed, float aurora, float t) {
+  float c0 = floor(p.x * n);
+  float res = -1.0;
+  for (int k = -1; k <= 1; k++) {
+    float cell = c0 + float(k);
+    float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.45 / n;
+    float ht = 0.08 + 0.1 * hash(vec2(cell, seed + 2.0));
+    float y = p.y - pinesGround(cx, aurora, t);
+    float dx = abs(p.x - cx);
+    if (y < -0.012 || y > ht) continue;
+    if (y < 0.012) {
+      if (dx < max(0.005, ht * 0.045)) res = max(res, 0.0);
+      continue;
+    }
+    float yy = y - 0.012;
+    float hh = ht - 0.012;
+    if (dx > firWidth(yy, hh)) continue;
+    float band = max(0.011, hh * 0.07);
+    res = max(res, yy + band > hh || dx > firWidth(yy + band, hh) ? 1.0 : 0.0);
+  }
+  return res;
 }
 float engine(vec2 p, float t) {
   float aurora = step(0.35, u_density);
@@ -1344,7 +1363,7 @@ float engine(vec2 p, float t) {
   float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
   float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
   float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
-  float ground = -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(p.x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+  float ground = pinesGround(p.x, aurora, t);
   if (aurora > 0.5) {
     if (p.y > ground) v += curtains(p, t, amp, wave);
     else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
@@ -1359,7 +1378,7 @@ float engine(vec2 p, float t) {
       if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
     }
   }
-  float tree = pine(p, ground - 0.01, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora));
+  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora, t);
   if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
   return clamp(v, 0.0, 1.0);
 }`,
@@ -1563,12 +1582,13 @@ float engine(vec2 p, float t) {
   float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0);
   float flash = 0.0;
   float fx = 0.0;
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 2; k++) {
     float fk = float(k);
-    float per = 3.4 + 0.6 * fk;
-    float ph = t / per + fk * 0.37;
+    float per = 15.0 + 8.0 * fk;
+    float ph = t / per + fk * 0.43;
     float cyc = floor(ph);
     float age = fract(ph) * per - 0.8;
+    if (hash(vec2(cyc, fk + 23.0)) < 0.3) continue;
     vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.08 + 0.22 * hash(vec2(cyc, fk + 5.0)));
     float kind = floor(hash(vec2(cyc, fk + 11.0)) * 3.0);
     float tint = hash(vec2(cyc, fk + 13.0)) < 0.5 ? 0.75 : (hash(vec2(cyc, fk + 17.0)) < 0.5 ? 0.5 : 1.0);
@@ -1586,6 +1606,10 @@ float engine(vec2 p, float t) {
       fx = max(fx, shell(p, at, a - 0.6, 1.05, 30.0, 0.0, 1.0, 51.0));
       flash = max(flash, 1.0 - (a - 0.6) / 0.35);
     }
+    vec2 at2 = vec2(at.x + 0.32, 0.12);
+    float a2 = a - 0.35;
+    if (a2 > 0.0 && a2 < 0.6) fx = max(fx, rocket(p, at2, a2 / 0.6, t, 4.0));
+    if (a2 >= 0.6) fx = max(fx, shell(p, at2, a2 - 0.6, 0.6, 22.0, 1.0, 0.75, 53.0));
   }
   if (N_TOOL > 0.0) fx = max(fx, shell(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.4, 28.0, 2.0, 0.5, 61.0));
   if (N_DONE > 0.0) {
@@ -5590,7 +5614,7 @@ var PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": true,
         "snow_color": "#fffaf0"
@@ -5745,7 +5769,7 @@ var PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": false,
         "snow_color": "#ffffff"
@@ -6240,6 +6264,8 @@ function themeSettings(settings, slug) {
   return {
     ...settings,
     touches: settings.touches !== false && own.touches !== false,
+    chatSnow: typeof own.chatSnow === "boolean" ? own.chatSnow : settings.chatSnowAll === true ? true : null,
+    frost: typeof own.frost === "boolean" ? own.frost : settings.frostAll === true ? true : null,
     weather: own.weather !== false,
     living: own.reactions === false && settings.living === "reactive" ? "ambient" : settings.living
   };
@@ -6363,12 +6389,16 @@ var Life = class {
     this.target = { think: 0, stream: 0 };
     this.toolAt = 0;
     this.origin = null;
+    this.sends = 0;
   }
   pulse(name, origin) {
     if (!(name in FADE)) return;
     this.value[name] = 1;
     if (origin) this.origin = origin;
-    if (name === "send") this.value.gust = 1;
+    if (name === "send") {
+      this.value.gust = 1;
+      this.sends += 1;
+    }
     if (name === "tool") {
       this.value.flash = Math.max(this.value.flash, 0.6);
       this.toolAt = Math.random() * 2 - 1;
@@ -6447,6 +6477,8 @@ function wireLife(ctx, sdk2) {
 // desktop-src/surface.js
 var COL = 3;
 var FILL_SECONDS = 150;
+var BLOW_SECONDS = 0.55;
+var WIPE = 15;
 var GRAVITY = 420;
 var FLAKES = { battery: 0, balanced: 10, high: 18 };
 var CALM = { send: 0, think: 0, gust: 0, done: 0 };
@@ -6534,14 +6566,17 @@ var Ledge = class {
   }
   findFrame() {
     const own = this.el.getBoundingClientRect();
-    const same = (a, b) => Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5 && Math.abs(a.width - b.width) < 0.5;
+    let best = this.el;
+    let at = own;
     let node = this.el.parentElement;
-    for (let k = 0; node && k < 3 && same(node.getBoundingClientRect(), own); k++) node = node.parentElement;
-    if (!node) return this.el;
-    const box = node.getBoundingClientRect();
-    if (own.top - box.top > 24 || own.top < box.top - 0.5 || box.width - own.width > 48 || box.width < own.width - 0.5) return this.el;
-    for (let k = 0; k < 2 && node.parentElement && same(node.parentElement.getBoundingClientRect(), box); k++) node = node.parentElement;
-    return node;
+    for (let k = 0; node && k < 7; k++, node = node.parentElement) {
+      const b = node.getBoundingClientRect();
+      if (b.width < own.width - 0.5 || b.width > own.width + 48 || b.top > own.top + 0.5 || own.top - b.top > 160) break;
+      if (b.width > at.width + 0.5 && b.top > at.top - 0.5 && best !== this.el) break;
+      best = node;
+      at = b;
+    }
+    return best;
   }
   measure(now) {
     if (!this.radiusAt || now - this.radiusAt > 1e3) {
@@ -6553,10 +6588,28 @@ var Ledge = class {
     const r = (this.frame || this.el).getBoundingClientRect();
     this.visible = r.width > 40 && r.bottom > 0 && r.top < window.innerHeight;
     if (!this.visible) return;
-    this.radius = Math.min(r.width / 4, this.radius);
-    this.left = r.left;
-    this.top = r.top;
-    if (Math.abs(r.width - this.width) > 0.5) this.resize(r.width);
+    const box = this.stacked(r);
+    this.radius = Math.min(box.width / 4, this.radius);
+    this.left = box.left;
+    this.top = box.top;
+    if (Math.abs(box.width - this.width) > 0.5) this.resize(box.width);
+  }
+  stacked(r) {
+    const box = { left: r.left, top: r.top, width: r.width };
+    let node = this.frame || this.el;
+    for (let depth = 0; depth < 6 && node.parentElement; depth++) {
+      for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
+        const b = sib.getBoundingClientRect();
+        if (b.height < 3 || b.width < r.width * 0.5 || b.right < r.left || b.left > r.right) continue;
+        if (b.bottom > box.top + 6 || b.bottom < box.top - 16 || b.height > window.innerHeight * 0.45) break;
+        box.left = b.left;
+        box.top = b.top;
+        box.width = b.width;
+      }
+      node = node.parentElement;
+      if (node.getBoundingClientRect().width > r.width + 24) break;
+    }
+    return box;
   }
   resize(width) {
     const n = Math.max(4, Math.round(width / COL) + 1);
@@ -6614,6 +6667,9 @@ var Surface = class {
     this.paneRight = 0;
     this.typedAt = 0;
     this.lastPointer = { x: -1, y: -1, at: 0 };
+    this.sends = life.sends;
+    this.gone = null;
+    this.wipeFrame = 0;
     this.dirty = true;
   }
   attach(ctx) {
@@ -6630,7 +6686,12 @@ var Surface = class {
     this.resize();
   }
   addLedge(key, el, session) {
-    this.ledges.set(key, new Ledge(el, session));
+    const ledge = new Ledge(el, session);
+    const gone = this.gone;
+    const now = performance.now();
+    if (gone && session && now - gone.at < 4e3 && (!gone.session || now - (this.sentAt || -1e9) < 6e3)) ledge.carry = gone.h;
+    this.gone = null;
+    this.ledges.set(key, ledge);
     this.dirty = true;
     this.settle();
   }
@@ -6643,11 +6704,19 @@ var Surface = class {
     }, 60);
   }
   removeLedge(key) {
+    const ledge = this.ledges.get(key);
+    if (ledge && ledge.blow >= 0) this.stepBlow(ledge, BLOW_SECONDS);
+    if (ledge && ledge.n && ledge.started) this.gone = { h: ledge.h, session: ledge.session, at: performance.now() };
     this.ledges.delete(key);
     this.dirty = true;
   }
   configure(record, settings, weather) {
-    const touches = settings.touches !== false ? touchesFor(record, weather) : null;
+    let touches = settings.touches !== false ? touchesFor(record, weather) : null;
+    const bare = { chatbox: false, frost: false, icicles: false, garland: false, color: "", full: false };
+    if (settings.chatSnow === true) touches = { ...bare, ...touches, chatbox: true };
+    else if (settings.chatSnow === false && touches) touches = { ...touches, chatbox: false };
+    if (settings.frost === true) touches = { ...bare, ...touches, frost: true };
+    else if (settings.frost === false && touches) touches = { ...touches, frost: false };
     const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches);
     this.record = record;
     this.touches = touches;
@@ -6705,24 +6774,46 @@ var Surface = class {
     this.typedAt = performance.now();
   }
   react(name, session) {
-    if (!this.active() || name !== "send") return;
-    for (const ledge of this.ledges.values()) {
-      if (!ledge.visible) continue;
-      if (session && ledge.session && ledge.session !== session && this.ledges.size > 1) continue;
-      this.shake(ledge, 0.22);
-    }
+    if (!this.active() || name !== "send" || !this.touches.chatbox) return;
+    this.blowAt = performance.now();
+    this.blowSession = session;
   }
-  shake(ledge, share) {
-    for (let i = 0; i < ledge.n; i += 2) {
-      const take = ledge.h[i] * share;
-      if (take < 0.4) continue;
-      ledge.h[i] -= take;
-      if (i + 1 < ledge.n) ledge.h[i + 1] *= 1 - share;
-      this.throwSnow(ledge.left + i * COL, ledge.base(i) - ledge.h[i], (Math.random() - 0.5) * 50, -40 - Math.random() * 60, Math.ceil(take));
+  blowsOn(ledge, now) {
+    if (!this.blowAt || now - this.blowAt > 1600 || ledge.blowAt === this.blowAt) return false;
+    const session = this.blowSession;
+    return !(session && ledge.session && ledge.session !== session && this.ledges.size > 1);
+  }
+  stepBlow(ledge, dt) {
+    if (!(ledge.blow >= 0)) return;
+    ledge.blow += dt;
+    const reach = Math.floor(ledge.n * (1 - Math.min(1, ledge.blow / BLOW_SECONDS)));
+    for (let i = ledge.blown - 1; i >= reach; i--) this.gust(ledge, i, 1 - i / ledge.n);
+    ledge.blown = Math.min(ledge.blown, reach);
+    if (ledge.blow >= BLOW_SECONDS) ledge.blow = -1;
+  }
+  gust(ledge, i, late) {
+    const take = ledge.h[i] * 0.95;
+    ledge.h[i] -= take;
+    ledge.pend[i] = 0;
+    if (take < 0.2) return;
+    const x = ledge.left + i * COL;
+    const y = ledge.base(i) - ledge.h[i];
+    const lift = 0.55 + 0.45 * Math.min(1, take / 6);
+    const count2 = Math.min(6, Math.ceil(take / 1.1));
+    for (let k = 0; k < count2 && this.particles.length < 1400; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 3,
+        y: y - Math.random() * take,
+        vx: -(120 + Math.random() * 240) * (1 - 0.35 * late),
+        vy: -(60 + Math.random() * 190) * lift,
+        life: 0.9 + Math.random() * 1,
+        r: 0.6 + Math.random() * 1.5,
+        blow: true
+      });
     }
   }
   throwSnow(x, y, vx, vy, count2) {
-    for (let k = 0; k < count2 && this.particles.length < 700; k++) {
+    for (let k = 0; k < count2 && this.particles.length < 1400; k++) {
       this.particles.push({
         x: x + (Math.random() - 0.5) * 3,
         y: y + Math.random() * 2,
@@ -6777,7 +6868,7 @@ var Surface = class {
         for (let px = from; px <= to; px += 10) this.burst(ledge, px, 12, vx * 260);
       }
     }
-    if (this.frost) this.wipeFrost(x, y);
+    if (this.frost) this.wipeFrost(last.x < 0 || now - last.at > 120 ? null : last, x, y);
   }
   step(dt) {
     if (!this.active()) return;
@@ -6785,18 +6876,26 @@ var Surface = class {
     const away = this.moving && this.steppedAt ? Math.min(3600, Math.max(0, (now - this.steppedAt) / 1e3 - dt)) : 0;
     this.steppedAt = this.moving ? now : 0;
     if (now - (this.measuredAt || 0) > 1e3) this.measure();
-    if (this.cue().send > 0.97 && !this.sent) {
-      this.sent = true;
-      this.react("send", life.origin);
-    } else if (this.cue().send < 0.5) {
-      this.sent = false;
+    if (life.sends !== this.sends) {
+      this.sends = life.sends;
+      this.sentAt = now;
+      if (this.reactive && this.moving) this.react("send", life.origin);
     }
     for (const ledge of this.ledges.values()) {
       ledge.measure(now);
       if (!ledge.visible || !ledge.n) continue;
       if (!ledge.started) {
         ledge.started = true;
-        if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40);
+        const carry = ledge.carry;
+        ledge.carry = null;
+        if (carry && carry.length) {
+          for (let i = 0; i < ledge.n; i++) ledge.h[i] = Math.min(ledge.cap[i], carry[Math.min(carry.length - 1, Math.round(i / Math.max(1, ledge.n - 1) * (carry.length - 1)))]);
+        } else ledge.fill(0.95, hash(ledge.n, 7) * 40);
+      }
+      if (this.blowsOn(ledge, now)) {
+        ledge.blowAt = this.blowAt;
+        ledge.blow = 0;
+        ledge.blown = ledge.n;
       }
       this.stepLedge(ledge, dt, away > 1 ? away : 0);
     }
@@ -6806,6 +6905,7 @@ var Surface = class {
   }
   stepLedge(ledge, dt, away = 0) {
     if (!this.touches.chatbox) return;
+    this.stepBlow(ledge, dt);
     const grow = this.moving ? (dt + away) / FILL_SECONDS : 0;
     const h = ledge.h;
     const pend = ledge.pend;
@@ -6864,13 +6964,13 @@ var Surface = class {
   stepParticles(dt) {
     const keep = [];
     for (const p of this.particles) {
-      p.vy += GRAVITY * dt;
-      p.vx *= Math.pow(0.5, dt);
+      p.vy += (p.blow ? GRAVITY * 0.45 : GRAVITY) * dt;
+      p.vx *= Math.pow(p.blow ? 0.35 : 0.5, dt);
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.life -= dt;
       if (p.life <= 0 || p.y > this.h) continue;
-      if (p.vy > 0 && p.life < 1.1) {
+      if (p.vy > 0 && p.life < 1.1 && !p.blow) {
         const ledge = this.ledgeAt(p.x, p.y, 2);
         if (ledge) {
           const i = ledge.colAt(p.x);
@@ -6889,19 +6989,33 @@ var Surface = class {
     const r = this.frostEl.getBoundingClientRect();
     return r.width > 20 && r.height > 20 ? r : null;
   }
+  headBand() {
+    const root = document.documentElement;
+    if (root.getAttribute("data-shell") !== "portal") return this.bandTop || 40;
+    const style = getComputedStyle(root);
+    const rem = parseFloat(style.fontSize) || 16;
+    const size = (name) => {
+      const raw = style.getPropertyValue(name).trim();
+      const n = parseFloat(raw);
+      return Number.isFinite(n) ? raw.endsWith("rem") ? n * rem : n : 0;
+    };
+    return (size("--portal-sidebar-head-top") || 30) + (size("--portal-sidebar-head-bottom") || 24) + 40;
+  }
   buildFrost(rect) {
-    const cs = 6;
+    const cs = 4;
     const cols = Math.ceil(rect.width / cs);
     const rows = Math.ceil(rect.height / cs);
-    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows) };
+    const band = this.headBand();
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows), hold: new Float32Array(cols * rows) };
     for (let j = 0; j < rows; j++) {
+      const clear = smooth(band - 8, band + 26, (j + 0.5) * cs);
       for (let i = 0; i < cols; i++) {
         const x = i / cols;
         const y = j / rows;
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1);
-        const grain = fbm(i * 0.35, j * 0.35) * 0.9 + 0.35;
-        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6));
-        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05));
+        const grain = fbm(i * 0.23, j * 0.23) * 0.9 + 0.35;
+        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6)) * clear;
+        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05)) * clear;
       }
     }
     f.age = 0;
@@ -6968,24 +7082,51 @@ var Surface = class {
     const reach = Math.min(1, fr.age / 90);
     for (let i = 0; i < fr.v.length; i++) {
       const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep;
+      if (fr.hold[i] > 0) {
+        fr.hold[i] -= dt;
+        if (fr.v[i] <= target) continue;
+      }
       fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down);
     }
   }
-  wipeFrost(x, y) {
+  wipeFrost(from, x, y) {
     const f = this.frost;
-    const sx = x - f.rect.left;
-    const sy = y - f.rect.top;
-    if (sx < -20 || sy < -20 || sx > f.rect.width + 20 || sy > f.rect.height + 20) return;
-    const r = 4;
-    const ci = Math.floor(sx / f.cs);
-    const cj = Math.floor(sy / f.cs);
-    for (let j = cj - r; j <= cj + r; j++) {
-      for (let i = ci - r; i <= ci + r; i++) {
-        if (i < 0 || j < 0 || i >= f.cols || j >= f.rows) continue;
-        const d = Math.hypot(i - ci, j - cj) / r;
-        if (d < 1) f.v[j * f.cols + i] *= d * d;
+    const ax = (from ? from.x : x) - f.rect.left;
+    const ay = (from ? from.y : y) - f.rect.top;
+    const bx = x - f.rect.left;
+    const by = y - f.rect.top;
+    if (Math.max(ax, bx) < -WIPE || Math.max(ay, by) < -WIPE || Math.min(ax, bx) > f.rect.width + WIPE || Math.min(ay, by) > f.rect.height + WIPE) return;
+    const cs = f.cs;
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - WIPE) / cs));
+    const i1 = Math.min(f.cols - 1, Math.ceil((Math.max(ax, bx) + WIPE) / cs));
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by) - WIPE) / cs));
+    const j1 = Math.min(f.rows - 1, Math.ceil((Math.max(ay, by) + WIPE) / cs));
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = dx * dx + dy * dy;
+    let touched = false;
+    for (let j = j0; j <= j1; j++) {
+      const py = (j + 0.5) * cs;
+      for (let i = i0; i <= i1; i++) {
+        const px = (i + 0.5) * cs;
+        const t2 = len ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+        const d = Math.hypot(px - ax - dx * t2, py - ay - dy * t2) / WIPE;
+        if (d >= 1) continue;
+        const k = 1 - d * d * (3 - 2 * d);
+        const c = j * f.cols + i;
+        if (f.v[c] > 0.01) touched = true;
+        f.v[c] *= 1 - 0.9 * k;
+        f.hold[c] = Math.max(f.hold[c], 6 * Math.min(1, k * 2));
       }
     }
+    if (touched) this.paint();
+  }
+  paint() {
+    if (this.wipeFrame) return;
+    this.wipeFrame = requestAnimationFrame(() => {
+      this.wipeFrame = 0;
+      this.draw();
+    });
   }
   stepIcicles(dt, now) {
     if (!this.touches.icicles || this.paneRight - this.paneLeft < 80) {
@@ -7230,6 +7371,8 @@ var Surface = class {
     }
   }
   dispose() {
+    if (this.wipeFrame) cancelAnimationFrame(this.wipeFrame);
+    this.wipeFrame = 0;
     if (this.canvas) this.canvas.remove();
     this.canvas = null;
     this.g = null;
@@ -7313,6 +7456,7 @@ var STYLE_ID = "aether-backdrop-style";
 var ATTR = "data-aether-backdrop";
 var GLASS_ATTR = "data-aether-glass";
 var FROST_SIDES = ["left", "right"];
+var GLASS_DIALS = [["--aether-tint-k", "glassTint"], ["--aether-blur-k", "glassBlur"], ["--aether-shine-k", "glassShine"]];
 var GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
 var CALM_LIFE = { send: 0, think: 0, tool: 0, done: 0, stream: 0, gust: 0, flash: 0 };
 var STILL_TIME = 23.7;
@@ -7388,32 +7532,25 @@ var CSS = `
   --portal-sidebar-agent-fill-open: var(--portal-sidebar-agent-fill);
 }
 :root.dark[${ATTR}][data-shell='portal'] {
-  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 78%, transparent);
-  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
-  --portal-sidebar-agent-texture-opacity: 0.22;
+  --portal-sidebar-agent-fill: color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 62%, transparent);
+  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 24%, color-mix(in srgb, var(--ui-bg-elevated, var(--ui-bg-chrome)) 80%, transparent));
 }
 :root.dark[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 13%, transparent),
-    inset 0 16px 14px -14px color-mix(in oklab, #fff 9%, transparent),
-    inset 0 -14px 18px -14px color-mix(in srgb, var(--ui-accent) 30%, transparent),
-    0 6px 14px -10px rgb(0 0 0 / 0.55),
-    0 0 16px -7px color-mix(in srgb, var(--ui-accent) 45%, transparent);
-  --portal-sidebar-agent-texture-opacity: 0.16;
+    inset 0 1px 0 color-mix(in oklab, #fff 11%, transparent),
+    inset 0 -10px 14px -12px color-mix(in srgb, var(--ui-accent) 18%, transparent),
+    0 4px 10px -8px rgb(0 0 0 / 0.5);
 }
 :root.dark[${ATTR}][data-shell='portal'][data-portal-sidebar='rows'] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 12%, transparent),
-    inset 0 8px 8px -8px color-mix(in oklab, #fff 8%, transparent),
-    inset 0 -8px 10px -8px color-mix(in srgb, var(--ui-accent) 30%, transparent),
-    0 0 10px -6px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    inset 0 1px 0 color-mix(in oklab, #fff 10%, transparent),
+    inset 0 -6px 8px -7px color-mix(in srgb, var(--ui-accent) 18%, transparent);
 }
 :root.dark[${ATTR}][data-shell='portal'] [data-active-agent] {
   --portal-sidebar-agent-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 18%, transparent),
-    inset 0 16px 14px -14px color-mix(in oklab, #fff 12%, transparent),
-    inset 0 -16px 20px -14px color-mix(in srgb, var(--ui-accent) 50%, transparent),
-    0 8px 24px -10px color-mix(in srgb, var(--ui-accent) 80%, transparent);
+    inset 0 1px 0 color-mix(in oklab, #fff 15%, transparent),
+    inset 0 -12px 16px -12px color-mix(in srgb, var(--ui-accent) 34%, transparent),
+    0 6px 16px -10px color-mix(in srgb, var(--ui-accent) 50%, transparent);
 }
 :root:not(.dark)[${ATTR}][data-shell='portal'] {
   --portal-sidebar-agent-shadow:
@@ -7451,34 +7588,37 @@ var CSS = `
     color-mix(in srgb, var(--ui-bg-chrome) var(--aether-tint, 60%), transparent);
   transition: background 400ms ease;
 }
-/* Glass under the side panels: a blur of the scene, lifted in colour, under the theme's sidebar colour
-   kept at the strength's share and a matte grain. Over it a glare crosses the glass from the top
-   corner, and the edge facing the conversation catches the light, both in a thin-film shimmer drawn
-   from the theme's accent turned a little each way round the colour wheel. The shimmer moves: the
-   glare drifts slowly along the glass while its colours breathe, the colours flow along the lit
-   edge, and now and then a glint crosses the pane. Only transforms, opacity and a hue turn animate,
-   so it runs on the compositor; Still motion and Battery quality hold it, and it pauses with the
-   scene while Hermes is in the background. */
+/* Glass under the side panels: a blur of the scene, lifted a little in colour, under the theme's
+   sidebar colour kept at the strength's share and a matte grain. Light from the top corner blooms in
+   it and the edge facing the conversation catches the light in a thin-film shimmer drawn from the
+   theme's accent. Now and then a broad soft light drifts down the pane and the rim lights where it
+   crosses, and a faint light follows the pointer across the glass and along its rim. The tint, blur
+   and shine settings scale all of it. */
 :root[${GLASS_ATTR}] {
-  --aether-glass-keep: 58%;
-  --aether-glass-blur: 18px;
+  --aether-keep-base: 58%;
+  --aether-blur-base: 18px;
+  --aether-glass-keep: min(97%, calc(var(--aether-keep-base) * var(--aether-tint-k, 1)));
+  --aether-glass-blur: calc(var(--aether-blur-base) * var(--aether-blur-k, 1));
   --aether-glass-lift: 1.2;
   --aether-glass-shine: 9%;
   --aether-glass-rim: 38%;
   --aether-glass-tint: color-mix(in srgb, var(--ui-bg-sidebar, var(--ui-bg-chrome)) var(--aether-glass-keep), transparent);
   --aether-glass-grain: ${GRAIN} 0 0 / 160px repeat;
+  --aether-lamp-colour: var(--aether-film-b);
+  --aether-lamp: 14%;
+  --aether-lamp-rim: 80%;
+  --aether-sheen: 26%;
   --aether-film-a: #fff;
   --aether-film-b: #fff;
   --aether-film-c: #fff;
-  --aether-glass-bloom: linear-gradient(162deg, color-mix(in oklab, var(--aether-film-b) var(--aether-glass-shine), transparent) 0, transparent 30%);
-  --aether-glass-sheen: linear-gradient(116deg, transparent 30%, color-mix(in oklab, var(--aether-film-a) var(--aether-glass-shine), transparent) 40%,
-      color-mix(in oklab, var(--aether-film-c) calc(var(--aether-glass-shine) * 0.6), transparent) 47%, transparent 55%,
-      transparent 60%, color-mix(in oklab, var(--aether-film-b) calc(var(--aether-glass-shine) * 0.5), transparent) 63%, transparent 66%);
+  --aether-bloom-a: min(100%, calc(var(--aether-glass-shine) * var(--aether-shine-k, 1)));
+  --aether-rim-a: min(100%, calc(var(--aether-glass-rim) * var(--aether-shine-k, 1)));
+  --aether-glass-bloom: linear-gradient(162deg, color-mix(in oklab, var(--aether-film-b) var(--aether-bloom-a), transparent) 0, transparent 30%);
   --aether-glass-edge: linear-gradient(to bottom,
-    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent),
-    color-mix(in oklab, var(--aether-film-b) var(--aether-glass-rim), transparent) 36%,
-    color-mix(in oklab, var(--aether-film-c) var(--aether-glass-rim), transparent) 72%,
-    color-mix(in oklab, var(--aether-film-a) var(--aether-glass-rim), transparent));
+    color-mix(in oklab, var(--aether-film-a) var(--aether-rim-a), transparent),
+    color-mix(in oklab, var(--aether-film-b) var(--aether-rim-a), transparent) 36%,
+    color-mix(in oklab, var(--aether-film-c) var(--aether-rim-a), transparent) 72%,
+    color-mix(in oklab, var(--aether-film-a) var(--aether-rim-a), transparent));
 }
 @supports (color: oklch(from red l c h)) {
   :root[${GLASS_ATTR}] {
@@ -7487,20 +7627,24 @@ var CSS = `
     --aether-film-c: oklch(from var(--ui-accent, #9db8e0) 0.9 0.12 calc(h - 70));
   }
 }
-:root[${GLASS_ATTR}='calm'] { --aether-glass-keep: 72%; }
-:root[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 42%; }
+:root[${GLASS_ATTR}='calm'] { --aether-keep-base: 72%; }
+:root[${GLASS_ATTR}='vivid'] { --aether-keep-base: 42%; }
 /* On a light theme the veil under the glass already holds text to the theme's contrast floor, so the
    glass adds only a breath of colour and a lighter blur: the scene stays in view, softened, its
    colours lifted, the way a pane of glass shows a garden. */
 :root:not(.dark)[${GLASS_ATTR}] {
-  --aether-glass-keep: 14%;
-  --aether-glass-blur: 6px;
+  --aether-lamp-colour: #fff;
+  --aether-lamp: 40%;
+  --aether-lamp-rim: 100%;
+  --aether-sheen: 40%;
+  --aether-keep-base: 14%;
+  --aether-blur-base: 6px;
   --aether-glass-lift: 1.4;
   --aether-glass-shine: 20%;
   --aether-glass-rim: 75%;
 }
-:root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-glass-keep: 30%; }
-:root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-glass-keep: 6%; }
+:root:not(.dark)[${GLASS_ATTR}='calm'] { --aether-keep-base: 30%; }
+:root:not(.dark)[${GLASS_ATTR}='vivid'] { --aether-keep-base: 6%; }
 #${LAYER_ID} > .aether-frost {
   position: absolute; top: 0; bottom: 0; display: none; pointer-events: none; overflow: hidden;
   background: var(--aether-glass-bloom), var(--aether-glass-grain), var(--aether-glass-tint);
@@ -7512,14 +7656,11 @@ var CSS = `
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-sheen { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
-/* The glare's bands, on a sheet taller than the pane so they can slide along it. */
-#${LAYER_ID} > .aether-frost::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -20%; height: 140%;
-  background: var(--aether-glass-sheen);
-}
 /* The lit edge: a hairline of the shimmer where the glass meets the conversation, and its glow
    fading back into the pane. Its colours repeat every 640px, so they can flow along it without a
    seam. */
@@ -7535,69 +7676,108 @@ var CSS = `
   -webkit-mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
   mask-image: linear-gradient(to right, #000 1px, rgb(0 0 0 / 0.28) 1px, transparent);
 }
-/* The glint: one soft bright band that crosses the pane, then rests out of sight. */
-#${LAYER_ID} > .aether-frost > .aether-glint {
-  position: absolute; top: -40%; bottom: -40%; left: -60%; right: -60%; opacity: 0;
-  background: linear-gradient(116deg, transparent 45%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-glass-shine) * 1.5), transparent) 49%,
-    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-glass-shine) * 1.2), transparent) 51%, transparent 55%);
+/* The pointer's light: a soft glow on the glass under the pointer and a brighter one on its rim. */
+#${LAYER_ID} > .aether-frost > .aether-glint,
+#${LAYER_ID} > .aether-frost > .aether-lamp > i {
+  position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; will-change: transform;
+  opacity: 0; transition: opacity 600ms ease;
 }
-@keyframes aether-glare-drift {
-  from { transform: translate3d(0, -7%, 0); filter: hue-rotate(-28deg); }
-  to { transform: translate3d(0, 7%, 0); filter: hue-rotate(28deg); }
+#${LAYER_ID} > .aether-frost > .aether-glint {
+  width: 460px; height: 460px; margin: -230px 0 0 -230px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp {
+  position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp > i {
+  width: 300px; height: 300px; margin: -150px 0 0 -150px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+#${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-glint,
+#${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-lamp > i { opacity: 1; }
+/* The drifting light: a broad glow with no edge to it, wider than the pane, that rolls down the glass
+   and rests out of sight; its copy inside the rim lights the edge where it crosses. */
+#${LAYER_ID} > .aether-frost > .aether-sheen,
+#${LAYER_ID} > .aether-frost > .aether-lamp > b {
+  position: absolute; left: -35%; top: -50%; width: 170%; height: 44%; opacity: 0; pointer-events: none;
+  transform: translate3d(0, 0, 0); will-change: transform, opacity;
+}
+#${LAYER_ID} > .aether-frost > .aether-sheen {
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--aether-film-b) min(100%, calc(var(--aether-sheen) * var(--aether-shine-k, 1))), transparent),
+    color-mix(in oklab, var(--aether-film-a) min(100%, calc(var(--aether-sheen) * 0.4 * var(--aether-shine-k, 1))), transparent) 55%,
+    transparent);
+}
+#${LAYER_ID} > .aether-frost > .aether-lamp > b {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
+}
+@keyframes aether-sheen {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  4% { opacity: 1; }
+  15% { opacity: 1; }
+  18%, 100% { transform: translate3d(0, 380%, 0); opacity: 0; }
 }
 @keyframes aether-edge-flow {
   from { transform: translate3d(0, -640px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
-@keyframes aether-glint {
-  0% { transform: translate3d(-30%, 0, 0); opacity: 0; }
-  2% { opacity: 1; }
-  12% { opacity: 1; }
-  15%, 100% { transform: translate3d(30%, 0, 0); opacity: 0; }
-}
-#${LAYER_ID}[data-glass-motion] {
-  --aether-glare-time: 19s;
-  --aether-edge-time: 16s;
-  --aether-glint-time: 14s;
-}
-#${LAYER_ID}[data-glass-motion='calm'] {
-  --aether-glare-time: 38s;
-  --aether-edge-time: 32s;
-  --aether-glint-time: 30s;
-}
-#${LAYER_ID}[data-glass-motion] > .aether-frost::before {
-  animation: aether-glare-drift var(--aether-glare-time) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
+#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; --aether-sheen-time: 17s; }
+#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; --aether-sheen-time: 34s; }
 #${LAYER_ID}[data-glass-motion] > .aether-frost::after {
   animation: aether-edge-flow var(--aether-edge-time) linear infinite;
 }
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-glint {
-  animation: aether-glint var(--aether-glint-time) cubic-bezier(0.37, 0, 0.63, 1) 3s infinite;
+#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-sheen,
+#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-lamp > b {
+  animation: aether-sheen var(--aether-sheen-time) cubic-bezier(0.45, 0, 0.35, 1) 4s infinite;
 }
-#${LAYER_ID}[data-paused] > .aether-frost::before,
 #${LAYER_ID}[data-paused] > .aether-frost::after,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-glint { animation-play-state: paused; }
+#${LAYER_ID}[data-paused] > .aether-frost > .aether-sheen,
+#${LAYER_ID}[data-paused] > .aether-frost > .aether-lamp > b { animation-play-state: paused; }
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
-   the workspace frame's rounded corners. The rails stay clear canvas. The glare, the glint and the
-   lit edge stay on the frost, under the panel's tint, a little brighter on dark themes to show
-   through it. The frost is there only while the redesign says its chat sidebar is docked at the
-   window's start and no page covers the chat (the same root gates its own artwork veil follows),
-   and it takes the sidebar's own width token (the user's sash width, else the default): around a
-   page such as Capabilities, which folds the sidebar away, the published main-pane edge lags a
-   change behind. Its outer corners follow the workspace frame's radius (the draft named it
-   --portal-panel-radius). */
+   the workspace frame's rounded corners. The rails stay clear canvas. The frost is there only while
+   the redesign says its chat sidebar is docked at the window's start and no page covers the chat,
+   and it takes the sidebar's own width token. The panel itself carries the rim and the sheen, so
+   they stay crisp over its tint; dark and light glass each take their own, from the theme's own
+   appearance, so a recolour that turns a theme dark turns its glass dark too. */
 :root[${GLASS_ATTR}][data-shell='portal'] {
   --portal-sidebar-panel-background: var(--aether-glass-tint);
   --artwork-panel-noise: var(--aether-glass-grain);
+  --aether-keep-base: 58%;
+  --aether-blur-base: 24px;
+  --aether-glass-lift: 1.3;
+  --aether-pane-bright: 1;
+  --aether-sheen: 38%;
+  --aether-rim-hi: color-mix(in oklab, var(--aether-film-b) min(100%, calc(30% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-mid: color-mix(in oklab, var(--aether-film-b) min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-lo: color-mix(in oklab, var(--aether-film-c) min(100%, calc(12% * var(--aether-shine-k, 1))), transparent);
+  --aether-pane-sheen: color-mix(in oklab, #fff min(100%, calc(4% * var(--aether-shine-k, 1))), transparent);
 }
-:root.dark[${GLASS_ATTR}][data-shell='portal'] {
-  --aether-glass-shine: 18%;
-  --aether-glass-rim: 70%;
+:root[${GLASS_ATTR}='calm'][data-shell='portal'] { --aether-keep-base: 72%; }
+:root[${GLASS_ATTR}='vivid'][data-shell='portal'] { --aether-keep-base: 44%; }
+:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] {
+  --aether-keep-base: 34%;
+  --aether-blur-base: 20px;
+  --aether-glass-lift: 1.3;
+  --aether-pane-bright: 1.02;
+  --aether-sheen: 42%;
+  --aether-rim-hi: color-mix(in oklab, #fff min(100%, calc(85% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-mid: color-mix(in oklab, #fff min(100%, calc(40% * var(--aether-shine-k, 1))), transparent);
+  --aether-rim-lo: color-mix(in oklab, #000 min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
+  --aether-pane-sheen: color-mix(in oklab, #fff min(100%, calc(22% * var(--aether-shine-k, 1))), transparent);
 }
-:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
+:root:not(.dark)[${GLASS_ATTR}='calm'][data-shell='portal'] { --aether-keep-base: 50%; }
+:root:not(.dark)[${GLASS_ATTR}='vivid'][data-shell='portal'] { --aether-keep-base: 20%; }
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost {
+  background: none;
+  -webkit-backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift)) brightness(var(--aether-pane-bright));
+  backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift)) brightness(var(--aether-pane-bright));
+}
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost::after { display: none; }
 :root[data-shell='portal']:not([data-sessions-docked]) #${LAYER_ID} > .aether-frost,
 :root[data-shell='portal'][data-route-covered] #${LAYER_ID} > .aether-frost { display: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
@@ -7608,52 +7788,21 @@ var CSS = `
   border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
-:root[data-shell='portal'] #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
-:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
-  --aether-pane-glow: 16%;
-  --aether-pane-glint: 62%;
-  isolation: isolate;
-}
-:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
-  --aether-pane-glow: 9%;
-  --aether-pane-glint: 45%;
-}
-:root[${GLASS_ATTR}='calm'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 11%; }
-:root[${GLASS_ATTR}='vivid'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 22%; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar { isolation: isolate; }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before,
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
-  content: ''; position: absolute; z-index: -1; pointer-events: none; mix-blend-mode: plus-lighter;
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before {
-  inset: 0;
-  background:
-    var(--aether-glass-edge) right top / 1px 100% no-repeat,
-    linear-gradient(to left, color-mix(in oklab, var(--aether-film-a) var(--aether-pane-glow), transparent), transparent 40px),
-    radial-gradient(130% 50% at 0 0, color-mix(in oklab, var(--aether-film-b) var(--aether-pane-glow), transparent), transparent 72%),
-    radial-gradient(110% 38% at 100% 100%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glow) * 0.75), transparent), transparent 72%);
+  padding: 1px;
+  background: linear-gradient(162deg, var(--aether-rim-hi) 0, var(--aether-rim-mid) 16%, transparent 42%, transparent 72%, var(--aether-rim-lo) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 :root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
-  top: -25%; bottom: -25%; left: -100%; right: -100%; opacity: 0;
-  background: linear-gradient(112deg, transparent 41%,
-    color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.3), transparent) 45%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.55), transparent) 48%,
-    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 49.6%,
-    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 50.2%,
-    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-pane-glint) * 0.55), transparent) 51.8%,
-    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.25), transparent) 54.5%, transparent 57%,
-    transparent 59.5%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.35), transparent) 60.3%, transparent 61.2%);
+  background: linear-gradient(to bottom, var(--aether-pane-sheen), transparent 160px);
 }
-@keyframes aether-pane-glint {
-  0% { transform: translate3d(-36%, 0, 0); opacity: 0; }
-  1.5% { opacity: 1; }
-  10% { opacity: 1; }
-  12%, 100% { transform: translate3d(36%, 0, 0); opacity: 0; }
-}
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion]) .portal-sidebar::after {
-  animation: aether-pane-glint 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
-}
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion='calm']) .portal-sidebar::after { animation-duration: 26s; }
-:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-paused]) .portal-sidebar::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
@@ -7707,9 +7856,27 @@ var Backdrop = class {
     };
     this.onPointer = (event) => {
       surface.pointer(event.clientX, event.clientY);
+      this.light(event.clientX, event.clientY);
       this.pointerTarget = { x: event.clientX, y: event.clientY, at: performance.now() };
       if (this.pointerNow.x < 0) this.pointerNow = { x: event.clientX, y: event.clientY, s: 0, vx: 0, vy: 0 };
     };
+  }
+  light(x, y) {
+    this.lightAt = { x, y };
+    if (this.lightFrame || !this.lamps) return;
+    this.lightFrame = requestAnimationFrame(() => {
+      this.lightFrame = 0;
+      const at = this.lightAt;
+      for (const lamp of this.lamps) {
+        const r = lamp.frost.getBoundingClientRect();
+        const lit = r.width > 20 && at.x > r.left - 64 && at.x < r.right + 64 && at.y > r.top - 64 && at.y < r.bottom + 64;
+        lamp.frost.toggleAttribute("data-lit", lit);
+        if (!lit) continue;
+        const move = `translate3d(${at.x - r.left}px, ${at.y - r.top}px, 0)`;
+        lamp.glint.style.transform = move;
+        lamp.dot.style.transform = move;
+      }
+    });
   }
   /** Listeners and timers go through ctx so the plugin host retires them on unload. */
   attach(ctx) {
@@ -7735,6 +7902,11 @@ var Backdrop = class {
     const glassMotion = effectiveMotion(settings);
     if (glassMotion === "still" || settings.quality === "battery") this.layer.removeAttribute("data-glass-motion");
     else this.layer.setAttribute("data-glass-motion", glassMotion === "calm" ? "calm" : "full");
+    const rootStyle = document.documentElement.style;
+    for (const [name, key2] of GLASS_DIALS) {
+      const value = settings[key2];
+      rootStyle.setProperty(name, String(typeof value === "number" && Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 1));
+    }
     this.onFocusChange();
     if (settings.sidebarGlass === false) document.documentElement.removeAttribute(GLASS_ATTR);
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : "balanced");
@@ -7762,14 +7934,22 @@ var Backdrop = class {
       const veil = document.createElement("div");
       veil.className = "aether-veil";
       this.layer.append(veil);
+      this.lamps = [];
       for (const side of FROST_SIDES) {
         const frost = document.createElement("div");
         frost.className = "aether-frost";
         frost.setAttribute("data-side", side);
         const glint = document.createElement("div");
         glint.className = "aether-glint";
-        frost.append(glint);
+        const lamp = document.createElement("div");
+        lamp.className = "aether-lamp";
+        const dot = document.createElement("i");
+        lamp.append(dot, document.createElement("b"));
+        const sheen = document.createElement("div");
+        sheen.className = "aether-sheen";
+        frost.append(sheen, glint, lamp);
         this.layer.append(frost);
+        this.lamps.push({ frost, glint, dot });
         if (side === "left") this.frostLeft = frost;
       }
       document.body.prepend(this.layer);
@@ -7949,6 +8129,8 @@ var Backdrop = class {
   }
   hide() {
     this.disposeScene();
+    if (this.lightFrame) cancelAnimationFrame(this.lightFrame);
+    this.lightFrame = 0;
     if (this.layer) this.layer.remove();
     if (this.style) this.style.remove();
     if (this.offResize) this.offResize();
@@ -7960,6 +8142,7 @@ var Backdrop = class {
     surface.dispose();
     document.documentElement.removeAttribute(ATTR);
     document.documentElement.removeAttribute(GLASS_ATTR);
+    for (const [name] of GLASS_DIALS) document.documentElement.style.removeProperty(name);
     this.offResize = null;
     this.offPointer = null;
     this.offClick = null;
@@ -8043,6 +8226,14 @@ var ar_default = {
       label: "\u062B\u0644\u062C \u0648\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0627\u0644\u062A\u0637\u0628\u064A\u0642",
       desc: "\u062B\u0644\u062C \u064A\u062A\u0631\u0627\u0643\u0645 \u0639\u0644\u0649 \u0645\u0631\u0628\u0639 \u0627\u0644\u0643\u062A\u0627\u0628\u0629\u060C \u0648\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0632\u062C\u0627\u062C \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A\u060C \u0648\u062F\u0644\u0627\u064A\u0627\u062A \u062C\u0644\u064A\u062F \u062A\u062D\u062A \u0634\u0631\u064A\u0637 \u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u0641\u064A \u0627\u0644\u0633\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u062D\u062A\u0648\u064A\u0647\u0627. \u0627\u0646\u0642\u0631 \u0639\u0644\u0649 \u0627\u0644\u062B\u0644\u062C \u0644\u0625\u0633\u0642\u0627\u0637\u0647\u060C \u0623\u0648 \u0645\u0631\u0651\u0631 \u0641\u0648\u0642\u0647 \u0644\u0645\u0633\u062D\u0647."
     },
+    chatSnow: {
+      label: "\u062B\u0644\u062C \u0639\u0644\u0649 \u0645\u0631\u0628\u0639 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0641\u064A \u0643\u0644 \u0627\u0644\u0633\u0645\u0627\u062A",
+      desc: "\u064A\u062C\u0639\u0644 \u0627\u0644\u062B\u0644\u062C \u064A\u062A\u0633\u0627\u0642\u0637 \u0648\u064A\u062A\u0631\u0627\u0643\u0645 \u0639\u0644\u0649 \u0645\u0631\u0628\u0639 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0623\u064A\u0627 \u0643\u0627\u0646\u062A \u0627\u0644\u0633\u0645\u0629. \u0648\u064A\u0645\u0643\u0646 \u0644\u0643\u0644 \u0633\u0645\u0629 \u0625\u064A\u0642\u0627\u0641\u0647 \u0645\u0646 \u062A\u062E\u0635\u064A\u0635."
+    },
+    frostAll: {
+      label: "\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A \u0641\u064A \u0643\u0644 \u0627\u0644\u0633\u0645\u0627\u062A",
+      desc: "\u064A\u062A\u0643\u0648\u0651\u0646 \u0627\u0644\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0632\u062C\u0627\u062C \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A \u0623\u064A\u0627 \u0643\u0627\u0646\u062A \u0627\u0644\u0633\u0645\u0629\u060C \u0648\u064A\u0645\u0643\u0646\u0643 \u0645\u0633\u062D\u0647 \u0628\u0627\u0644\u0645\u0624\u0634\u0631. \u0648\u064A\u0645\u0643\u0646 \u0644\u0643\u0644 \u0633\u0645\u0629 \u0625\u064A\u0642\u0627\u0641\u0647 \u0645\u0646 \u062A\u062E\u0635\u064A\u0635."
+    },
     seasonal: {
       label: "\u0637\u0642\u0633 \u062D\u0633\u0628 \u0627\u0644\u0645\u0648\u0633\u0645",
       desc: "\u0645\u0646 \u062F\u064A\u0633\u0645\u0628\u0631 \u0625\u0644\u0649 \u0641\u0628\u0631\u0627\u064A\u0631\u060C \u062A\u062A\u0633\u0627\u0642\u0637 \u0627\u0644\u062B\u0644\u0648\u062C \u0641\u064A \u0628\u0639\u0636 \u0627\u0644\u0623\u064A\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u0627\u0647\u062F \u0627\u0644\u062A\u064A \u062A\u0646\u0627\u0633\u0628\u0647\u0627."
@@ -8057,6 +8248,18 @@ var ar_default = {
     glass: {
       label: "\u0632\u062C\u0627\u062C \u0645\u0635\u0646\u0641\u0631 \u062E\u0644\u0641 \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A",
       desc: "\u064A\u0636\u0628\u0651\u0628 \u0627\u0644\u0645\u0634\u0647\u062F \u062E\u0644\u0641 \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A \u062D\u062A\u0649 \u064A\u0628\u0642\u0649 \u0646\u0635\u0647 \u0633\u0647\u0644 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0641\u064A \u0627\u0644\u0633\u0645\u0627\u062A \u0627\u0644\u0641\u0627\u062A\u062D\u0629. \u064A\u062A\u0628\u0639 \u0642\u0648\u0629 \u0627\u0644\u0645\u0634\u0647\u062F: \u0623\u0633\u0645\u0643 \u0645\u0639 \u0627\u0644\u0647\u0627\u062F\u0626\u0629\u060C \u0648\u0623\u0648\u0636\u062D \u0645\u0639 \u0627\u0644\u0632\u0627\u0647\u064A\u0629."
+    },
+    glassTint: {
+      label: "\u0644\u0648\u0646 \u0627\u0644\u0632\u062C\u0627\u062C",
+      desc: "\u0645\u0642\u062F\u0627\u0631 \u0644\u0648\u0646 \u0627\u0644\u0633\u0645\u0629 \u0627\u0644\u0630\u064A \u064A\u062D\u0645\u0644\u0647 \u0627\u0644\u0632\u062C\u0627\u062C. \u0627\u0644\u0623\u0642\u0644 \u064A\u064F\u0638\u0647\u0631 \u0627\u0644\u0645\u0632\u064A\u062F \u0645\u0646 \u0627\u0644\u0645\u0634\u0647\u062F."
+    },
+    glassBlur: {
+      label: "\u0636\u0628\u0627\u0628\u064A\u0629 \u0627\u0644\u0632\u062C\u0627\u062C",
+      desc: "\u0645\u062F\u0649 \u0646\u0639\u0648\u0645\u0629 \u0627\u0644\u0636\u0628\u0627\u0628\u064A\u0629 \u0627\u0644\u062A\u064A \u064A\u0636\u0641\u064A\u0647\u0627 \u0627\u0644\u0632\u062C\u0627\u062C \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u0647\u062F \u062E\u0644\u0641\u0647."
+    },
+    glassShine: {
+      label: "\u0644\u0645\u0639\u0627\u0646 \u0627\u0644\u0632\u062C\u0627\u062C",
+      desc: "\u0627\u0644\u0636\u0648\u0621 \u0639\u0644\u0649 \u0627\u0644\u0632\u062C\u0627\u062C: \u062D\u0627\u0641\u062A\u0647 \u0648\u0644\u0645\u0639\u062A\u0647 \u0648\u0627\u0644\u0628\u0631\u064A\u0642 \u0627\u0644\u0630\u064A \u064A\u0639\u0628\u0631\u0647 \u0628\u064A\u0646 \u062D\u064A\u0646 \u0648\u0622\u062E\u0631."
     },
     reduced: {
       label: "\u0627\u062A\u0628\u0627\u0639 \u062A\u0642\u0644\u064A\u0644 \u0627\u0644\u062D\u0631\u0643\u0629 \u0641\u064A \u0627\u0644\u0646\u0638\u0627\u0645",
@@ -8121,6 +8324,8 @@ var ar_default = {
     keeps: "{part}: \u062A\u0628\u0642\u0649 \u0627\u0644\u0633\u0645\u0629 \u0627\u0644\u0645\u0641\u0639\u0651\u0644\u0629 \u062D\u062A\u0649 {time}.",
     resumeNow: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641 \u0627\u0644\u0622\u0646",
     startsAt: "\u064A\u0628\u062F\u0623 {part} \u0639\u0646\u062F",
+    hours: "\u0627\u0644\u0633\u0627\u0639\u0627\u062A",
+    minutes: "\u0627\u0644\u062F\u0642\u0627\u0626\u0642",
     themeOf: "\u0633\u0645\u0629 {part}",
     slot: "{part}: {name}",
     zone: "\u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629",
@@ -8177,6 +8382,8 @@ var ar_default = {
     readable: "\u0645\u0642\u0631\u0648\u0621 \u0643\u0645\u0627 \u0647\u0648: \u0644\u0645 \u064A\u0644\u0632\u0645 \u062A\u0639\u062F\u064A\u0644 \u0623\u064A \u0634\u064A\u0621.",
     extras: "\u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0638\u0647\u0631",
     extraSnow: "\u0627\u0644\u062B\u0644\u062C \u0648\u0627\u0644\u0635\u0642\u064A\u0639",
+    extraChatSnow: "\u062B\u0644\u062C \u0639\u0644\u0649 \u0645\u0631\u0628\u0639 \u0627\u0644\u0643\u062A\u0627\u0628\u0629",
+    extraFrost: "\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u062C\u0627\u0646\u0628\u064A",
     extraWeather: "\u0627\u0644\u0637\u0642\u0633",
     extraReactions: "\u0627\u0644\u062A\u0641\u0627\u0639\u0644\u0627\u062A",
     extraReactionsNote: "\u064A\u062A\u0641\u0627\u0639\u0644 \u0639\u0646\u062F \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u0648\u0627\u0633\u062A\u062F\u0639\u0627\u0621 \u0627\u0644\u0623\u062F\u0648\u0627\u062A \u0648\u0627\u0644\u0631\u062F\u0648\u062F",
@@ -8430,6 +8637,14 @@ var de_default = {
       label: "Schnee und Frost in der App",
       desc: "Schnee, der sich auf dem Eingabefeld t\xFCrmt, Frost auf dem Glas der Seitenleiste und Eiszapfen unter der Titelleiste, bei Themes, die sie haben. Klicke auf den Schnee, um ihn herunterzusto\xDFen, oder wische dar\xFCber, um ihn wegzuwischen."
     },
+    chatSnow: {
+      label: "Schnee auf dem Eingabefeld bei jedem Theme",
+      desc: "L\xE4sst bei jedem Theme Schnee auf das Eingabefeld fallen und sich dort t\xFCrmen. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
+    frostAll: {
+      label: "Frost auf der Seitenleiste bei jedem Theme",
+      desc: "Auf dem Glas der Seitenleiste bildet sich bei jedem Theme Frost, den du mit dem Zeiger wegwischen kannst. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
     seasonal: {
       label: "Wetter nach Jahreszeit",
       desc: "Von Dezember bis Februar schneit es an manchen Tagen in Szenen, zu denen es passt."
@@ -8444,6 +8659,18 @@ var de_default = {
     glass: {
       label: "Milchglas hinter der Seitenleiste",
       desc: "Mattiert die Szene hinter der Seitenleiste, damit ihr Text auf hellen Themes gut lesbar bleibt. Es folgt der St\xE4rke der Szene: dicker bei Ruhig, klarer bei Kr\xE4ftig."
+    },
+    glassTint: {
+      label: "Glast\xF6nung",
+      desc: "Wie viel von der Farbe des Themes das Glas tr\xE4gt. Weniger l\xE4sst mehr von der Szene durch."
+    },
+    glassBlur: {
+      label: "Glasunsch\xE4rfe",
+      desc: "Wie weich das Glas die Szene dahinter verschwimmen l\xE4sst."
+    },
+    glassShine: {
+      label: "Glasglanz",
+      desc: "Das Licht auf dem Glas: sein Rand, sein Schimmer und das Glitzern, das ab und zu dar\xFCberzieht."
     },
     reduced: {
       label: "Reduzierte Bewegung des Systems beachten",
@@ -8508,6 +8735,8 @@ var de_default = {
     keeps: "{part} beh\xE4lt das aktive Theme bis {time}.",
     resumeNow: "Jetzt fortsetzen",
     startsAt: "{part} beginnt um",
+    hours: "Stunden",
+    minutes: "Minuten",
     themeOf: "{part}-Theme",
     slot: "{part}: {name}",
     zone: "Zeitzone",
@@ -8564,6 +8793,8 @@ var de_default = {
     readable: "So lesbar, wie es ist: Nichts musste verschoben werden.",
     extras: "In diesem Theme",
     extraSnow: "Schnee und Frost",
+    extraChatSnow: "Schnee auf dem Eingabefeld",
+    extraFrost: "Frost auf der Seitenleiste",
     extraWeather: "Wetter",
     extraReactions: "Reaktionen",
     extraReactionsNote: "Reagiert beim Senden, auf Werkzeugaufrufe und Antworten",
@@ -8817,6 +9048,14 @@ var en_default = {
       label: "Snow and frost on the app",
       desc: "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean."
     },
+    chatSnow: {
+      label: "Snow on the chat box for every theme",
+      desc: "Lets snow fall and pile up on the chat box whatever theme is on. Each theme can still turn it off in Customise."
+    },
+    frostAll: {
+      label: "Frost on the sidebar for every theme",
+      desc: "Frost forms on the sidebar glass whatever theme is on, and you can wipe it away with the pointer. Each theme can still turn it off in Customise."
+    },
     seasonal: {
       label: "Seasonal weather",
       desc: "From December to February, scenes that suit it get snow some days."
@@ -8831,6 +9070,18 @@ var en_default = {
     glass: {
       label: "Frosted glass behind the sidebar",
       desc: "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid."
+    },
+    glassTint: {
+      label: "Glass tint",
+      desc: "How much of the theme's colour the glass holds. Lower lets more of the scene through."
+    },
+    glassBlur: {
+      label: "Glass blur",
+      desc: "How softly the glass blurs the scene behind it."
+    },
+    glassShine: {
+      label: "Glass shine",
+      desc: "The light on the glass: its rim, its sheen and the glisten that crosses it now and then."
     },
     reduced: {
       label: "Follow the system's reduced motion",
@@ -8895,6 +9146,8 @@ var en_default = {
     keeps: "{part} keeps whatever theme is on until {time}.",
     resumeNow: "Resume now",
     startsAt: "{part} starts at",
+    hours: "Hours",
+    minutes: "Minutes",
     themeOf: "{part} theme",
     slot: "{part}: {name}",
     zone: "Time zone",
@@ -8951,6 +9204,8 @@ var en_default = {
     readable: "Readable as it is: nothing had to move.",
     extras: "In this theme",
     extraSnow: "Snow and frost",
+    extraChatSnow: "Snow on the chat box",
+    extraFrost: "Frost on the sidebar",
     extraWeather: "Weather",
     extraReactions: "Reactions",
     extraReactionsNote: "Reacts when you send, on tool calls and replies",
@@ -9204,6 +9459,14 @@ var es_default = {
       label: "Nieve y escarcha en la app",
       desc: "Nieve que se acumula en el cuadro de texto, escarcha en el cristal de la barra lateral y car\xE1mbanos bajo la barra de t\xEDtulo, en los temas que los tienen. Haz clic en la nieve para tirarla, o pasa el dedo por encima para limpiarla."
     },
+    chatSnow: {
+      label: "Nieve en el cuadro de texto con cualquier tema",
+      desc: "Hace que la nieve caiga y se acumule en el cuadro de texto sea cual sea el tema. Cada tema puede quitarla en Personalizar."
+    },
+    frostAll: {
+      label: "Escarcha en la barra lateral con cualquier tema",
+      desc: "La escarcha se forma en el cristal de la barra lateral sea cual sea el tema, y puedes limpiarla con el puntero. Cada tema puede quitarla en Personalizar."
+    },
     seasonal: {
       label: "Tiempo de temporada",
       desc: "De diciembre a febrero, las escenas a las que les va bien tienen nieve algunos d\xEDas."
@@ -9218,6 +9481,18 @@ var es_default = {
     glass: {
       label: "Cristal esmerilado tras la barra lateral",
       desc: "Esmerila la escena detr\xE1s de la barra lateral para que su texto se lea bien en temas claros. Sigue la intensidad de la escena: m\xE1s grueso con Tranquila, m\xE1s claro con Viva."
+    },
+    glassTint: {
+      label: "Tinte del cristal",
+      desc: "Cu\xE1nto color del tema lleva el cristal. Menos deja ver m\xE1s de la escena."
+    },
+    glassBlur: {
+      label: "Desenfoque del cristal",
+      desc: "Lo suave que el cristal desenfoca la escena que hay detr\xE1s."
+    },
+    glassShine: {
+      label: "Brillo del cristal",
+      desc: "La luz sobre el cristal: su borde, su reflejo y el destello que lo cruza de vez en cuando."
     },
     reduced: {
       label: "Seguir la reducci\xF3n de movimiento del sistema",
@@ -9282,6 +9557,8 @@ var es_default = {
     keeps: "{part}: se mantiene el tema que est\xE9 activo hasta las {time}.",
     resumeNow: "Reanudar ahora",
     startsAt: "{part} empieza a las",
+    hours: "Horas",
+    minutes: "Minutos",
     themeOf: "Tema de {part}",
     slot: "{part}: {name}",
     zone: "Zona horaria",
@@ -9338,6 +9615,8 @@ var es_default = {
     readable: "Legible tal cual: no hubo que ajustar nada.",
     extras: "En este tema",
     extraSnow: "Nieve y escarcha",
+    extraChatSnow: "Nieve en el cuadro de texto",
+    extraFrost: "Escarcha en la barra lateral",
     extraWeather: "Clima",
     extraReactions: "Reacciones",
     extraReactionsNote: "Reacciona al enviar, a las llamadas a herramientas y a las respuestas",
@@ -9591,6 +9870,14 @@ var fr_default = {
       label: "Neige et givre sur l'app",
       desc: "De la neige qui s'entasse sur la zone de saisie, du givre sur la vitre de la barre lat\xE9rale et des stalactites sous la barre de titre, sur les th\xE8mes qui en ont. Clique sur la neige pour la faire tomber, ou balaie-la pour l'effacer."
     },
+    chatSnow: {
+      label: "Neige sur la zone de saisie pour tous les th\xE8mes",
+      desc: "Fait tomber la neige et l'entasse sur la zone de saisie, quel que soit le th\xE8me. Chaque th\xE8me peut toujours la couper dans Personnaliser."
+    },
+    frostAll: {
+      label: "Givre sur la barre lat\xE9rale pour tous les th\xE8mes",
+      desc: "Le givre se forme sur la vitre de la barre lat\xE9rale quel que soit le th\xE8me, et tu peux l'effacer avec le pointeur. Chaque th\xE8me peut toujours le couper dans Personnaliser."
+    },
     seasonal: {
       label: "M\xE9t\xE9o de saison",
       desc: "De d\xE9cembre \xE0 f\xE9vrier, les sc\xE8nes qui s'y pr\xEAtent ont de la neige certains jours."
@@ -9605,6 +9892,18 @@ var fr_default = {
     glass: {
       label: "Verre d\xE9poli derri\xE8re la barre lat\xE9rale",
       desc: "D\xE9polit la sc\xE8ne derri\xE8re la barre lat\xE9rale pour que son texte reste lisible sur les th\xE8mes clairs. Il suit l'intensit\xE9 de la sc\xE8ne : plus \xE9pais en Calme, plus clair en Vif."
+    },
+    glassTint: {
+      label: "Teinte de la vitre",
+      desc: "La part de la couleur du th\xE8me que garde la vitre. Moins laisse passer davantage la sc\xE8ne."
+    },
+    glassBlur: {
+      label: "Flou de la vitre",
+      desc: "La douceur avec laquelle la vitre floute la sc\xE8ne derri\xE8re elle."
+    },
+    glassShine: {
+      label: "\xC9clat de la vitre",
+      desc: "La lumi\xE8re sur la vitre : son bord, son reflet et la lueur qui la traverse de temps en temps."
     },
     reduced: {
       label: "Suivre la r\xE9duction des animations du syst\xE8me",
@@ -9669,6 +9968,8 @@ var fr_default = {
     keeps: "{part} : le th\xE8me actif reste jusqu'\xE0 {time}.",
     resumeNow: "Reprendre maintenant",
     startsAt: "{part} commence \xE0",
+    hours: "Heures",
+    minutes: "Minutes",
     themeOf: "Th\xE8me : {part}",
     slot: "{part} : {name}",
     zone: "Fuseau horaire",
@@ -9725,6 +10026,8 @@ var fr_default = {
     readable: "Lisible tel quel : rien n'a d\xFB \xEAtre ajust\xE9.",
     extras: "Dans ce th\xE8me",
     extraSnow: "Neige et givre",
+    extraChatSnow: "Neige sur la zone de saisie",
+    extraFrost: "Givre sur la barre lat\xE9rale",
     extraWeather: "M\xE9t\xE9o",
     extraReactions: "R\xE9actions",
     extraReactionsNote: "R\xE9agit \xE0 l'envoi, aux appels d'outils et aux r\xE9ponses",
@@ -9978,6 +10281,14 @@ var ja_default = {
       label: "\u30A2\u30D7\u30EA\u306B\u96EA\u3068\u971C",
       desc: "\u5BFE\u5FDC\u3059\u308B\u30C6\u30FC\u30DE\u3067\u306F\u3001\u5165\u529B\u6B04\u306B\u96EA\u304C\u7A4D\u3082\u308A\u3001\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u30AC\u30E9\u30B9\u306B\u971C\u304C\u4ED8\u304D\u3001\u30BF\u30A4\u30C8\u30EB\u30D0\u30FC\u306E\u4E0B\u306B\u3064\u3089\u3089\u304C\u4E0B\u304C\u308A\u307E\u3059\u3002\u96EA\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u843D\u3068\u305B\u3066\u3001\u306A\u305E\u308B\u3068\u6255\u3048\u307E\u3059\u3002"
     },
+    chatSnow: {
+      label: "\u3069\u306E\u30C6\u30FC\u30DE\u3067\u3082\u5165\u529B\u6B04\u306B\u96EA",
+      desc: "\u3069\u306E\u30C6\u30FC\u30DE\u3092\u4F7F\u3063\u3066\u3044\u3066\u3082\u3001\u5165\u529B\u6B04\u306B\u96EA\u304C\u964D\u3063\u3066\u7A4D\u3082\u308A\u307E\u3059\u3002\u30C6\u30FC\u30DE\u3054\u3068\u306B\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA\u304B\u3089\u30AA\u30D5\u306B\u3067\u304D\u307E\u3059\u3002"
+    },
+    frostAll: {
+      label: "\u3069\u306E\u30C6\u30FC\u30DE\u3067\u3082\u30B5\u30A4\u30C9\u30D0\u30FC\u306B\u971C",
+      desc: "\u3069\u306E\u30C6\u30FC\u30DE\u3092\u4F7F\u3063\u3066\u3044\u3066\u3082\u3001\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u30AC\u30E9\u30B9\u306B\u971C\u304C\u4ED8\u304D\u3001\u30DD\u30A4\u30F3\u30BF\u30FC\u3067\u306A\u305E\u308B\u3068\u6255\u3048\u307E\u3059\u3002\u30C6\u30FC\u30DE\u3054\u3068\u306B\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA\u304B\u3089\u30AA\u30D5\u306B\u3067\u304D\u307E\u3059\u3002"
+    },
     seasonal: {
       label: "\u5B63\u7BC0\u306E\u5929\u6C17",
       desc: "12 \u6708\u304B\u3089 2 \u6708\u307E\u3067\u3001\u5408\u3046\u30B7\u30FC\u30F3\u3067\u306F\u96EA\u306E\u65E5\u304C\u3042\u308A\u307E\u3059\u3002"
@@ -9992,6 +10303,18 @@ var ja_default = {
     glass: {
       label: "\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u5F8C\u308D\u3092\u3059\u308A\u30AC\u30E9\u30B9\u306B",
       desc: "\u30B5\u30A4\u30C9\u30D0\u30FC\u306E\u5F8C\u308D\u306E\u30B7\u30FC\u30F3\u3092\u3059\u308A\u30AC\u30E9\u30B9\u306B\u3057\u3066\u3001\u660E\u308B\u3044\u30C6\u30FC\u30DE\u3067\u3082\u6587\u5B57\u3092\u8AAD\u307F\u3084\u3059\u304F\u3057\u307E\u3059\u3002\u30B7\u30FC\u30F3\u306E\u5F37\u3055\u306B\u5408\u308F\u305B\u3066\u3001\u7A4F\u3084\u304B\u3067\u306F\u539A\u304F\u3001\u30D3\u30D3\u30C3\u30C9\u3067\u306F\u8584\u304F\u306A\u308A\u307E\u3059\u3002"
+    },
+    glassTint: {
+      label: "\u30AC\u30E9\u30B9\u306E\u8272\u5473",
+      desc: "\u30AC\u30E9\u30B9\u306B\u4E57\u305B\u308B\u30C6\u30FC\u30DE\u306E\u8272\u306E\u91CF\u3067\u3059\u3002\u5C11\u306A\u3044\u307B\u3069\u80CC\u666F\u306E\u666F\u8272\u304C\u900F\u3051\u3066\u898B\u3048\u307E\u3059\u3002"
+    },
+    glassBlur: {
+      label: "\u30AC\u30E9\u30B9\u306E\u307C\u304B\u3057",
+      desc: "\u30AC\u30E9\u30B9\u306E\u5965\u306E\u666F\u8272\u3092\u3069\u308C\u3060\u3051\u67D4\u3089\u304B\u304F\u307C\u304B\u3059\u304B\u3067\u3059\u3002"
+    },
+    glassShine: {
+      label: "\u30AC\u30E9\u30B9\u306E\u8F1D\u304D",
+      desc: "\u30AC\u30E9\u30B9\u306B\u5F53\u305F\u308B\u5149\u3067\u3059\u3002\u7E01\u3001\u3064\u3084\u3001\u3068\u304D\u3069\u304D\u6A2A\u5207\u308B\u304D\u3089\u3081\u304D\u3002"
     },
     reduced: {
       label: "\u30B7\u30B9\u30C6\u30E0\u306E\u300C\u8996\u5DEE\u52B9\u679C\u3092\u6E1B\u3089\u3059\u300D\u306B\u5F93\u3046",
@@ -10056,6 +10379,8 @@ var ja_default = {
     keeps: "{part}: {time} \u307E\u3067\u4ECA\u306E\u30C6\u30FC\u30DE\u306E\u307E\u307E\u3067\u3059\u3002",
     resumeNow: "\u4ECA\u3059\u3050\u518D\u958B",
     startsAt: "{part}\u306E\u958B\u59CB\u6642\u523B",
+    hours: "\u6642",
+    minutes: "\u5206",
     themeOf: "{part}\u306E\u30C6\u30FC\u30DE",
     slot: "{part}: {name}",
     zone: "\u30BF\u30A4\u30E0\u30BE\u30FC\u30F3",
@@ -10112,6 +10437,8 @@ var ja_default = {
     readable: "\u3053\u306E\u307E\u307E\u3067\u8AAD\u307F\u3084\u3059\u3044\u3067\u3059\u3002\u8ABF\u6574\u306F\u4E0D\u8981\u3067\u3057\u305F\u3002",
     extras: "\u3053\u306E\u30C6\u30FC\u30DE\u3067",
     extraSnow: "\u96EA\u3068\u971C",
+    extraChatSnow: "\u5165\u529B\u6B04\u306B\u96EA",
+    extraFrost: "\u30B5\u30A4\u30C9\u30D0\u30FC\u306B\u971C",
     extraWeather: "\u5929\u6C17",
     extraReactions: "\u30EA\u30A2\u30AF\u30B7\u30E7\u30F3",
     extraReactionsNote: "\u9001\u4FE1\u3001\u30C4\u30FC\u30EB\u547C\u3073\u51FA\u3057\u3001\u8FD4\u4FE1\u306B\u53CD\u5FDC\u3059\u308B",
@@ -10365,6 +10692,14 @@ var ru_default = {
       label: "\u0421\u043D\u0435\u0433 \u0438 \u0438\u043D\u0435\u0439 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438",
       desc: "\u0421\u043D\u0435\u0433, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043A\u043E\u043F\u0438\u0442\u0441\u044F \u043D\u0430 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430, \u0438\u043D\u0435\u0439 \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0438 \u0441\u043E\u0441\u0443\u043B\u044C\u043A\u0438 \u043F\u043E\u0434 \u0441\u0442\u0440\u043E\u043A\u043E\u0439 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430, \u0432 \u0442\u0435\u043C\u0430\u0445, \u0433\u0434\u0435 \u043E\u043D\u0438 \u0435\u0441\u0442\u044C. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0441\u043D\u0435\u0433, \u0447\u0442\u043E\u0431\u044B \u0441\u0442\u0440\u044F\u0445\u043D\u0443\u0442\u044C \u0435\u0433\u043E, \u0438\u043B\u0438 \u043F\u0440\u043E\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u043E \u043D\u0435\u043C\u0443, \u0447\u0442\u043E\u0431\u044B \u0441\u043C\u0430\u0445\u043D\u0443\u0442\u044C."
     },
+    chatSnow: {
+      label: "\u0421\u043D\u0435\u0433 \u043D\u0430 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0432 \u043B\u044E\u0431\u043E\u0439 \u0442\u0435\u043C\u0435",
+      desc: "\u0421\u043D\u0435\u0433 \u043F\u0430\u0434\u0430\u0435\u0442 \u0438 \u043A\u043E\u043F\u0438\u0442\u0441\u044F \u043D\u0430 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430, \u043A\u0430\u043A\u0430\u044F \u0431\u044B \u0442\u0435\u043C\u0430 \u043D\u0438 \u0431\u044B\u043B\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430. \u0412 \u043A\u0430\u0436\u0434\u043E\u0439 \u0442\u0435\u043C\u0435 \u0435\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C."
+    },
+    frostAll: {
+      label: "\u0418\u043D\u0435\u0439 \u043D\u0430 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 \u0432 \u043B\u044E\u0431\u043E\u0439 \u0442\u0435\u043C\u0435",
+      desc: "\u0418\u043D\u0435\u0439 \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u043A\u0430\u043A\u0430\u044F \u0431\u044B \u0442\u0435\u043C\u0430 \u043D\u0438 \u0431\u044B\u043B\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430, \u0438 \u0435\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u0441\u043C\u0430\u0445\u043D\u0443\u0442\u044C \u0443\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u0435\u043C. \u0412 \u043A\u0430\u0436\u0434\u043E\u0439 \u0442\u0435\u043C\u0435 \u0435\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C."
+    },
     seasonal: {
       label: "\u0421\u0435\u0437\u043E\u043D\u043D\u0430\u044F \u043F\u043E\u0433\u043E\u0434\u0430",
       desc: "\u0421 \u0434\u0435\u043A\u0430\u0431\u0440\u044F \u043F\u043E \u0444\u0435\u0432\u0440\u0430\u043B\u044C \u0432 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u0441\u0446\u0435\u043D\u0430\u0445 \u0438\u043D\u043E\u0433\u0434\u0430 \u0438\u0434\u0451\u0442 \u0441\u043D\u0435\u0433."
@@ -10379,6 +10714,18 @@ var ru_default = {
     glass: {
       label: "\u041C\u0430\u0442\u043E\u0432\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E \u0437\u0430 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u044C\u044E",
       desc: "\u041C\u0430\u0442\u0438\u0440\u0443\u0435\u0442 \u0441\u0446\u0435\u043D\u0443 \u0437\u0430 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u044C\u044E, \u0447\u0442\u043E\u0431\u044B \u0435\u0451 \u0442\u0435\u043A\u0441\u0442 \u043B\u0435\u0433\u043A\u043E \u0447\u0438\u0442\u0430\u043B\u0441\u044F \u0432 \u0441\u0432\u0435\u0442\u043B\u044B\u0445 \u0442\u0435\u043C\u0430\u0445. \u0421\u043B\u0435\u0434\u0443\u0435\u0442 \u043D\u0430\u0441\u044B\u0449\u0435\u043D\u043D\u043E\u0441\u0442\u0438 \u0441\u0446\u0435\u043D\u044B: \u043F\u043B\u043E\u0442\u043D\u0435\u0435 \u043F\u0440\u0438 \u0421\u043F\u043E\u043A\u043E\u0439\u043D\u043E\u0439, \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u0435\u0435 \u043F\u0440\u0438 \u042F\u0440\u043A\u043E\u0439."
+    },
+    glassTint: {
+      label: "\u041E\u0442\u0442\u0435\u043D\u043E\u043A \u0441\u0442\u0435\u043A\u043B\u0430",
+      desc: "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0446\u0432\u0435\u0442\u0430 \u0442\u0435\u043C\u044B \u043D\u0435\u0441\u0451\u0442 \u0441\u0442\u0435\u043A\u043B\u043E. \u041C\u0435\u043D\u044C\u0448\u0435 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0431\u043E\u043B\u044C\u0448\u0435 \u0441\u0446\u0435\u043D\u044B."
+    },
+    glassBlur: {
+      label: "\u0420\u0430\u0437\u043C\u044B\u0442\u0438\u0435 \u0441\u0442\u0435\u043A\u043B\u0430",
+      desc: "\u041D\u0430\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043C\u044F\u0433\u043A\u043E \u0441\u0442\u0435\u043A\u043B\u043E \u0440\u0430\u0437\u043C\u044B\u0432\u0430\u0435\u0442 \u0441\u0446\u0435\u043D\u0443 \u0437\u0430 \u0441\u043E\u0431\u043E\u0439."
+    },
+    glassShine: {
+      label: "\u0411\u043B\u0435\u0441\u043A \u0441\u0442\u0435\u043A\u043B\u0430",
+      desc: "\u0421\u0432\u0435\u0442 \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435: \u0435\u0433\u043E \u043A\u0440\u043E\u043C\u043A\u0430, \u043E\u0442\u0431\u043B\u0435\u0441\u043A \u0438 \u0438\u0441\u043A\u0440\u0430, \u0447\u0442\u043E \u0432\u0440\u0435\u043C\u044F \u043E\u0442 \u0432\u0440\u0435\u043C\u0435\u043D\u0438 \u043F\u0440\u043E\u0431\u0435\u0433\u0430\u0435\u0442 \u043F\u043E \u043D\u0435\u043C\u0443."
     },
     reduced: {
       label: "\u0423\u0447\u0438\u0442\u044B\u0432\u0430\u0442\u044C \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435",
@@ -10443,6 +10790,8 @@ var ru_default = {
     keeps: "{part}: \u0432\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u0430\u044F \u0442\u0435\u043C\u0430 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0434\u043E {time}.",
     resumeNow: "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0441\u0435\u0439\u0447\u0430\u0441",
     startsAt: "{part} \u043D\u0430\u0447\u0438\u043D\u0430\u0435\u0442\u0441\u044F \u0432",
+    hours: "\u0427\u0430\u0441\u044B",
+    minutes: "\u041C\u0438\u043D\u0443\u0442\u044B",
     themeOf: "\u0422\u0435\u043C\u0430: {part}",
     slot: "{part}: {name}",
     zone: "\u0427\u0430\u0441\u043E\u0432\u043E\u0439 \u043F\u043E\u044F\u0441",
@@ -10499,6 +10848,8 @@ var ru_default = {
     readable: "\u0427\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u043A\u0430\u043A \u0435\u0441\u0442\u044C: \u043D\u0438\u0447\u0435\u0433\u043E \u043C\u0435\u043D\u044F\u0442\u044C \u043D\u0435 \u043F\u0440\u0438\u0448\u043B\u043E\u0441\u044C.",
     extras: "\u0412 \u044D\u0442\u043E\u0439 \u0442\u0435\u043C\u0435",
     extraSnow: "\u0421\u043D\u0435\u0433 \u0438 \u0438\u043D\u0435\u0439",
+    extraChatSnow: "\u0421\u043D\u0435\u0433 \u043D\u0430 \u043F\u043E\u043B\u0435 \u0432\u0432\u043E\u0434\u0430",
+    extraFrost: "\u0418\u043D\u0435\u0439 \u043D\u0430 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438",
     extraWeather: "\u041F\u043E\u0433\u043E\u0434\u0430",
     extraReactions: "\u0420\u0435\u0430\u043A\u0446\u0438\u0438",
     extraReactionsNote: "\u0420\u0435\u0430\u0433\u0438\u0440\u0443\u0435\u0442 \u043D\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u0432\u044B\u0437\u043E\u0432\u044B \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432 \u0438 \u043E\u0442\u0432\u0435\u0442\u044B",
@@ -10752,6 +11103,14 @@ var zh_default = {
       label: "\u5E94\u7528\u4E0A\u7684\u96EA\u548C\u971C",
       desc: "\u5728\u652F\u6301\u7684\u4E3B\u9898\u4E0A\uFF0C\u96EA\u4F1A\u5806\u5728\u8F93\u5165\u6846\u4E0A\uFF0C\u971C\u4F1A\u7ED3\u5728\u4FA7\u8FB9\u680F\u7684\u73BB\u7483\u4E0A\uFF0C\u51B0\u67F1\u6302\u5728\u6807\u9898\u680F\u4E0B\u65B9\u3002\u70B9\u4E00\u4E0B\u96EA\u53EF\u4EE5\u628A\u5B83\u6572\u6389\uFF0C\u5212\u8FC7\u5B83\u53EF\u4EE5\u64E6\u5E72\u51C0\u3002"
     },
+    chatSnow: {
+      label: "\u6240\u6709\u4E3B\u9898\u7684\u8F93\u5165\u6846\u4E0A\u90FD\u4E0B\u96EA",
+      desc: "\u65E0\u8BBA\u4F7F\u7528\u54EA\u4E2A\u4E3B\u9898\uFF0C\u96EA\u90FD\u4F1A\u843D\u4E0B\u5E76\u5806\u5728\u8F93\u5165\u6846\u4E0A\u3002\u6BCF\u4E2A\u4E3B\u9898\u4ECD\u53EF\u5728\u81EA\u5B9A\u4E49\u91CC\u5173\u6389\u3002"
+    },
+    frostAll: {
+      label: "\u6240\u6709\u4E3B\u9898\u7684\u4FA7\u8FB9\u680F\u4E0A\u90FD\u7ED3\u971C",
+      desc: "\u65E0\u8BBA\u4F7F\u7528\u54EA\u4E2A\u4E3B\u9898\uFF0C\u4FA7\u8FB9\u680F\u7684\u73BB\u7483\u4E0A\u90FD\u4F1A\u7ED3\u971C\uFF0C\u7528\u6307\u9488\u5212\u8FC7\u5C31\u80FD\u64E6\u6389\u3002\u6BCF\u4E2A\u4E3B\u9898\u4ECD\u53EF\u5728\u81EA\u5B9A\u4E49\u91CC\u5173\u6389\u3002"
+    },
     seasonal: {
       label: "\u5B63\u8282\u5929\u6C14",
       desc: "\u4ECE\u5341\u4E8C\u6708\u5230\u4E8C\u6708\uFF0C\u5408\u9002\u7684\u573A\u666F\u6709\u4E9B\u65E5\u5B50\u4F1A\u4E0B\u96EA\u3002"
@@ -10766,6 +11125,18 @@ var zh_default = {
     glass: {
       label: "\u4FA7\u8FB9\u680F\u540E\u7684\u78E8\u7802\u73BB\u7483",
       desc: "\u628A\u4FA7\u8FB9\u680F\u540E\u7684\u573A\u666F\u78E8\u7802\u5904\u7406\uFF0C\u8BA9\u6D45\u8272\u4E3B\u9898\u4E0A\u7684\u6587\u5B57\u4E5F\u5BB9\u6613\u9605\u8BFB\u3002\u5B83\u8DDF\u968F\u573A\u666F\u5F3A\u5EA6\uFF1A\u67D4\u548C\u65F6\u66F4\u539A\uFF0C\u9C9C\u8273\u65F6\u66F4\u900F\u3002"
+    },
+    glassTint: {
+      label: "\u73BB\u7483\u8272\u8C03",
+      desc: "\u73BB\u7483\u5E26\u6709\u591A\u5C11\u4E3B\u9898\u989C\u8272\u3002\u8D8A\u5C11\uFF0C\u8D8A\u80FD\u900F\u51FA\u540E\u9762\u7684\u573A\u666F\u3002"
+    },
+    glassBlur: {
+      label: "\u73BB\u7483\u6A21\u7CCA",
+      desc: "\u73BB\u7483\u628A\u540E\u9762\u7684\u573A\u666F\u6A21\u7CCA\u5F97\u591A\u67D4\u548C\u3002"
+    },
+    glassShine: {
+      label: "\u73BB\u7483\u5149\u6CFD",
+      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u8FB9\u7F18\u3001\u5149\u6CFD\uFF0C\u4EE5\u53CA\u4E0D\u65F6\u5212\u8FC7\u7684\u95EA\u5149\u3002"
     },
     reduced: {
       label: "\u9075\u5FAA\u7CFB\u7EDF\u7684\u51CF\u5C11\u52A8\u6001\u6548\u679C",
@@ -10830,6 +11201,8 @@ var zh_default = {
     keeps: "{part}\uFF1A\u4FDD\u6301\u5F53\u524D\u4E3B\u9898\uFF0C\u76F4\u5230 {time}\u3002",
     resumeNow: "\u7ACB\u5373\u7EE7\u7EED",
     startsAt: "{part}\u5F00\u59CB\u65F6\u95F4",
+    hours: "\u5C0F\u65F6",
+    minutes: "\u5206\u949F",
     themeOf: "{part}\u4E3B\u9898",
     slot: "{part}\uFF1A{name}",
     zone: "\u65F6\u533A",
@@ -10886,6 +11259,8 @@ var zh_default = {
     readable: "\u73B0\u5728\u5C31\u5F88\u597D\u8BFB\uFF1A\u65E0\u9700\u8C03\u6574\u3002",
     extras: "\u6B64\u4E3B\u9898\u4E2D",
     extraSnow: "\u96EA\u548C\u971C",
+    extraChatSnow: "\u8F93\u5165\u6846\u4E0A\u7684\u96EA",
+    extraFrost: "\u4FA7\u8FB9\u680F\u4E0A\u7684\u971C",
     extraWeather: "\u5929\u6C14",
     extraReactions: "\u4E92\u52A8\u53CD\u5E94",
     extraReactionsNote: "\u5728\u53D1\u9001\u3001\u5DE5\u5177\u8C03\u7528\u548C\u56DE\u590D\u65F6\u505A\u51FA\u53CD\u5E94",
@@ -11139,6 +11514,14 @@ var zh_hant_default = {
       label: "\u61C9\u7528\u7A0B\u5F0F\u4E0A\u7684\u96EA\u548C\u971C",
       desc: "\u5728\u652F\u63F4\u7684\u4E3B\u984C\u4E0A\uFF0C\u96EA\u6703\u5806\u5728\u8F38\u5165\u6846\u4E0A\uFF0C\u971C\u6703\u7D50\u5728\u5074\u908A\u6B04\u7684\u73BB\u7483\u4E0A\uFF0C\u51B0\u67F1\u639B\u5728\u6A19\u984C\u5217\u4E0B\u65B9\u3002\u9EDE\u4E00\u4E0B\u96EA\u53EF\u4EE5\u628A\u5B83\u6572\u6389\uFF0C\u5283\u904E\u5B83\u53EF\u4EE5\u64E6\u4E7E\u6DE8\u3002"
     },
+    chatSnow: {
+      label: "\u6240\u6709\u4E3B\u984C\u7684\u8F38\u5165\u6846\u4E0A\u90FD\u4E0B\u96EA",
+      desc: "\u7121\u8AD6\u4F7F\u7528\u54EA\u500B\u4E3B\u984C\uFF0C\u96EA\u90FD\u6703\u843D\u4E0B\u4E26\u5806\u5728\u8F38\u5165\u6846\u4E0A\u3002\u6BCF\u500B\u4E3B\u984C\u4ECD\u53EF\u5728\u81EA\u8A02\u88E1\u95DC\u6389\u3002"
+    },
+    frostAll: {
+      label: "\u6240\u6709\u4E3B\u984C\u7684\u5074\u908A\u6B04\u4E0A\u90FD\u7D50\u971C",
+      desc: "\u7121\u8AD6\u4F7F\u7528\u54EA\u500B\u4E3B\u984C\uFF0C\u5074\u908A\u6B04\u7684\u73BB\u7483\u4E0A\u90FD\u6703\u7D50\u971C\uFF0C\u7528\u6307\u6A19\u5283\u904E\u5C31\u80FD\u64E6\u6389\u3002\u6BCF\u500B\u4E3B\u984C\u4ECD\u53EF\u5728\u81EA\u8A02\u88E1\u95DC\u6389\u3002"
+    },
     seasonal: {
       label: "\u5B63\u7BC0\u5929\u6C23",
       desc: "\u5F9E\u5341\u4E8C\u6708\u5230\u4E8C\u6708\uFF0C\u5408\u9069\u7684\u5834\u666F\u6709\u4E9B\u65E5\u5B50\u6703\u4E0B\u96EA\u3002"
@@ -11153,6 +11536,18 @@ var zh_hant_default = {
     glass: {
       label: "\u5074\u908A\u6B04\u5F8C\u65B9\u7684\u6BDB\u73BB\u7483",
       desc: "\u628A\u5074\u908A\u6B04\u5F8C\u65B9\u7684\u5834\u666F\u9727\u5316\uFF0C\u8B93\u6DFA\u8272\u4E3B\u984C\u4E0A\u7684\u6587\u5B57\u4E5F\u5BB9\u6613\u95B1\u8B80\u3002\u5B83\u8DDF\u96A8\u5834\u666F\u5F37\u5EA6\uFF1A\u67D4\u548C\u6642\u8F03\u539A\uFF0C\u9BAE\u8C54\u6642\u8F03\u900F\u3002"
+    },
+    glassTint: {
+      label: "\u73BB\u7483\u8272\u8ABF",
+      desc: "\u73BB\u7483\u5E36\u6709\u591A\u5C11\u4E3B\u984C\u984F\u8272\u3002\u8D8A\u5C11\uFF0C\u8D8A\u80FD\u900F\u51FA\u5F8C\u9762\u7684\u5834\u666F\u3002"
+    },
+    glassBlur: {
+      label: "\u73BB\u7483\u6A21\u7CCA",
+      desc: "\u73BB\u7483\u628A\u5F8C\u9762\u7684\u5834\u666F\u6A21\u7CCA\u5F97\u591A\u67D4\u548C\u3002"
+    },
+    glassShine: {
+      label: "\u73BB\u7483\u5149\u6FA4",
+      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u908A\u7DE3\u3001\u5149\u6FA4\uFF0C\u4EE5\u53CA\u4E0D\u6642\u5283\u904E\u7684\u9583\u5149\u3002"
     },
     reduced: {
       label: "\u9075\u5FAA\u7CFB\u7D71\u7684\u6E1B\u5C11\u52D5\u614B\u6548\u679C",
@@ -11217,6 +11612,8 @@ var zh_hant_default = {
     keeps: "{part}\uFF1A\u4FDD\u6301\u76EE\u524D\u4E3B\u984C\uFF0C\u76F4\u5230 {time}\u3002",
     resumeNow: "\u7ACB\u5373\u7E7C\u7E8C",
     startsAt: "{part}\u958B\u59CB\u6642\u9593",
+    hours: "\u5C0F\u6642",
+    minutes: "\u5206\u9418",
     themeOf: "{part}\u4E3B\u984C",
     slot: "{part}\uFF1A{name}",
     zone: "\u6642\u5340",
@@ -11273,6 +11670,8 @@ var zh_hant_default = {
     readable: "\u76EE\u524D\u5C31\u5F88\u597D\u95B1\u8B80\uFF1A\u4E0D\u9700\u8981\u8ABF\u6574\u3002",
     extras: "\u6B64\u4E3B\u984C\u4E2D",
     extraSnow: "\u96EA\u8207\u971C",
+    extraChatSnow: "\u8F38\u5165\u6846\u4E0A\u7684\u96EA",
+    extraFrost: "\u5074\u908A\u6B04\u4E0A\u7684\u971C",
     extraWeather: "\u5929\u6C23",
     extraReactions: "\u4E92\u52D5\u53CD\u61C9",
     extraReactionsNote: "\u5728\u50B3\u9001\u3001\u5DE5\u5177\u547C\u53EB\u548C\u56DE\u8986\u6642\u505A\u51FA\u53CD\u61C9",
@@ -11780,7 +12179,7 @@ function handleEvent(event) {
 var syncing = null;
 var retryCtx = null;
 var retries = 0;
-var MAX_RETRIES = 6;
+var retrying = false;
 function sync() {
   if (syncing) return syncing;
   syncing = (async () => {
@@ -11802,9 +12201,13 @@ function sync() {
       }
     } catch {
       $agentHalf.set(false);
-      if (retryCtx && retries < MAX_RETRIES) {
+      if (retryCtx && !retrying) {
         retries += 1;
-        retryCtx.setTimeout(() => sync(), 700 * retries);
+        retrying = true;
+        retryCtx.setTimeout(() => {
+          retrying = false;
+          sync();
+        }, Math.min(15e3, 700 * retries));
       }
     } finally {
       syncing = null;
@@ -12395,6 +12798,7 @@ var CSS2 = `
 .ae-rc-any-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
 .ae-fin-range:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .ae-fin-range { width: 100%; accent-color: var(--ui-accent); }
+.ae-glass-slider { display: flex; align-items: center; gap: 10px; width: min(15rem, 42vw); }
 .ae-select { font: inherit; font-size: 0.8125rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; min-width: 9.5rem;
   color: var(--ui-text-primary); background: var(--ui-bg-secondary, transparent); border: 1px solid var(--ui-stroke-secondary); }
 .ae-select:hover { background: var(--ui-bg-quaternary); }
@@ -12416,14 +12820,15 @@ var CSS2 = `
 .ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 0.8125rem; color: var(--ui-text-secondary); }
 .ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
-.ae-tpick { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.ae-tcurrent { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 10px 5px 5px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
+.ae-tpick { display: contents; }
+.ae-tcurrent { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding: 4px 10px 4px 4px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
   background: var(--ui-bg-quinary, transparent); color: var(--ui-text-primary); font: inherit; font-size: 0.8125rem; text-align: start; cursor: pointer; }
 .ae-tcurrent:hover { background: var(--chrome-action-hover, var(--ui-bg-quaternary)); }
 .ae-tcurrent:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-.ae-tcurrent > .ae-tthumb { width: 64px; flex: none; }
+.ae-tmini { width: 48px; flex: none; }
+.ae-tmini > .ae-tthumb { width: 100%; border-radius: 5px; }
 .ae-tcurrent > .ae-tname { flex: 1; min-width: 0; }
-.ae-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+.ae-tgrid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; outline: none; }
 .ae-tcard { min-width: 0; }
 .ae-tthumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--ui-bg-quaternary);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
@@ -12435,8 +12840,24 @@ var CSS2 = `
 .ae-tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
-.ae-time { min-width: 0; color-scheme: light dark; }
-@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
+.ae-time { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ae-wheel-pop { width: auto; padding: 8px; }
+.ae-wheels { position: relative; display: flex; align-items: center; gap: 2px; }
+.ae-wheels::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 30px; margin-top: -15px; border-radius: 8px; background: var(--ui-bg-quaternary); pointer-events: none; }
+.ae-wheel { position: relative; width: 2.75rem; height: 150px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; border-radius: 8px;
+  -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+.ae-wheel::-webkit-scrollbar { display: none; }
+.ae-wheel:focus-visible { background: color-mix(in srgb, var(--ui-accent) 14%, transparent); }
+.ae-wheel-item { display: block; width: 100%; height: 30px; padding: 0; scroll-snap-align: center; border: 0; background: none; font: inherit; font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums; color: var(--ui-text-tertiary); cursor: pointer; }
+.ae-wheel-item:hover { color: var(--ui-text-secondary); }
+.ae-wheel-item[data-on] { color: var(--ui-text-primary); font-weight: 600; }
+.ae-wheel-sep { position: relative; color: var(--ui-text-secondary); font-weight: 600; }
+.ae-wheel-period { position: relative; display: flex; flex-direction: column; gap: 4px; margin-inline-start: 6px; }
+.ae-wheel-period > button { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--ui-stroke-tertiary); background: none; color: var(--ui-text-secondary);
+  font: inherit; font-size: 0.75rem; cursor: pointer; }
+.ae-wheel-period > button[aria-pressed='true'] { border-color: transparent; background: var(--ui-accent); color: var(--ui-accent-foreground, #fff); }
+@media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-tcurrent { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
 .ae-ed-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -12488,6 +12909,7 @@ var CSS2 = `
 .ae-cp-row { display: flex; align-items: center; gap: 8px; }
 .ae-cp-now { width: 28px; height: 28px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
 .ae-cp-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.ae-ed-reset { margin-inline-end: auto; }
 .ae-ed-foot { margin-inline: calc(-1 * var(--dialog-body-padding, 1rem)); padding-inline: var(--dialog-body-padding, 1rem); background-color: var(--ui-chat-bubble-background) !important; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
    caption for section labels) and its squarer corners, from the redesign's own tokens. */
@@ -12535,7 +12957,7 @@ function ThemeCardDirective({ attrs }) {
 import { useState as useState4 } from "react";
 
 // desktop-src/ui/schedule.jsx
-import { useMemo, useState as useState3 } from "react";
+import { useEffect as useEffect3, useLayoutEffect, useMemo, useRef as useRef3, useState as useState3 } from "react";
 
 // desktop-src/ui/controls.jsx
 import { useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
@@ -12740,14 +13162,25 @@ function ThemeThumb({ name, list, catalog }) {
 function ThemeGrid({ label, value, onChange, list, catalog }) {
   const tr = useT();
   const [open, setOpen] = useState3(false);
-  const choices2 = [{ name: "", label: tr("schedule.keep") }, ...list];
-  return /* @__PURE__ */ jsxs3("div", { className: "ae-tpick", children: [
-    /* @__PURE__ */ jsxs3("button", { "aria-expanded": open, "aria-label": label, className: "ae-tcurrent", onClick: () => setOpen(!open), type: "button", children: [
-      /* @__PURE__ */ jsx5(ThemeThumb, { catalog, list, name: value }),
+  const trigger = useRef3(null);
+  const choices2 = [...list.filter((t2) => catalog[t2.name]), { name: "", label: tr("schedule.keep") }, ...list.filter((t2) => !catalog[t2.name])];
+  const onBlur = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  };
+  const onKeyDown = (event) => {
+    if (event.key !== "Escape" || !open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+    if (trigger.current) trigger.current.focus();
+  };
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-tpick", onBlur, onKeyDown, children: [
+    /* @__PURE__ */ jsxs3("button", { "aria-expanded": open, "aria-label": label, className: "ae-tcurrent", onClick: () => setOpen(!open), ref: trigger, type: "button", children: [
+      /* @__PURE__ */ jsx5("span", { className: "ae-tmini", children: /* @__PURE__ */ jsx5(ThemeThumb, { catalog, list, name: value }) }),
       /* @__PURE__ */ jsx5("span", { className: "ae-tname", children: themeLabel(value, list, tr) }),
       /* @__PURE__ */ jsx5(sdk.Codicon, { name: open ? "chevron-up" : "chevron-down" })
     ] }),
-    open ? /* @__PURE__ */ jsx5("div", { "aria-label": label, className: "ae-tgrid", role: "radiogroup", children: choices2.map((t2) => /* @__PURE__ */ jsxs3(
+    open ? /* @__PURE__ */ jsx5("div", { "aria-label": label, className: "ae-tgrid", role: "radiogroup", tabIndex: -1, children: choices2.map((t2) => /* @__PURE__ */ jsxs3(
       "button",
       {
         "aria-checked": (value || "") === t2.name,
@@ -12765,6 +13198,124 @@ function ThemeGrid({ label, value, onChange, list, catalog }) {
       },
       t2.name || "__none"
     )) }) : null
+  ] });
+}
+var ROW = 30;
+function twelveHour() {
+  try {
+    const cycle = new Intl.DateTimeFormat(void 0, { hour: "numeric" }).resolvedOptions().hourCycle;
+    return cycle === "h11" || cycle === "h12";
+  } catch {
+    return false;
+  }
+}
+function clockText(at) {
+  const m = Math.max(0, minutesOf(at));
+  try {
+    return new Intl.DateTimeFormat(void 0, { hour: "numeric", minute: "2-digit" }).format(new Date(2e3, 0, 1, Math.floor(m / 60), m % 60));
+  } catch {
+    return at;
+  }
+}
+function dayPeriods() {
+  try {
+    const format = new Intl.DateTimeFormat(void 0, { hour: "numeric", hour12: true });
+    const at = (h) => (format.formatToParts(new Date(2e3, 0, 1, h)).find((part) => part.type === "dayPeriod") || {}).value;
+    return [at(9) || "AM", at(21) || "PM"];
+  } catch {
+    return ["AM", "PM"];
+  }
+}
+function Wheel({ items, index, onPick, label }) {
+  const ref = useRef3(null);
+  const n = items.length;
+  const place = (k) => {
+    if (ref.current) ref.current.scrollTop = (k - 2) * ROW;
+  };
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const centred = Math.round(el.scrollTop / ROW) + 2;
+    if (centred < n || centred >= 2 * n || centred % n !== index) place(n + index);
+  }, [index, n]);
+  useEffect3(() => {
+    const el = ref.current;
+    if (!el) return void 0;
+    const settle = () => {
+      const k = Math.round(el.scrollTop / ROW) + 2;
+      const i = (k % n + n) % n;
+      if (k < n || k >= 2 * n) place(n + i);
+      if (i !== index) onPick(i);
+    };
+    el.addEventListener("scrollend", settle);
+    return () => el.removeEventListener("scrollend", settle);
+  });
+  const onKeyDown = (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    onPick((index + (event.key === "ArrowDown" ? 1 : n - 1)) % n);
+  };
+  return /* @__PURE__ */ jsx5("div", { "aria-label": label, className: "ae-wheel", onKeyDown, ref, role: "listbox", tabIndex: 0, children: [0, 1, 2].map(
+    (copy) => items.map((item, i) => /* @__PURE__ */ jsx5(
+      "button",
+      {
+        "aria-hidden": copy === 1 ? void 0 : true,
+        "aria-selected": copy === 1 ? i === index : void 0,
+        className: "ae-wheel-item",
+        "data-on": i === index ? "" : void 0,
+        onClick: () => onPick(i),
+        role: copy === 1 ? "option" : void 0,
+        tabIndex: -1,
+        type: "button",
+        children: item
+      },
+      `${copy}-${i}`
+    ))
+  ) });
+}
+function TimeWheel({ value, onChange, label }) {
+  const tr = useT();
+  const twelve = useMemo(twelveHour, []);
+  const periods = useMemo(dayPeriods, []);
+  const total = Math.max(0, minutesOf(value));
+  const hour = Math.floor(total / 60);
+  const minute = total % 60;
+  const minutes = useMemo(() => {
+    const out = [];
+    for (let m = 0; m < 60; m += 5) out.push(m);
+    if (!out.includes(minute)) out.push(minute);
+    return out.sort((a, b) => a - b);
+  }, [minute]);
+  const pm = hour >= 12;
+  const hours = twelve ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : Array.from({ length: 24 }, (_, h) => h);
+  const set = (h, m) => onChange(formatMinutes(h * 60 + m));
+  return /* @__PURE__ */ jsxs3(sdk.Popover, { children: [
+    /* @__PURE__ */ jsx5(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs3("button", { "aria-label": label, className: "ae-select ae-time", type: "button", children: [
+      /* @__PURE__ */ jsx5("span", { children: clockText(value) }),
+      /* @__PURE__ */ jsx5(sdk.Codicon, { name: "watch" })
+    ] }) }),
+    /* @__PURE__ */ jsx5(sdk.PopoverContent, { align: "start", className: "ae-wheel-pop", side: "bottom", children: /* @__PURE__ */ jsxs3("div", { className: "ae-wheels", children: [
+      /* @__PURE__ */ jsx5(
+        Wheel,
+        {
+          index: twelve ? hour % 12 : hour,
+          items: hours.map((h) => twelve ? String(h) : String(h).padStart(2, "0")),
+          label: tr("schedule.hours"),
+          onPick: (i) => set(twelve ? i + (pm ? 12 : 0) : i, minute)
+        }
+      ),
+      /* @__PURE__ */ jsx5("span", { className: "ae-wheel-sep", children: ":" }),
+      /* @__PURE__ */ jsx5(
+        Wheel,
+        {
+          index: minutes.indexOf(minute),
+          items: minutes.map((m) => String(m).padStart(2, "0")),
+          label: tr("schedule.minutes"),
+          onPick: (i) => set(hour, minutes[i])
+        }
+      ),
+      twelve ? /* @__PURE__ */ jsx5("div", { className: "ae-wheel-period", children: periods.map((period, i) => /* @__PURE__ */ jsx5("button", { "aria-pressed": pm === (i === 1), onClick: () => set(hour % 12 + (i ? 12 : 0), minute), type: "button", children: period }, period)) }) : null
+    ] }) })
   ] });
 }
 function Timeline({ schedule, list, catalog, minutes }) {
@@ -12852,16 +13403,7 @@ function ScheduleSection() {
       schedule.slots.map((slot, i) => /* @__PURE__ */ jsxs3("div", { className: "ae-sched-slot", children: [
         /* @__PURE__ */ jsx5("span", { className: "ae-sched-swatch", style: { background: swatch(slot.theme, list, catalog) } }),
         /* @__PURE__ */ jsx5("span", { className: "ae-sched-name", children: names[i] }),
-        /* @__PURE__ */ jsx5(
-          "input",
-          {
-            "aria-label": tr("schedule.startsAt", { part: names[i] }),
-            className: "ae-select ae-time",
-            onChange: (event) => minutesOf(event.target.value) >= 0 && setSlot(i, { at: event.target.value }),
-            type: "time",
-            value: slot.at
-          }
-        ),
+        /* @__PURE__ */ jsx5(TimeWheel, { label: tr("schedule.startsAt", { part: names[i] }), onChange: (at) => setSlot(i, { at }), value: slot.at }),
         /* @__PURE__ */ jsx5(
           ThemeGrid,
           {
@@ -12886,7 +13428,7 @@ function ScheduleSection() {
 }
 
 // desktop-src/ui/settings.jsx
-import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 var MOTION = ["full", "calm", "still"];
 var STRENGTH2 = ["calm", "balanced", "vivid"];
 var LIVING_CHOICES = ["off", "ambient", "reactive"];
@@ -12957,6 +13499,37 @@ function PictureChoice({ group, ids, value, onChange, bare = false }) {
     ] }, id)) })
   ] });
 }
+function GlassSlider({ id, settings }) {
+  const tr = useT();
+  const value = Math.round((typeof settings[id] === "number" ? settings[id] : 1) * 100);
+  return /* @__PURE__ */ jsx6(
+    sdk.ListRow,
+    {
+      action: /* @__PURE__ */ jsxs4("label", { className: "ae-glass-slider", children: [
+        /* @__PURE__ */ jsx6(
+          "input",
+          {
+            "aria-label": tr(`settings.${id}.label`),
+            className: "ae-fin-range",
+            max: 200,
+            min: 0,
+            onChange: (event) => updateSettings({ [id]: Number(event.target.value) / 100 }),
+            onDoubleClick: () => updateSettings({ [id]: 1 }),
+            step: 5,
+            type: "range",
+            value
+          }
+        ),
+        /* @__PURE__ */ jsxs4("span", { className: "ae-fin-val", children: [
+          value,
+          "%"
+        ] })
+      ] }),
+      description: tr(`settings.${id}.desc`),
+      title: tr(`settings.${id}.label`)
+    }
+  );
+}
 function Section({ title, children }) {
   return /* @__PURE__ */ jsxs4("section", { className: "ae-sect", children: [
     /* @__PURE__ */ jsx6("h3", { className: "ae-sect-title", children: title }),
@@ -12997,6 +13570,11 @@ function SettingsPage() {
           onChange: (value) => updateSettings({ sidebarGlass: value })
         }
       ),
+      settings.sidebarGlass !== false ? /* @__PURE__ */ jsxs4(Fragment, { children: [
+        /* @__PURE__ */ jsx6(GlassSlider, { id: "glassTint", settings }),
+        /* @__PURE__ */ jsx6(GlassSlider, { id: "glassBlur", settings }),
+        /* @__PURE__ */ jsx6(GlassSlider, { id: "glassShine", settings })
+      ] }) : null,
       /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
@@ -13004,6 +13582,24 @@ function SettingsPage() {
           description: tr("settings.touches.desc"),
           label: tr("settings.touches.label"),
           onChange: (value) => updateSettings({ touches: value })
+        }
+      ),
+      /* @__PURE__ */ jsx6(
+        sdk.ToggleRow,
+        {
+          checked: settings.chatSnowAll === true,
+          description: tr("settings.chatSnow.desc"),
+          label: tr("settings.chatSnow.label"),
+          onChange: (value) => updateSettings({ chatSnowAll: value })
+        }
+      ),
+      /* @__PURE__ */ jsx6(
+        sdk.ToggleRow,
+        {
+          checked: settings.frostAll === true,
+          description: tr("settings.frostAll.desc"),
+          label: tr("settings.frostAll.label"),
+          onChange: (value) => updateSettings({ frostAll: value })
         }
       )
     ] }),
@@ -13126,7 +13722,7 @@ function StatusChip() {
 }
 
 // desktop-src/ui/editor.jsx
-import { useEffect as useEffect3, useMemo as useMemo2, useRef as useRef3, useState as useState5 } from "react";
+import { useEffect as useEffect4, useMemo as useMemo2, useRef as useRef4, useState as useState5 } from "react";
 
 // desktop-src/harmony.js
 var HARMONIES = [
@@ -13336,6 +13932,10 @@ function Extras({ base }) {
   const set = (patch) => updateThemeSettings(base.slug, patch);
   const weathers = allowedWeather(base.scene);
   const snowy = Boolean(base.scene.touches) || weathers.includes("snow");
+  const ownSnow = base.scene.touches && base.scene.touches.chatbox_snow !== false || weathers.includes("snow");
+  const chatSnow = typeof own.chatSnow === "boolean" ? own.chatSnow : settings.chatSnowAll === true || ownSnow && own.touches !== false && settings.touches !== false;
+  const ownFrost = Boolean(base.scene.touches && base.scene.touches.frost);
+  const frost = typeof own.frost === "boolean" ? own.frost : settings.frostAll === true || ownFrost && own.touches !== false && settings.touches !== false;
   return /* @__PURE__ */ jsxs6("section", { className: "ae-ed-sec", children: [
     /* @__PURE__ */ jsxs6("div", { className: "ae-ed-head", children: [
       /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.extras") }),
@@ -13343,6 +13943,8 @@ function Extras({ base }) {
     ] }),
     /* @__PURE__ */ jsxs6("div", { className: "ae-ed-switches", children: [
       snowy ? /* @__PURE__ */ jsx8(SwitchRow, { checked: own.touches !== false, label: tr("editor.extraSnow"), onChange: (value) => set({ touches: value }) }) : null,
+      /* @__PURE__ */ jsx8(SwitchRow, { checked: chatSnow, label: tr("editor.extraChatSnow"), onChange: (value) => set({ chatSnow: value }) }),
+      /* @__PURE__ */ jsx8(SwitchRow, { checked: frost, label: tr("editor.extraFrost"), onChange: (value) => set({ frost: value }) }),
       weathers.length > 1 ? /* @__PURE__ */ jsx8(SwitchRow, { checked: own.weather !== false, label: tr("editor.extraWeather"), onChange: (value) => set({ weather: value }) }) : null,
       /* @__PURE__ */ jsx8(
         SwitchRow,
@@ -13369,7 +13971,8 @@ function Editor({ base }) {
   const [result, setResult] = useState5(null);
   const [status, setStatus] = useState5("checking");
   const [error, setError] = useState5("");
-  const ticket = useRef3(0);
+  const [attempt, setAttempt] = useState5(0);
+  const ticket = useRef4(0);
   const coloursChanged = textChosen || JSON.stringify(colours) !== JSON.stringify(start);
   const finishChanged = !sameFinish(finish, startFinish);
   const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style, tr);
@@ -13382,9 +13985,10 @@ function Editor({ base }) {
   }, [base, colours, name, textChosen, finish, finishChanged]);
   const key = JSON.stringify(params);
   const offline = status === "unavailable" || agent === false;
-  useEffect3(() => {
+  useEffect4(() => {
     if (agent === false) {
       setStatus("unavailable");
+      sync();
       return void 0;
     }
     const mine = ++ticket.current;
@@ -13402,10 +14006,12 @@ function Editor({ base }) {
           setStatus("error");
         }
       } catch {
-        if (mine === ticket.current) setStatus("unavailable");
+        if (mine !== ticket.current) return;
+        setStatus("unavailable");
+        later(() => setAttempt((n) => n + 1), 2e3);
       }
     }, 220);
-  }, [agent, key]);
+  }, [agent, key, attempt]);
   const fresh = result && result.key === key ? result.record : null;
   const draft = useMemo2(() => {
     if (fresh) return fresh;
@@ -13451,6 +14057,7 @@ function Editor({ base }) {
       }
     } catch {
       setStatus("unavailable");
+      later(() => setAttempt((n) => n + 1), 2e3);
     }
   };
   const notes = fresh && result.notes || [];
@@ -13536,7 +14143,7 @@ function Editor({ base }) {
           ] })
         ] }),
         /* @__PURE__ */ jsxs6(sdk.DialogFooter, { className: "ae-ed-foot", children: [
-          /* @__PURE__ */ jsx8(sdk.Button, { disabled: !changed, onClick: reset, variant: "ghost", children: tr("editor.reset") }),
+          /* @__PURE__ */ jsx8(sdk.Button, { className: "ae-ed-reset", disabled: !changed, onClick: reset, variant: "ghost", children: tr("editor.reset") }),
           /* @__PURE__ */ jsx8(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: tr("common.cancel") }),
           /* @__PURE__ */ jsx8(sdk.Button, { disabled: offline || status === "saving" || status === "error", onClick: save, children: tr(status === "saving" ? "editor.saving" : updating ? "editor.update" : "editor.save") })
         ] })
@@ -13553,7 +14160,7 @@ function EditorHost() {
 }
 
 // desktop-src/ui/ledge.jsx
-import { useEffect as useEffect4, useRef as useRef4 } from "react";
+import { useEffect as useEffect5, useRef as useRef5 } from "react";
 import { jsx as jsx9 } from "react/jsx-runtime";
 var STYLE = { position: "absolute", left: 0, right: 0, top: 0, height: 0, borderRadius: "inherit", pointerEvents: "none", visibility: "hidden" };
 var count = 0;
@@ -13562,9 +14169,9 @@ function useSession() {
   return scope && (scope.sessionId || scope.storedSessionId) || null;
 }
 function ComposerLedge() {
-  const ref = useRef4(null);
+  const ref = useRef5(null);
   const session = useSession();
-  useEffect4(() => {
+  useEffect5(() => {
     const key = `ledge-${++count}`;
     if (ref.current) surface.addLedge(key, ref.current, session);
     return () => surface.removeLedge(key);
@@ -13795,7 +14402,7 @@ function Gallery() {
 }
 
 // desktop-src/ui/recolour.jsx
-import { useEffect as useEffect5, useLayoutEffect, useRef as useRef5, useState as useState7 } from "react";
+import { useEffect as useEffect6, useLayoutEffect as useLayoutEffect2, useRef as useRef6, useState as useState7 } from "react";
 import { jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
 var SWATCHES = [
   { id: "mono", light: "#000000", dark: "#ffffff" },
@@ -13826,27 +14433,27 @@ function Recolour({ name, start }) {
   const [hex, setHex] = useState7(start);
   const [own, setOwn] = useState7(null);
   const [phase, setPhase] = useState7("idle");
-  const previous = useRef5(themeName);
-  const previewed = useRef5(false);
-  const saved = useRef5(false);
+  const previous = useRef6(themeName);
+  const previewed = useRef6(false);
+  const saved = useRef6(false);
   const mode = modeOf(theme);
   const painted = baseOf(theme && theme.name);
   const onBase = themeName === name;
-  useEffect5(() => {
+  useEffect6(() => {
     if (themeName !== name) request(name);
     return () => {
       if (sdk.setAccentOverride) sdk.setAccentOverride(null);
       if (!saved.current && previous.current && previous.current !== name) request(previous.current);
     };
   }, []);
-  useEffect5(() => {
+  useEffect6(() => {
     if (!own && theme && !theme.accentOf && painted === name) setOwn(normalize(theme.colors.primary));
   }, [own, theme, painted, name]);
-  useEffect5(() => {
+  useEffect6(() => {
     if (!sdk.setAccentOverride || !onBase || phase !== "idle") return;
     sdk.setAccentOverride(hex && hex !== own ? hex : null);
   }, [hex, own, onBase, phase]);
-  useLayoutEffect(() => {
+  useLayoutEffect2(() => {
     if (phase !== "capture" || !theme || modeOf(theme) !== "light" || !theme.accentOf) return;
     const light = theme;
     if (previewed.current && clearThemePreview) clearThemePreview();
@@ -13945,7 +14552,7 @@ function RecolourHost() {
 }
 
 // desktop-src/plugin.jsx
-import { Fragment, jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 var ROUTE = "/aether";
 var baseName = (name) => String(name || "").replace(/-(light|dark)$/, "");
 function BackdropHost() {
@@ -13953,26 +14560,26 @@ function BackdropHost() {
   const active = sdk.useValue($active);
   const settings = sdk.useValue($settings);
   const painted = baseName(theme && theme.name);
-  useEffect6(() => {
+  useEffect7(() => {
     $themeName.set(themeName);
   }, [themeName]);
-  useEffect6(() => {
+  useEffect7(() => {
     $paintedName.set(painted);
   }, [painted]);
-  useEffect6(() => {
+  useEffect7(() => {
     if (Array.isArray(availableThemes)) $themeList.set(availableThemes);
   }, [availableThemes]);
-  useEffect6(() => {
+  useEffect7(() => {
     if (theme && !(sdk.$accentOverride && sdk.$accentOverride.get())) refreshFromBase(theme, painted);
   }, [theme, painted]);
-  useEffect6(() => {
+  useEffect7(() => {
     if (theme && painted) rememberColours(painted, theme.colors);
   }, [theme, painted]);
-  useEffect6(() => {
+  useEffect7(() => {
     if (active) backdrop.show(active, settings);
     else backdrop.hide();
   }, [active, settings]);
-  return /* @__PURE__ */ jsxs9(Fragment, { children: [
+  return /* @__PURE__ */ jsxs9(Fragment2, { children: [
     /* @__PURE__ */ jsx12(EditorHost, {}),
     /* @__PURE__ */ jsx12(RecolourHost, {})
   ] });
