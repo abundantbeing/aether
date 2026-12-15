@@ -206,6 +206,15 @@ class Surface {
   addLedge(key, el, session) {
     this.ledges.set(key, new Ledge(el, session))
     this.dirty = true
+    this.settle()
+  }
+
+  settle() {
+    if (this.moving || !this.ctx) return
+    this.ctx.setTimeout(() => {
+      this.step(0)
+      this.draw()
+    }, 60)
   }
 
   removeLedge(key) {
@@ -252,6 +261,7 @@ class Surface {
     this.frost = null
     this.icicles = []
     this.dirty = true
+    this.settle()
   }
 
   cue() {
