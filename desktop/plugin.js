@@ -2,7 +2,7 @@
 import * as sdk from "@hermes/plugin-sdk";
 
 // desktop-src/plugin.jsx
-import { useEffect as useEffect5 } from "react";
+import { useEffect as useEffect6 } from "react";
 
 // desktop-src/pointer.js
 var POINTER_MODES = [
@@ -159,6 +159,7 @@ uniform vec4 u_life2;
 uniform vec4 u_clock;
 uniform vec4 u_weather;
 uniform vec4 u_react;
+uniform float u_spin;
 #define L_SEND u_life.x
 #define L_THINK u_life.y
 #define L_TOOL u_life.z
@@ -680,7 +681,7 @@ float engine(vec2 p, float t) {
   float sA = sin(tilt);
   float living = step(0.5, C_LIVING);
   float k = u_weather.x;
-  float lon0 = mix(0.26 + t * 0.006, radians(C_OFFSET * 15.0) + 0.2 * sin(t * 0.01), living);
+  float lon0 = mix(0.26, radians(C_OFFSET * 15.0), living) + (u_spin + u_seed * 7.31) * 0.012;
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
   if (living > 0.5) {
     float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;
@@ -702,19 +703,20 @@ float engine(vec2 p, float t) {
     float lat = asin(clamp(wy, -1.0, 1.0));
     float lon = atan(q.x, wz) + lon0;
     vec3 w3 = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
-    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.008;
+    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.003;
     vec2 e = earthAt(vec2(lon, lat) + jitter);
-    float land = smoothstep(0.3, 0.7, e.x);
+    float land = smoothstep(0.42, 0.58, e.x);
     float light = dot(n, L);
     float day = smoothstep(-0.08, 0.22, light);
-    float relief = fbm(w3.xz * 7.0 + w3.y * 4.0);
+    float relief = 0.55 * fbm(w3.xz * 7.0 + w3.y * 4.0) + 0.45 * fbm(w3.zx * 23.0 - w3.y * 11.0);
     float ice = smoothstep(1.12, 1.22, abs(lat));
     if (k > 0.5 && k < 1.5) ice = max(ice, smoothstep(0.88, 1.02, abs(lat)) * mix(0.55, 1.0, land));
     float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
-    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.08;
-    float ground = mix(0.1 + 0.035 * noise(w3.xz * 14.0), 0.3 + 0.14 * relief + 0.12 * arid, land) + coast;
+    float shelf = smoothstep(0.02, 0.4, e.x) * (1.0 - land);
+    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.12;
+    float ground = mix(0.05 + 0.02 * noise(w3.xz * 14.0) + 0.05 * shelf, 0.24 + 0.34 * relief * relief + 0.14 * arid, land) + coast;
     ground = mix(ground, 0.72, ice);
-    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : 0.0);
+    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : -0.06);
     float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
     if (k > 1.5) {
       vec2 cy = vec2(w3.x - 0.25, w3.y - 0.52);
@@ -768,6 +770,21 @@ float engine(vec2 p, float t) {
   float md = length(vec2(x, y) - mp);
   v = max(v, 0.5 * smoothstep(0.13, 0.125, md) * (0.85 + 0.15 * step(0.5, fract(y * 38.0))));
   v += 0.12 * exp(-md * 4.0);
+  float strike = smoothstep(0.35, 0.75, N_SEND) * (0.6 + 0.4 * step(0.3, fract(t * 9.0 + N_SEND * 4.0)));
+  if (strike > 0.001) {
+    float seed = floor(u_spin * 0.05);
+    float bx = -0.45 + 0.5 * hash(vec2(seed, 4.0));
+    float path = bx + 0.06 * (noise(vec2(y * 8.0, seed)) - 0.5) + 0.022 * (noise(vec2(y * 37.0, seed + 2.0)) - 0.5);
+    float sky = smoothstep(street + 0.12, street + 0.22, y) * step(y, 0.62);
+    float fy = 0.12 + 0.18 * hash(vec2(seed, 7.0));
+    float arm = bx + (fy - y) * (0.45 * hash(vec2(seed, 8.0)) - 0.22) + 0.015 * (noise(vec2(y * 41.0, seed + 5.0)) - 0.5);
+    float branch = step(y, fy) * smoothstep(fy - 0.2, fy - 0.05, y);
+    float d = abs(x - path);
+    float db = abs(x - arm - (path - bx));
+    float core = exp(-d * 380.0) + 0.75 * branch * exp(-db * 520.0);
+    v = max(v, strike * sky * min(1.0, 1.1 * core + 0.42 * exp(-d * 28.0)));
+    v += strike * 0.3 * smoothstep(street, 0.55, y);
+  }
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float w = 0.07 + 0.035 * fi;
@@ -921,19 +938,24 @@ float sky(vec2 p, float t) {
 float massif(float x, float c, float h, float w) { return h * pow(max(0.0, 1.0 - abs(x - c) / w), 1.15); }
 float farRange(float x) { return -0.3 + 0.06 * ridge(x * 1.3 + 5.0, 4.0) + massif(x, 0.1, 0.08, 0.45); }
 float nearRange(float x) {
-  float m = max(max(massif(x, 0.42, 0.24, 0.44), massif(x, 0.9, 0.2, 0.36)), massif(x, -0.6, 0.2, 0.5));
-  return -0.36 + m + 0.03 * ridge(x * 3.4 + 2.0, 11.0) * (0.4 + m * 2.0) - 0.012 * ridge(x * 11.0, 3.0);
+  float m = max(max(massif(x, 0.42, 0.27, 0.4), massif(x, 0.9, 0.21, 0.34)), max(massif(x, -0.6, 0.22, 0.46), massif(x, 0.64, 0.15, 0.2)));
+  return -0.36 + m + 0.04 * ridge(x * 3.4 + 2.0, 11.0) * (0.3 + m * 2.4) + 0.016 * ridge(x * 9.0 + 1.3, 5.0) * (0.2 + m * 3.0) - 0.01 * ridge(x * 23.0, 3.0);
 }
 float land(vec2 p, float t, float glow) {
   float n = nearRange(p.x);
   if (p.y < n) {
-    float line = 0.035 + 0.07 * fbm(vec2(p.x * 9.0, 4.0)) * smoothstep(-0.25, -0.1, n) + 0.025 * noise(vec2(p.x * 70.0, p.y * 30.0));
     float slope = nearRange(p.x + 0.003) - nearRange(p.x - 0.003);
-    float lit = mix(0.55, 1.0, smoothstep(-0.002, 0.002, slope));
+    float gully = smoothstep(0.45, 0.75, noise(vec2(p.x * 52.0 + (n - p.y) * 30.0 * sign(slope), (n - p.y) * 5.0)));
+    float line = 0.035 + 0.07 * fbm(vec2(p.x * 9.0, 4.0)) * smoothstep(-0.25, -0.1, n) + 0.025 * noise(vec2(p.x * 70.0, p.y * 30.0)) + 0.07 * gully * smoothstep(-0.27, -0.15, n);
+    float lit = mix(0.35, 1.0, smoothstep(-0.002, 0.002, slope));
     float rock = smoothstep(0.62, 0.7, fbm(vec2(p.x * 28.0 + p.y * 10.0, p.y * 22.0)));
     float snow = smoothstep(-0.28, -0.21, n) * smoothstep(n - line - 0.012, n - line + 0.012, p.y) * (1.0 - 0.75 * rock);
     float rim = smoothstep(n - 0.12, n, p.y) * 0.05 * (0.5 + glow);
-    return 0.075 + 0.025 * fbm(p * 12.0) + rim + snow * (0.12 + lit * 0.34 + 0.2 * glow);
+    float tree = -0.335 + 0.01 * noise(vec2(p.x * 30.0, 2.0));
+    float tx = p.x * 110.0;
+    float th = 0.02 * (0.5 + 0.5 * hash(vec2(floor(tx), 7.0)));
+    if (p.y < tree + th * (1.0 - 2.0 * abs(fract(tx) - 0.5)) * step(0.25, hash(vec2(floor(tx), 8.0)))) return 0.03 + 0.03 * glow;
+    return 0.075 + 0.025 * fbm(p * 12.0) + rim + snow * (0.12 + lit * 0.36 + 0.22 * glow);
   }
   float f = farRange(p.x);
   if (p.y < f) {
@@ -1240,15 +1262,20 @@ float engine(vec2 p, float t) {
       v = 0.05 + 0.14 * exp(-gd * 3.0) * fl * heat;
       float lean = L_GUST * 0.22 * (fy - 0.12) + 0.02 * sin(t * 1.7);
       float bx2 = X - lean - 0.03 * (noise(vec2(X * 5.0, fy * 3.0 - t * 2.2)) - 0.5);
-      float h = (0.33 + 0.06 * noise(vec2(X * 5.0 + t * 0.4, t * 0.6))) * heat;
       if (fy > 0.09 && fy < 0.13 && ax < 0.2) v = max(v, 0.55 + 0.2 * noise(vec2(X * 20.0, t * 3.0)));
-      if (fy > 0.08 && fy < 0.1 + h * 1.25 && ax < 0.34) {
-        float base = clamp(1.0 - (fy - 0.1) / h, 0.0, 1.0);
-        float width = (0.19 + 0.03 * N_DONE) * pow(base, 0.5) + 0.01;
-        float n = fbm(vec2(X * 7.0, fy * 4.5 - t * 3.3));
-        float heatField = (1.0 - abs(bx2) / width) * 0.9 + base * 0.5 - 0.5 + (n - 0.5) * (1.8 - base * 0.7);
-        if (heatField > 0.0) v = max(v, clamp(0.36 + 0.75 * heatField, 0.0, 1.0));
+      float fire = -1.0;
+      for (int k = 0; k < 5; k++) {
+        float fk = float(k);
+        float cx = (fk - 2.0) * 0.07 + 0.012 * sin(t * (1.3 + fk * 0.37) + fk * 2.0);
+        float hk = (0.14 + 0.15 * (1.0 - abs(fk - 2.0) * 0.5) + 0.07 * noise(vec2(fk * 7.0, t * 1.6))) * heat;
+        float yy = (fy - 0.1) / hk;
+        if (yy < 0.0 || yy > 1.0) continue;
+        float wob = 0.05 * (noise(vec2(fk * 3.0 + yy * 2.0, yy * 3.0 - t * 2.8)) - 0.5) * (0.2 + yy);
+        float w = 0.075 * pow(1.0 - yy, 0.55) + 0.004;
+        fire = max(fire, (1.0 - abs(bx2 - cx - wob) / w) * (1.0 - 0.55 * yy));
       }
+      fire += 0.3 * (fbm(vec2(X * 9.0, fy * 6.0 - t * 3.6)) - 0.5) * smoothstep(0.1, 0.3, fy);
+      if (fire > 0.0) v = max(v, clamp(0.42 + 0.9 * fire, 0.0, 1.0));
       float l1 = abs(fy - 0.1 - 0.12 * X);
       float l2 = abs(fy - 0.1 + 0.12 * X);
       if ((l1 < 0.019 && ax < 0.19) || (l2 < 0.017 && ax < 0.17)) {
@@ -1366,50 +1393,217 @@ float engine(vec2 p, float t) {
   }
   return clamp(v, 0.0, 1.0);
 }`,
-  fireworks: `
-#define SNOW_V 0.55
-float burst(vec2 p, vec2 at, float age, float size, float n, float gold) {
-  if (age < 0.0 || age > 2.6) return 0.0;
-  float r = size * 0.3 * (1.0 - exp(-age * 2.2));
-  vec2 d = p - at + vec2(0.0, 0.04 * age * age);
-  float ang = atan(d.y, d.x);
-  float k = floor(ang / 6.2831853 * n + 0.5);
-  float sa = k * 6.2831853 / n;
-  vec2 dir = vec2(cos(sa), sin(sa));
-  float fade = 1.0 - age / 2.6;
-  float head = length(d - dir * r);
-  if (head < 0.008) return gold > 0.5 ? 0.76 : 1.0 - 0.25 * (1.0 - fade);
-  float along = dot(d, dir);
-  float perp = abs(d.x * dir.y - d.y * dir.x);
-  return perp < 0.003 && along > r * 0.55 && along < r ? 0.55 * fade : 0.0;
+  yule: `
+#define SNOW_V 0.97
+float yuleFront(float x) { return -0.29 + 0.03 * sin(x * 2.2 + 0.4) + 0.012 * sin(x * 6.1); }
+float yuleBack(float x) { return -0.17 + 0.04 * sin(x * 1.9 + 1.0) + 0.015 * sin(x * 5.3); }
+float yuleTree(vec2 p, vec2 base, float h, float w, float t, float seed) {
+  vec2 q = p - base;
+  if (q.y < -0.03 || q.y > h) return -1.0;
+  if (q.y < 0.0) return abs(q.x) < w * 0.1 ? 0.05 : -1.0;
+  float u = q.y / h;
+  float f = fract(u * 3.0);
+  float hw = w * (1.0 - u) * (0.6 + 0.4 * (1.0 - f)) + 0.003 * sin(q.y * 170.0 + seed);
+  if (abs(q.x) > hw) return -1.0;
+  float side = q.x / max(hw, 0.001);
+  float v = 0.25 - 0.07 * smoothstep(0.1, 0.9, side) + 0.03 * (noise(q * 90.0 + seed) - 0.5);
+  if (f < 0.08 && abs(side) > 0.5) v = 0.97;
+  if (abs(f - (0.58 - 0.3 * side * side)) < 0.035 && f > 0.12) v = 0.75;
+  vec2 bs = vec2(w * 0.3, h * 0.12);
+  vec2 bc = q / bs;
+  vec2 bi = floor(bc);
+  float bh = hash(bi + seed);
+  vec2 bd = (fract(bc) - 0.5 - (vec2(hash(bi + seed + 1.7), hash(bi + seed + 3.3)) - 0.5) * 0.4) * bs;
+  if (bh > 0.42 && abs(side) < 0.82 && length(bd) < max(0.007, w * 0.071)) {
+    float flash = N_TOOL * step(fract(bh * 7.0 + N_TOOL * 2.5), 0.45);
+    v = length(bd - vec2(-0.0035, 0.0035)) < 0.0035 || flash > 0.3 ? 1.0 : (bh > 0.8 ? 0.75 : 0.5);
+  }
+  vec2 ls = vec2(w * 0.17, h * 0.075);
+  vec2 li = floor(q / ls);
+  float lh = hash(li + seed + 9.0);
+  if (lh > 0.45 && abs(side) < 0.94 && length((fract(q / ls) - 0.5) * ls) < 0.0062) {
+    float on = step(0.3, fract(lh * 13.0 + t * (0.25 + 0.5 * lh)));
+    on = mix(on, step(mod(li.y - floor(t * 7.0), 4.0), 0.5), step(0.2, N_THINK));
+    on = max(on, step(0.05, N_DONE));
+    float tint = mod(floor(lh * 31.0), 3.0);
+    v = on > 0.5 ? (tint < 0.5 ? 0.5 : tint < 1.5 ? 0.75 : 1.0) : 0.16;
+  }
+  return v;
+}
+float yuleStar(vec2 p, vec2 at, float t) {
+  vec2 q = p - at;
+  float r = length(q);
+  float a = atan(q.x, q.y);
+  float glow = 0.85 + 0.15 * sin(t * 2.0) + 0.5 * N_DONE + 0.3 * N_SEND;
+  if (r < 0.024 * glow * (0.45 + 0.55 * pow(0.5 + 0.5 * cos(a * 5.0), 3.0))) return 1.0;
+  float v = -1.0;
+  if ((abs(q.x) < 0.0016 || abs(q.y) < 0.0016) && r < 0.045 * glow + 0.12 * N_DONE) v = 0.75;
+  if (r < 0.05 + 0.3 * N_DONE && hash(floor(q * 260.0) + floor(t * 8.0)) > 0.992 - 0.04 * N_DONE) v = 0.97;
+  return v;
+}
+float yuleHouse(vec2 p, float t) {
+  float cell = floor(p.x * 5.0);
+  if (hash(vec2(cell, 21.0)) < 0.4) return -1.0;
+  float cx = (cell + 0.5) / 5.0 + (hash(vec2(cell, 22.0)) - 0.5) * 0.08;
+  float w = 0.032 + 0.018 * hash(vec2(cell, 23.0));
+  float h = 0.032 + 0.014 * hash(vec2(cell, 24.0));
+  vec2 q = vec2(p.x - cx, p.y - yuleBack(cx) + 0.006);
+  if (q.y < 0.0) return -1.0;
+  if (q.y < h && abs(q.x) < w) {
+    if (abs(q.x) < w * 0.16 && q.y < h * 0.6) return 0.5;
+    vec2 wq = vec2(abs(abs(q.x) - w * 0.55), q.y - h * 0.55);
+    float lit = step(0.25, hash(vec2(cell, floor(t * 0.15)))) + step(0.2, N_TOOL);
+    if (wq.x < w * 0.17 && abs(wq.y) < h * 0.17) return lit > 0.5 ? 0.75 : 0.08;
+    return 0.04;
+  }
+  if (q.y >= h && q.y - h < (w * 1.15 - abs(q.x)) * 0.75) return 0.97;
+  return -1.0;
+}
+float yuleSleigh(vec2 p, float t) {
+  float a = 1.0 - N_SEND;
+  float hx = mix(-1.1, 1.1, a);
+  float path = 0.283 + 0.025 * sin(p.x * 3.0);
+  float v = -1.0;
+  float behind = hx - p.x;
+  if (behind > 0.0 && behind < 0.7 && abs(p.y - path - 0.004) < 0.006 + 0.02 * behind) {
+    if (hash(floor(p * 220.0) + floor(t * 12.0)) > 0.9 + 0.12 * behind) v = behind < 0.25 ? 0.97 : 0.75;
+  }
+  vec2 s = (p - vec2(hx, 0.283 + 0.025 * sin(hx * 3.0))) / 0.019;
+  if (s.x > -2.4 && s.x < 0.6 && s.y > 0.0 && s.y < 1.3 - 0.4 * smoothstep(-0.4, 0.6, s.x)) v = s.y > 1.05 - 0.4 * smoothstep(-0.4, 0.6, s.x) ? 0.75 : 0.5;
+  if (s.y > -0.5 && s.y < -0.2 && s.x > -2.6 && s.x < 0.9) v = 0.75;
+  for (int k = 0; k < 2; k++) {
+    vec2 d = s - vec2(2.2 + 2.2 * float(k), 0.9);
+    if (length(d * vec2(0.6, 1.4)) < 0.6) v = 0.75;
+    if (length(d - vec2(0.95, 0.5)) < 0.3) v = 0.75;
+    if (abs(d.x + 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 1.0 - 0.3 * (d.y - 0.7)) < 0.1 && d.y > 0.7 && d.y < 1.6) v = 0.75;
+    if (k == 1 && length(d - vec2(1.28, 0.45)) < 0.2) v = 0.5;
+  }
+  if (abs(s.y - 0.6 - 0.1 * s.x) < 0.06 && s.x > 0.5 && s.x < 4.6) v = 0.75;
+  return v;
 }
 float engine(vec2 p, float t) {
-  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0) + 0.6 * stars(p, 34.0, t, 2.0, 0.25);
-  for (int k = 0; k < 2; k++) {
+  float v = 0.03 + 0.1 * exp(-(p.y + 0.18) * 3.0);
+  if (stars(p, 38.0, t, 4.0, 0.22) > 0.6) v = 0.97;
+  vec2 m = p - vec2(-0.5, 0.27);
+  if (length(m) < 0.05 && length(m - vec2(0.022, 0.012)) > 0.045) v = 1.0;
+  if (N_SEND > 0.0) {
+    float s = yuleSleigh(p, t);
+    if (s >= 0.0) v = s;
+  }
+  if (p.y < yuleBack(p.x)) {
+    v = 0.12 + 0.05 * noise(p * vec2(10.0, 30.0));
+    float cell = floor(p.x * 16.0);
+    float cx = (cell + 0.5) / 16.0;
+    float ph = 0.03 + 0.03 * hash(vec2(cell, 31.0));
+    float py = p.y - yuleBack(cx) + 0.02;
+    if (hash(vec2(cell, 32.0)) > 0.35 && py > 0.0 && py < ph && abs(p.x - cx) < (ph - py) * 0.35) v = py > ph * 0.7 ? 0.97 : 0.22;
+  }
+  float house = yuleHouse(p, t);
+  if (house >= 0.0) v = house;
+  float g = yuleFront(p.x);
+  if (p.y < g) {
+    v = 0.955 + 0.045 * noise(p * vec2(8.0, 30.0));
+    if (p.y > g - 0.012) v = 1.0;
+  }
+  vec2 tb = vec2(0.42, yuleFront(0.42) - 0.012);
+  for (int k = 0; k < 5; k++) {
     float fk = float(k);
-    float cyc = floor(t / 3.1 + fk * 0.5);
-    float age = (fract(t / 3.1 + fk * 0.5)) * 3.1;
-    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.12 + 0.2 * hash(vec2(cyc, fk + 5.0)));
-    v = max(v, burst(p, at, age, 0.7 + 0.4 * hash(vec2(cyc, 9.0)), 22.0, 0.0));
+    float bx = tb.x + (fk - 2.0) * 0.062 + (hash(vec2(fk, 41.0)) - 0.5) * 0.015;
+    float bw = 0.017 + 0.009 * hash(vec2(fk, 42.0));
+    vec2 q = vec2(p.x - bx, p.y - (yuleFront(bx) - 0.006));
+    if (k != 2 && abs(q.x) < bw && q.y > 0.0 && q.y < bw * 1.4) {
+      float red = step(0.45, hash(vec2(fk, 43.0)));
+      v = abs(q.x) < 0.003 || abs(q.y - bw * 0.7) < 0.003 ? mix(0.5, 0.75, red) : mix(0.75, 0.5, red);
+    }
+  }
+  float tree = yuleTree(p, tb, 0.46, 0.155, t, 0.0);
+  if (tree >= 0.0) v = tree;
+  float small = yuleTree(p, vec2(-0.6, yuleFront(-0.6) - 0.01), 0.24, 0.08, t, 5.0);
+  if (small >= 0.0) v = small;
+  float star = yuleStar(p, tb + vec2(0.0, 0.475), t);
+  if (star >= 0.0) v = max(v, star);
+  return clamp(v, 0.0, 1.0);
+}`,
+  fireworks: `
+#define SNOW_V 0.55
+float shell(vec2 p, vec2 at, float age, float size, float n, float kind, float tint, float seed) {
+  if (age < 0.0 || age > 3.0) return 0.0;
+  float life = age / 3.0;
+  float r = size * 0.3 * (1.0 - exp(-age * 2.4));
+  vec2 d = p - at;
+  d.y += (kind > 0.5 && kind < 1.5 ? 0.075 : 0.045) * age * age;
+  float k = floor(atan(d.y, d.x) / 6.2831853 * n + 0.5);
+  float j = hash(vec2(k, seed));
+  float sa = (k + (j - 0.5) * (kind > 1.5 ? 0.0 : 0.35)) * 6.2831853 / n;
+  vec2 dir = vec2(cos(sa), sin(sa));
+  float reach = r * (kind > 1.5 ? 1.0 : 0.8 + 0.2 * j);
+  float along = dot(d, dir);
+  float perp = abs(d.x * dir.y - d.y * dir.x);
+  float v = 0.0;
+  if (length(d - dir * reach) < 0.0075 * (1.0 - 0.6 * life)) v = age < 0.25 ? 1.0 : tint;
+  bool willow = kind > 0.5 && kind < 1.5;
+  if (perp < 0.0028 && along > reach * (willow ? 0.15 : 0.62) && along < reach) {
+    if (hash(vec2(floor(along * 300.0), k + floor(age * 14.0))) > 0.3 + 0.5 * life) v = max(v, willow ? 0.75 : tint * (0.75 + 0.25 * along / reach));
+  }
+  if (life > 0.5) {
+    vec2 g = (d - dir * reach) * 140.0;
+    if (length(g) < 4.0 && hash(floor(g) + vec2(k, floor(age * 18.0))) > 0.9) v = max(v, 1.0);
+  }
+  return v;
+}
+float rocket(vec2 p, vec2 at, float a, float t, float seed) {
+  vec2 rk = vec2(at.x + 0.01 * sin(a * 12.0 + seed), -0.36 + (at.y + 0.36) * a);
+  if (length(p - rk) < 0.004) return 0.9;
+  if (abs(p.x - rk.x) < 0.0025 && p.y < rk.y && p.y > rk.y - 0.08 && hash(floor(p * 260.0) + floor(t * 20.0)) > 0.4) return 0.75 * (1.0 - (rk.y - p.y) / 0.08);
+  return 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0);
+  float flash = 0.0;
+  float fx = 0.0;
+  for (int k = 0; k < 4; k++) {
+    float fk = float(k);
+    float per = 3.4 + 0.6 * fk;
+    float ph = t / per + fk * 0.37;
+    float cyc = floor(ph);
+    float age = fract(ph) * per - 0.8;
+    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.08 + 0.22 * hash(vec2(cyc, fk + 5.0)));
+    float kind = floor(hash(vec2(cyc, fk + 11.0)) * 3.0);
+    float tint = hash(vec2(cyc, fk + 13.0)) < 0.5 ? 0.75 : (hash(vec2(cyc, fk + 17.0)) < 0.5 ? 0.5 : 1.0);
+    if (age < 0.0) fx = max(fx, rocket(p, at, (age + 0.8) / 0.8, t, fk));
+    else {
+      fx = max(fx, shell(p, at, age, 0.6 + 0.5 * hash(vec2(cyc, 9.0 + fk)), kind > 1.5 ? 36.0 : 22.0, kind, tint, cyc + fk));
+      flash = max(flash, 1.0 - age / 0.35);
+    }
   }
   if (N_SEND > 0.0) {
     float a = (1.0 - N_SEND) * 1.5;
     vec2 at = vec2(L_TOOLX * 0.2, 0.22);
-    if (a < 0.9) {
-      vec2 rk = vec2(at.x + 0.02 * sin(a * 9.0), -0.35 + (at.y + 0.35) * a / 0.9);
-      if (length(p - rk) < 0.006) v = max(v, 0.85);
-      else if (abs(p.x - rk.x) < 0.003 && p.y < rk.y && p.y > rk.y - 0.08) v = max(v, 0.5 * (1.0 - (rk.y - p.y) / 0.08));
-    } else {
-      v = max(v, burst(p, at, a - 0.9, 0.9, 28.0, 0.0));
+    if (a < 0.6) fx = max(fx, rocket(p, at, a / 0.6, t, 3.0));
+    else {
+      fx = max(fx, shell(p, at, a - 0.6, 1.05, 30.0, 0.0, 1.0, 51.0));
+      flash = max(flash, 1.0 - (a - 0.6) / 0.35);
     }
   }
-  if (N_TOOL > 0.0) v = max(v, burst(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.35, 14.0, 0.0));
-  if (N_DONE > 0.0) v = max(v, burst(p, vec2(-L_TOOLX * 0.3, 0.18), (1.0 - N_DONE) * 2.6, 1.3, 32.0, 1.0));
+  if (N_TOOL > 0.0) fx = max(fx, shell(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.4, 28.0, 2.0, 0.5, 61.0));
+  if (N_DONE > 0.0) {
+    float a = (1.0 - N_DONE) * 2.6;
+    for (int k = 0; k < 3; k++) {
+      float fk = float(k);
+      fx = max(fx, shell(p, vec2(-L_TOOLX * 0.3 + (fk - 1.0) * 0.42, 0.16 + 0.06 * fk), a - 0.18 * fk, 1.1 - 0.15 * fk, 32.0, fk == 1.0 ? 2.0 : 1.0, 0.75, 71.0 + fk));
+    }
+    flash = max(flash, 1.0 - a / 0.4);
+  }
+  v += 0.08 * clamp(flash, 0.0, 1.0);
+  v = max(v + 0.6 * stars(p, 34.0, t, 2.0, 0.25) * (1.0 - step(0.01, fx)), fx);
   float col = floor(p.x * 14.0 + 40.0);
   float roof = -0.36 + 0.09 * hash(vec2(col, 4.0)) + (hash(vec2(col, 9.0)) > 0.7 ? 0.06 : 0.0);
   if (p.y < roof) {
-    v = 0.03;
+    v = 0.03 + 0.05 * clamp(flash, 0.0, 1.0);
     if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
+    if (p.y > roof - 0.004) v = max(v, 0.25 + 0.5 * clamp(flash, 0.0, 1.0));
   }
   if (p.y < -0.36) v = 0.02;
   return clamp(v, 0.0, 1.0);
@@ -1852,7 +2046,8 @@ var SceneRenderer = class {
       "u_life2",
       "u_clock",
       "u_weather",
-      "u_react"
+      "u_react",
+      "u_spin"
     ];
     const loc = {};
     for (const n of names) loc[n] = gl.getUniformLocation(p, n);
@@ -1916,7 +2111,7 @@ var SceneRenderer = class {
     this.size = { w, h, scale, mode };
     return this.size;
   }
-  draw(time) {
+  draw(time, spin = time) {
     if (!this.ok || !this.entry || !this.scene) return false;
     const gl = this.gl;
     const { program, loc, pos } = this.entry;
@@ -1934,6 +2129,7 @@ var SceneRenderer = class {
     gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(loc.u_res, this.canvas.width, this.canvas.height);
     gl.uniform1f(loc.u_time, time);
+    gl.uniform1f(loc.u_spin, spin);
     for (let i = 0; i < 5; i++) {
       const c2 = rgb[Math.min(i, rgb.length - 1)];
       gl.uniform3f(loc[`u_c${i}`], c2[0], c2[1], c2[2]);
@@ -5251,7 +5447,7 @@ var PRESETS = [
   {
     "slug": "aether-saturnalia",
     "label": "Saturnalia",
-    "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+    "description": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
     "appearance": "dark",
     "source": "preset",
     "created_at": 0,
@@ -5259,7 +5455,7 @@ var PRESETS = [
     "theme": {
       "name": "aether-saturnalia",
       "label": "Saturnalia",
-      "description": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+      "description": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
       "colors": {
         "background": "#08160f",
         "foreground": "#f3eee3",
@@ -5358,13 +5554,13 @@ var PRESETS = [
       }
     },
     "scene": {
-      "engine": "lanterns",
+      "engine": "yule",
       "colors": [
-        "#06120e",
-        "#0f2a20",
-        "#1f5a3a",
-        "#d9a63a",
-        "#ffe9a8"
+        "#07130e",
+        "#174a2c",
+        "#c4252f",
+        "#eab54a",
+        "#fff4dc"
       ],
       "speed": 0.7,
       "scale": 1,
@@ -5381,7 +5577,7 @@ var PRESETS = [
         "pattern": "bayer8"
       },
       "glass": {
-        "tint": 0.6,
+        "tint": 0.61,
         "focus": 0.2
       },
       "weather": {
@@ -5707,10 +5903,10 @@ var PRESETS = [
       },
       "touches": {
         "chatbox_snow": true,
-        "frost": false,
+        "frost": true,
         "icicles": false,
         "garland": false,
-        "snow_color": "#9bbc0f"
+        "snow_color": "#f2f8e4"
       }
     },
     "order": 24,
@@ -5928,6 +6124,7 @@ var FINISHES = [
 
 // desktop-src/state.js
 var SETTINGS_KEY = "settings.v1";
+var SEEN_KEY = "seen.v1";
 var SAVED_KEY = "saved.v1";
 var PREVIOUS_KEY = "previous.v1";
 var SEEN_PENDING_KEY = "pending-seen.v1";
@@ -5949,7 +6146,7 @@ var DEFAULT_SETTINGS = {
   quality: "balanced",
   // battery | balanced | high
   toast: true,
-  living: "off",
+  living: "reactive",
   touches: true,
   seasonal: true,
   schedule: null
@@ -5975,9 +6172,10 @@ var $catalog = sdk.computed($saved, (saved) => ({ ...presetMap, ...saved }));
 var $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[slugIn(catalog, name)] || null);
 var storage = null;
 var LIVING = ["off", "ambient", "reactive"];
+var $seenColours = sdk.atom({});
 function readSettings(saved) {
   const merged = { ...DEFAULT_SETTINGS, ...saved && typeof saved === "object" ? saved : {} };
-  if (!LIVING.includes(merged.living)) merged.living = "off";
+  if (merged.livingSet !== true || !LIVING.includes(merged.living)) merged.living = DEFAULT_SETTINGS.living;
   if (merged.pointerSet !== true) merged.pointer = false;
   return merged;
 }
@@ -5988,6 +6186,17 @@ function bindStorage(ctxStorage) {
   $saved.set(saved && typeof saved === "object" ? sanitizeSaved(saved) : {});
   const recolours = storage.get(RECOLOURS_KEY, {});
   $recolours.set(recolours && typeof recolours === "object" ? sanitizeRecolours(recolours) : {});
+  const seen = storage.get(SEEN_KEY, {});
+  $seenColours.set(seen && typeof seen === "object" ? seen : {});
+}
+function rememberColours(name, colors) {
+  if (!name || !colors || typeof colors.background !== "string") return;
+  const next = { background: colors.background, foreground: colors.foreground, primary: colors.primary };
+  const had = $seenColours.get()[name];
+  if (had && had.background === next.background && had.foreground === next.foreground && had.primary === next.primary) return;
+  const all = { ...$seenColours.get(), [name]: next };
+  $seenColours.set(all);
+  if (storage) storage.set(SEEN_KEY, all);
 }
 function isRecolour(theme) {
   const parts2 = theme && accentParts(theme.name);
@@ -6025,6 +6234,20 @@ function updateSettings(patch) {
   const next = { ...$settings.get(), ...patch };
   $settings.set(next);
   if (storage) storage.set(SETTINGS_KEY, next);
+}
+function themeSettings(settings, slug) {
+  const own = settings.perTheme && settings.perTheme[slug] || {};
+  return {
+    ...settings,
+    touches: settings.touches !== false && own.touches !== false,
+    weather: own.weather !== false,
+    living: own.reactions === false && settings.living === "reactive" ? "ambient" : settings.living
+  };
+}
+function updateThemeSettings(slug, patch) {
+  const all = { ...$settings.get().perTheme || {} };
+  all[slug] = { ...all[slug] || {}, ...patch };
+  updateSettings({ perTheme: all });
 }
 function rememberRecords(records) {
   const next = { ...$saved.get() };
@@ -6398,6 +6621,7 @@ var Surface = class {
   }
   mount(layer, before, frostEl) {
     this.frostEl = frostEl;
+    this.layer = layer;
     if (this.canvas && this.canvas.isConnected) return;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "aether-surface";
@@ -6414,6 +6638,7 @@ var Surface = class {
     if (this.moving || !this.ctx) return;
     this.ctx.setTimeout(() => {
       this.step(0);
+      if (this.frost) this.frost.v.set(this.frost.target);
       this.draw();
     }, 60);
   }
@@ -6430,6 +6655,7 @@ var Surface = class {
     this.quality = settings.quality || "balanced";
     this.reactive = settings.living === "reactive";
     if (this.canvas) this.canvas.style.display = touches ? "" : "none";
+    if (this.layer) this.layer.toggleAttribute("data-frost", Boolean(touches && touches.frost));
     if (changed) {
       this.particles = [];
       this.frost = null;
@@ -6450,15 +6676,24 @@ var Surface = class {
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const style = getComputedStyle(this.canvas);
-    const px = (name) => parseFloat(style.getPropertyValue(name)) || 0;
-    this.bandTop = px("--titlebar-band-height");
-    this.paneLeft = px("--workspace-left");
-    this.paneRight = this.w - px("--workspace-right");
+    this.measure();
     this.frost = null;
     this.icicles = [];
     this.dirty = true;
     this.settle();
+  }
+  measure() {
+    const style = getComputedStyle(this.canvas);
+    const px = (name) => parseFloat(style.getPropertyValue(name)) || 0;
+    const side = this.frostRect();
+    const left = Math.max(side ? side.right : 0, px("--global-nav-width"), side ? 0 : px("--workspace-left"));
+    const right = this.w;
+    this.measuredAt = performance.now();
+    this.bandTop = px("--titlebar-band-height");
+    if (Math.abs(left - this.paneLeft) < 2 && Math.abs(right - this.paneRight) < 2) return;
+    this.paneLeft = left;
+    this.paneRight = right;
+    this.icicles = [];
   }
   cue() {
     return this.reactive ? life.value : CALM;
@@ -6547,6 +6782,9 @@ var Surface = class {
   step(dt) {
     if (!this.active()) return;
     const now = performance.now();
+    const away = this.moving && this.steppedAt ? Math.min(3600, Math.max(0, (now - this.steppedAt) / 1e3 - dt)) : 0;
+    this.steppedAt = this.moving ? now : 0;
+    if (now - (this.measuredAt || 0) > 1e3) this.measure();
     if (this.cue().send > 0.97 && !this.sent) {
       this.sent = true;
       this.react("send", life.origin);
@@ -6560,15 +6798,15 @@ var Surface = class {
         ledge.started = true;
         if (this.touches.full) ledge.fill(0.88, hash(ledge.n, 7) * 40);
       }
-      this.stepLedge(ledge, dt);
+      this.stepLedge(ledge, dt, away > 1 ? away : 0);
     }
     this.stepParticles(dt);
-    this.stepFrost(dt);
-    this.stepIcicles(dt, now);
+    this.stepFrost(away > 1 ? dt + away : dt);
+    this.stepIcicles(away > 1 ? dt + away : dt, now);
   }
-  stepLedge(ledge, dt) {
+  stepLedge(ledge, dt, away = 0) {
     if (!this.touches.chatbox) return;
-    const grow = this.moving ? dt / FILL_SECONDS : 0;
+    const grow = this.moving ? (dt + away) / FILL_SECONDS : 0;
     const h = ledge.h;
     const pend = ledge.pend;
     const cap = ledge.cap;
@@ -6655,15 +6893,19 @@ var Surface = class {
     const cs = 6;
     const cols = Math.ceil(rect.width / cs);
     const rows = Math.ceil(rect.height / cs);
-    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows) };
+    const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows) };
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const x = i / cols;
         const y = j / rows;
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1);
-        f.target[j * cols + i] = Math.min(1, Math.max(0, fbm(i * 0.35, j * 0.35) * 0.9 + 0.35 - edge * 2.6));
+        const grain = fbm(i * 0.35, j * 0.35) * 0.9 + 0.35;
+        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6));
+        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05));
       }
     }
+    f.age = 0;
+    f.tint = this.colours && this.colours.light ? [196, 212, 236] : [255, 255, 255];
     if (this.touches.full) f.v.set(f.target.map((t2) => t2 * 0.85));
     f.mask = document.createElement("canvas");
     f.mask.width = cols;
@@ -6675,7 +6917,7 @@ var Surface = class {
     f.tex.width = f.tmp.width = Math.ceil(rect.width);
     f.tex.height = f.tmp.height = Math.ceil(rect.height);
     const tc = f.tex.getContext("2d");
-    tc.strokeStyle = "rgba(255,255,255,0.9)";
+    tc.strokeStyle = this.colours && this.colours.light ? "rgba(92,116,156,0.9)" : "rgba(255,255,255,0.9)";
     tc.lineWidth = 1;
     const fern = (x, y, a, len, depth) => {
       if (depth > 5 || len < 3) return;
@@ -6722,8 +6964,10 @@ var Surface = class {
     const keep = 1 - 0.7 * typing;
     const up = Math.min(1, dt * 0.29);
     const down = Math.min(1, dt * 1.4);
+    fr.age += dt;
+    const reach = Math.min(1, fr.age / 90);
     for (let i = 0; i < fr.v.length; i++) {
-      const target = fr.target[i] * keep;
+      const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep;
       fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down);
     }
   }
@@ -6872,7 +7116,9 @@ var Surface = class {
     let any = 0;
     for (let i = 0; i < f.v.length; i++) {
       const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255);
-      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255;
+      d[i * 4] = f.tint[0];
+      d[i * 4 + 1] = f.tint[1];
+      d[i * 4 + 2] = f.tint[2];
       d[i * 4 + 3] = a;
       any |= a;
     }
@@ -6882,7 +7128,7 @@ var Surface = class {
     tc.globalCompositeOperation = "source-over";
     tc.clearRect(0, 0, f.tmp.width, f.tmp.height);
     tc.imageSmoothingEnabled = true;
-    tc.globalAlpha = 0.55;
+    tc.globalAlpha = this.colours.light ? 0.7 : 0.6;
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
     tc.globalAlpha = 1;
     tc.drawImage(f.tex, 0, 0);
@@ -7026,7 +7272,8 @@ var SUITS = {
   pines: ["clear", "snow"],
   lanterns: ["clear", "snow"],
   fireworks: ["clear", "snow"],
-  cabin: ["clear", "snow"]
+  cabin: ["clear", "snow"],
+  yule: ["clear", "snow"]
 };
 function hashString(s) {
   let h = 2166136261;
@@ -7145,6 +7392,38 @@ var CSS = `
   --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-accent) 28%, var(--ui-bg-elevated, var(--ui-bg-chrome)));
   --portal-sidebar-agent-texture-opacity: 0.22;
 }
+:root.dark[${ATTR}][data-shell='portal'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 13%, transparent),
+    inset 0 16px 14px -14px color-mix(in oklab, #fff 9%, transparent),
+    inset 0 -14px 18px -14px color-mix(in srgb, var(--ui-accent) 30%, transparent),
+    0 6px 14px -10px rgb(0 0 0 / 0.55),
+    0 0 16px -7px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  --portal-sidebar-agent-texture-opacity: 0.16;
+}
+:root.dark[${ATTR}][data-shell='portal'][data-portal-sidebar='rows'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 12%, transparent),
+    inset 0 8px 8px -8px color-mix(in oklab, #fff 8%, transparent),
+    inset 0 -8px 10px -8px color-mix(in srgb, var(--ui-accent) 30%, transparent),
+    0 0 10px -6px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+:root.dark[${ATTR}][data-shell='portal'] [data-active-agent] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 18%, transparent),
+    inset 0 16px 14px -14px color-mix(in oklab, #fff 12%, transparent),
+    inset 0 -16px 20px -14px color-mix(in srgb, var(--ui-accent) 50%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--ui-accent) 80%, transparent);
+}
+:root:not(.dark)[${ATTR}][data-shell='portal'] {
+  --portal-sidebar-agent-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -12px 16px -12px color-mix(in srgb, var(--ui-accent) 16%, transparent),
+    0 4px 12px -8px color-mix(in srgb, var(--ui-accent) 50%, transparent);
+}
+:root[${ATTR}][data-shell='portal'][${GLASS_ATTR}='vivid'] {
+  --portal-composer-fill: color-mix(in srgb, var(--ui-bg-chrome) 90%, transparent);
+}
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background: var(--ui-bg-chrome);
@@ -7229,7 +7508,11 @@ var CSS = `
   backdrop-filter: blur(var(--aether-glass-blur)) saturate(var(--aether-glass-lift));
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost { display: block; }
+:root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost, #${LAYER_ID}[data-frost] > .aether-frost { display: block; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
 /* The glare's bands, on a sheet taller than the pane so they can slide along it. */
@@ -7314,7 +7597,7 @@ var CSS = `
   --aether-glass-shine: 18%;
   --aether-glass-rim: 70%;
 }
-:root[data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
+:root[${GLASS_ATTR}][data-shell='portal'] #${LAYER_ID} > .aether-frost { background: var(--aether-glass-bloom); }
 :root[data-shell='portal']:not([data-sessions-docked]) #${LAYER_ID} > .aether-frost,
 :root[data-shell='portal'][data-route-covered] #${LAYER_ID} > .aether-frost { display: none; }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='left'] {
@@ -7325,6 +7608,52 @@ var CSS = `
   border-radius: var(--portal-radius-frame, var(--portal-panel-radius, 0px)) 0 0 var(--portal-radius-frame, var(--portal-panel-radius, 0px));
 }
 :root[data-shell='portal'] #${LAYER_ID} > .aether-frost[data-side='right'] { display: none; }
+:root[data-shell='portal'] #${LAYER_ID} > .aether-frost > .aether-glint { display: none; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
+  --aether-pane-glow: 16%;
+  --aether-pane-glint: 62%;
+  isolation: isolate;
+}
+:root:not(.dark)[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar {
+  --aether-pane-glow: 9%;
+  --aether-pane-glint: 45%;
+}
+:root[${GLASS_ATTR}='calm'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 11%; }
+:root[${GLASS_ATTR}='vivid'][data-shell='portal'] .portal-sidebar { --aether-pane-glow: 22%; }
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before,
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; mix-blend-mode: plus-lighter;
+}
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::before {
+  inset: 0;
+  background:
+    var(--aether-glass-edge) right top / 1px 100% no-repeat,
+    linear-gradient(to left, color-mix(in oklab, var(--aether-film-a) var(--aether-pane-glow), transparent), transparent 40px),
+    radial-gradient(130% 50% at 0 0, color-mix(in oklab, var(--aether-film-b) var(--aether-pane-glow), transparent), transparent 72%),
+    radial-gradient(110% 38% at 100% 100%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glow) * 0.75), transparent), transparent 72%);
+}
+:root[${GLASS_ATTR}][data-shell='portal'] .portal-sidebar::after {
+  top: -25%; bottom: -25%; left: -100%; right: -100%; opacity: 0;
+  background: linear-gradient(112deg, transparent 41%,
+    color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.3), transparent) 45%,
+    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.55), transparent) 48%,
+    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 49.6%,
+    color-mix(in oklab, #fff var(--aether-pane-glint), transparent) 50.2%,
+    color-mix(in oklab, var(--aether-film-a) calc(var(--aether-pane-glint) * 0.55), transparent) 51.8%,
+    color-mix(in oklab, var(--aether-film-b) calc(var(--aether-pane-glint) * 0.25), transparent) 54.5%, transparent 57%,
+    transparent 59.5%, color-mix(in oklab, var(--aether-film-c) calc(var(--aether-pane-glint) * 0.35), transparent) 60.3%, transparent 61.2%);
+}
+@keyframes aether-pane-glint {
+  0% { transform: translate3d(-36%, 0, 0); opacity: 0; }
+  1.5% { opacity: 1; }
+  10% { opacity: 1; }
+  12%, 100% { transform: translate3d(36%, 0, 0); opacity: 0; }
+}
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion]) .portal-sidebar::after {
+  animation: aether-pane-glint 11s cubic-bezier(0.45, 0, 0.25, 1) 2s infinite;
+}
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-glass-motion='calm']) .portal-sidebar::after { animation-duration: 26s; }
+:root[${GLASS_ATTR}][data-shell='portal'] body:has(> #${LAYER_ID}[data-paused]) .portal-sidebar::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   #${LAYER_ID} > .aether-scene { transition: none; }
 }
@@ -7339,6 +7668,7 @@ var Backdrop = class {
     this.renderer = null;
     this.loop = null;
     this.time = STILL_TIME;
+    this.spin = STILL_TIME;
     this.lastNow = 0;
     this.settings = null;
     this.ctx = null;
@@ -7386,7 +7716,8 @@ var Backdrop = class {
     this.ctx = ctx;
     surface.attach(ctx);
   }
-  show(record, settings) {
+  show(record, all) {
+    const settings = themeSettings(all, record.slug);
     const key = `${record.slug}:${record.updated_at}:${JSON.stringify(settings)}`;
     if (key === this.key && this.layer) return;
     const sceneChanged = !this.record || this.record.slug !== record.slug || this.record.updated_at !== record.updated_at;
@@ -7409,7 +7740,7 @@ var Backdrop = class {
     else document.documentElement.setAttribute(GLASS_ATTR, STRENGTH[settings.strength] ? settings.strength : "balanced");
     this.clock = readClock();
     this.clockAt = performance.now();
-    this.weather = settings.living === "off" ? "clear" : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false);
+    this.weather = settings.living === "off" || !settings.weather ? "clear" : pickWeather(record.scene, record.slug, this.clock, settings.seasonal !== false);
     surface.configure(record, settings, this.weather);
     if (sceneChanged || !this.scene) this.buildScene(record.scene);
     this.mode = modeIndex(settings, record.scene.engine);
@@ -7489,6 +7820,7 @@ var Backdrop = class {
     this.layer.insertBefore(node, this.layer.querySelector(".aether-veil"));
     this.scene = node;
     this.time = STILL_TIME;
+    this.spin = STILL_TIME;
     this.resize();
   }
   resize() {
@@ -7498,7 +7830,7 @@ var Backdrop = class {
     this.paintOnce();
   }
   paintOnce() {
-    if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute("data-ready", "");
+    if (this.renderer && this.renderer.draw(this.time, this.spin)) this.scene.setAttribute("data-ready", "");
   }
   restartLoop() {
     if (this.loop) this.loop.dispose();
@@ -7523,9 +7855,12 @@ var Backdrop = class {
       this.time += dt * speed;
       this.stepPointer(dt);
       this.stepLife(dt);
+      const v = life.value;
+      const boost = this.settings.living === "reactive" ? 240 * v.send * v.send + 4 * v.think + 40 * v.tool + 30 * v.done : 0;
+      this.spin += dt * speed * (1 + boost);
       surface.step(dt);
       surface.draw();
-      if (this.renderer && this.renderer.draw(this.time)) this.scene.setAttribute("data-ready", "");
+      if (this.renderer && this.renderer.draw(this.time, this.spin)) this.scene.setAttribute("data-ready", "");
     }, fps, Boolean(this.settings.pauseUnfocused));
   }
   /** Hand the current scene off to fade out under the new one, then free it. */
@@ -7836,10 +8171,16 @@ var ar_default = {
   editor: {
     title: "\u062A\u062E\u0635\u064A\u0635: {name}",
     desc: "\u063A\u064A\u0651\u0631 \u0623\u064A \u0644\u0648\u0646 \u0623\u0648 \u0627\u0644\u0644\u0645\u0633\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629. \u064A\u062D\u0627\u0641\u0638 Aether \u0639\u0644\u0649 \u0642\u0627\u0628\u0644\u064A\u0629 \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0646\u0635 \u0641\u0648\u0642 \u0627\u0644\u0645\u0634\u0647\u062F \u0627\u0644\u0645\u062A\u062D\u0631\u0643 \u0648\u064A\u062E\u0628\u0631\u0643 \u0628\u0645\u0627 \u0627\u0636\u0637\u0631 \u0625\u0644\u0649 \u062A\u0639\u062F\u064A\u0644\u0647.",
-    needsAgent: "\u064A\u062A\u0637\u0644\u0628 \u0627\u0644\u062D\u0641\u0638 \u062A\u0641\u0639\u064A\u0644 \u062C\u0632\u0621 \u0627\u0644\u0648\u0643\u064A\u0644 \u0645\u0646 Aether \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062E\u0635\u064A (Hermes Market \u0623\u0648 \u0627\u0644\u0642\u062F\u0631\u0627\u062A\u060C \u062B\u0645 \u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062A\u060C Aether). \u0641\u0639\u0651\u0644\u0647 \u0644\u0644\u062A\u0639\u062F\u064A\u0644 \u0648\u0627\u0644\u062D\u0641\u0638.",
+    needsAgent: "\u064A\u062A\u0637\u0644\u0628 \u0627\u0644\u062D\u0641\u0638 \u062A\u0641\u0639\u064A\u0644 \u062C\u0632\u0621 \u0627\u0644\u0648\u0643\u064A\u0644 \u0645\u0646 Aether \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062E\u0635\u064A (Hermes Market \u0623\u0648 \u0627\u0644\u0642\u062F\u0631\u0627\u062A\u060C \u062B\u0645 \u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062A\u060C Aether). \u064A\u0645\u0643\u0646\u0643 \u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0622\u0646\u060C \u0648\u0641\u0639\u0651\u0644\u0647 \u0644\u0644\u062D\u0641\u0638.",
     checkFailed: "\u062A\u0639\u0630\u0651\u0631 \u0641\u062D\u0635 \u0647\u0630\u0647 \u0627\u0644\u0623\u0644\u0648\u0627\u0646.",
     saveFailed: "\u062A\u0639\u0630\u0651\u0631 \u062D\u0641\u0638 \u0627\u0644\u0633\u0645\u0629.",
     readable: "\u0645\u0642\u0631\u0648\u0621 \u0643\u0645\u0627 \u0647\u0648: \u0644\u0645 \u064A\u0644\u0632\u0645 \u062A\u0639\u062F\u064A\u0644 \u0623\u064A \u0634\u064A\u0621.",
+    extras: "\u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0638\u0647\u0631",
+    extraSnow: "\u0627\u0644\u062B\u0644\u062C \u0648\u0627\u0644\u0635\u0642\u064A\u0639",
+    extraWeather: "\u0627\u0644\u0637\u0642\u0633",
+    extraReactions: "\u0627\u0644\u062A\u0641\u0627\u0639\u0644\u0627\u062A",
+    extraReactionsNote: "\u064A\u062A\u0641\u0627\u0639\u0644 \u0639\u0646\u062F \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u0648\u0627\u0633\u062A\u062F\u0639\u0627\u0621 \u0627\u0644\u0623\u062F\u0648\u0627\u062A \u0648\u0627\u0644\u0631\u062F\u0648\u062F",
+    extrasNote: "\u064A\u064F\u0637\u0628\u064E\u0651\u0642 \u0641\u0648\u0631\u064B\u0627",
     checking: "\u062C\u0627\u0631\u064D \u0641\u062D\u0635 \u0642\u0627\u0628\u0644\u064A\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629...",
     name: "\u0627\u0644\u0627\u0633\u0645",
     rollTitle: "\u0623\u0644\u0648\u0627\u0646 \u062C\u062F\u064A\u062F\u0629 \u0644\u0640 {name} \u0645\u0646 \u062A\u0646\u0627\u0633\u0642 \u0644\u0648\u0646\u064A \u0648\u0627\u062D\u062F\u060C \u0645\u0639 \u0627\u0644\u062D\u0641\u0627\u0638 \u0639\u0644\u0649 \u0641\u0627\u062A\u062D\u0647\u0627 \u0648\u062F\u0627\u0643\u0646\u0647\u0627",
@@ -7854,6 +8195,7 @@ var ar_default = {
     sceneColour: "\u0644\u0648\u0646 \u0627\u0644\u0645\u0634\u0647\u062F {n}",
     addScene: "\u0625\u0636\u0627\u0641\u0629 \u0644\u0648\u0646 \u0644\u0644\u0645\u0634\u0647\u062F",
     pick: "{label}: \u0627\u062E\u062A\u064A\u0627\u0631 \u0644\u0648\u0646",
+    hue: "{label}: \u062F\u0631\u062C\u0629 \u0627\u0644\u0644\u0648\u0646",
     hex: "{label}: \u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0633\u062A \u0639\u0634\u0631\u064A\u0629",
     remove: "\u0625\u0632\u0627\u0644\u0629 {label}",
     reset: "\u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646",
@@ -7938,7 +8280,6 @@ var ar_default = {
     accents: "\u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0645\u0645\u064A\u0632\u0629",
     any: "\u0623\u064A \u0644\u0648\u0646",
     chooseAny: "\u0627\u062E\u062A\u064A\u0627\u0631 \u0623\u064A \u0644\u0648\u0646 \u0645\u0645\u064A\u0632",
-    hex: "\u0627\u0644\u0642\u064A\u0645\u0629 \u0627\u0644\u0633\u062A \u0639\u0634\u0631\u064A\u0629 \u0644\u0644\u0648\u0646 \u0627\u0644\u0645\u0645\u064A\u0632",
     button: "\u0632\u0631",
     link: "\u0631\u0627\u0628\u0637 \u0645\u0645\u064A\u0632",
     own: "\u0647\u0630\u0627 \u0647\u0648 \u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0645\u0645\u064A\u0632 \u0627\u0644\u0623\u0635\u0644\u064A \u0644\u0640 {name}.",
@@ -8013,7 +8354,7 @@ var ar_default = {
     "aether-hestia": "\u0646\u0627\u0631 \u0625\u0644\u0647\u0629 \u0627\u0644\u0645\u0648\u0642\u062F \u0641\u064A \u0645\u0648\u0642\u062F \u062D\u062C\u0631\u064A\u060C \u0636\u0648\u0621 \u062F\u0627\u0641\u0626 \u0639\u0644\u0649 \u0627\u0644\u0637\u0648\u0628\u060C \u0648\u0635\u0642\u064A\u0639 \u0639\u0644\u0649 \u0627\u0644\u0632\u062C\u0627\u062C",
     "aether-boreas": "\u0631\u064A\u062D \u0627\u0644\u0634\u0645\u0627\u0644 \u0641\u0648\u0642 \u0627\u0644\u0633\u0644\u0627\u0633\u0644 \u0627\u0644\u062C\u0628\u0644\u064A\u0629: \u0639\u0627\u0635\u0641\u0629 \u062B\u0644\u062C\u064A\u0629 \u0628\u0627\u0644\u062D\u0628\u0631 \u0648\u0627\u0644\u0623\u0632\u0631\u0642 \u0627\u0644\u0628\u0627\u0647\u062A \u0639\u0644\u0649 \u0627\u0644\u0648\u0631\u0642",
     "aether-hyperborea": "\u0627\u0644\u0623\u0631\u0636 \u0648\u0631\u0627\u0621 \u0631\u064A\u062D \u0627\u0644\u0634\u0645\u0627\u0644: \u0634\u0641\u0642 \u0642\u0637\u0628\u064A \u0641\u064A \u062B\u0644\u0627\u062B \u0633\u062A\u0627\u0626\u0631 \u0641\u0648\u0642 \u062D\u0642\u0644 \u062B\u0644\u062C\u064A \u0648\u062D\u0627\u0641\u0629 \u0645\u0646 \u0627\u0644\u0635\u0646\u0648\u0628\u0631",
-    "aether-saturnalia": "\u0639\u064A\u062F \u0627\u0644\u0646\u0648\u0631: \u0641\u0648\u0627\u0646\u064A\u0633 \u0630\u0647\u0628\u064A\u0629 \u062A\u062A\u0635\u0627\u0639\u062F \u0641\u0648\u0642 \u0628\u0644\u062F\u0629 \u0646\u0627\u0626\u0645\u0629\u060C \u0648\u0625\u0643\u0644\u064A\u0644 \u0623\u0636\u0648\u0627\u0621 \u064A\u0639\u0628\u0631 \u0627\u0644\u0633\u0645\u0627\u0621",
+    "aether-saturnalia": "\u0644\u064A\u0644\u0629 \u0639\u064A\u062F \u0627\u0644\u0645\u064A\u0644\u0627\u062F: \u0634\u062C\u0631\u0629 \u0645\u0636\u0627\u0621\u0629 \u0628\u0646\u062C\u0645\u0629 \u0648\u0647\u062F\u0627\u064A\u0627\u060C \u0623\u0633\u0637\u062D \u0645\u062B\u0644\u062C\u0629\u060C \u0648\u0645\u0632\u0644\u062C\u0629 \u062A\u0639\u0628\u0631 \u0627\u0644\u0642\u0645\u0631 \u062D\u064A\u0646 \u062A\u0631\u0633\u0644",
     "aether-kairos": "\u0645\u0646\u062A\u0635\u0641 \u0627\u0644\u0644\u064A\u0644 \u0641\u0648\u0642 \u0645\u062F\u064A\u0646\u0629 \u0627\u0644\u0645\u0639\u0628\u062F\u060C \u0623\u0644\u0639\u0627\u0628 \u0646\u0627\u0631\u064A\u0629 \u0644\u0644\u062D\u0638\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629\u060C \u0644\u064A\u0644\u0629 \u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629",
     "aether-pocket-winter": "\u062B\u0644\u062C \u0628\u0623\u0631\u0628\u0639 \u062F\u0631\u062C\u0627\u062A \u0645\u0646 \u0623\u062E\u0636\u0631 \u0623\u062C\u0647\u0632\u0629 \u0627\u0644\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0645\u062D\u0645\u0648\u0644\u0629\u060C \u0635\u0646\u0648\u0628\u0631 \u0648\u0642\u0645\u0631 \u0645\u0646\u062E\u0641\u0636",
     "aether-evergreen-folio": "\u0628\u0633\u062A\u0627\u0646 \u0635\u0646\u0648\u0628\u0631 \u0628\u062D\u0628\u0631 \u0623\u062E\u0636\u0631 \u0646\u0627\u0639\u0645 \u0639\u0644\u0649 \u0648\u0631\u0642 \u062F\u0627\u0641\u0626\u060C \u0648\u0643\u0648\u062E \u0639\u0646\u062F \u0637\u0631\u0641\u0647\u060C \u0643\u062F\u0641\u062A\u0631 \u0645\u064A\u062F\u0627\u0646\u064A \u0634\u062A\u0648\u064A"
@@ -8217,10 +8558,16 @@ var de_default = {
   editor: {
     title: "Anpassen: {name}",
     desc: "\xC4ndere jede Farbe oder die Oberfl\xE4che. Aether h\xE4lt Text \xFCber der bewegten Szene lesbar und sagt dir, was es daf\xFCr verschieben musste.",
-    needsAgent: "Zum Speichern braucht dieses Profil die Agenten-H\xE4lfte von Aether (Hermes Market oder F\xE4higkeiten, dann Plugins, Aether). Schalte sie ein, um zu bearbeiten und zu speichern.",
+    needsAgent: "Zum Speichern braucht dieses Profil die Agenten-H\xE4lfte von Aether (Hermes Market oder F\xE4higkeiten, dann Plugins, Aether). Farben kannst du schon ausprobieren; zum Speichern schalte sie ein.",
     checkFailed: "Diese Farben konnten nicht gepr\xFCft werden.",
     saveFailed: "Das Theme konnte nicht gespeichert werden.",
     readable: "So lesbar, wie es ist: Nichts musste verschoben werden.",
+    extras: "In diesem Theme",
+    extraSnow: "Schnee und Frost",
+    extraWeather: "Wetter",
+    extraReactions: "Reaktionen",
+    extraReactionsNote: "Reagiert beim Senden, auf Werkzeugaufrufe und Antworten",
+    extrasNote: "Gilt sofort",
     checking: "Lesbarkeit wird gepr\xFCft...",
     name: "Name",
     rollTitle: "Neue Farben f\xFCr {name} aus einer Farbharmonie, mit gleichem Hell und Dunkel",
@@ -8235,6 +8582,7 @@ var de_default = {
     sceneColour: "Szenenfarbe {n}",
     addScene: "Szenenfarbe hinzuf\xFCgen",
     pick: "{label}: Farbe w\xE4hlen",
+    hue: "{label}: Farbton",
     hex: "{label}: Hex-Wert",
     remove: "{label} entfernen",
     reset: "Zur\xFCcksetzen",
@@ -8319,7 +8667,6 @@ var de_default = {
     accents: "Akzentfarben",
     any: "Beliebige Farbe",
     chooseAny: "Eine beliebige Akzentfarbe w\xE4hlen",
-    hex: "Hex-Wert des Akzents",
     button: "Schaltfl\xE4che",
     link: "Ein hervorgehobener Link",
     own: "Das ist der eigene Akzent von {name}.",
@@ -8394,7 +8741,7 @@ var de_default = {
     "aether-hestia": "Das Feuer der Herdg\xF6ttin in einem steinernen Herd, warmes Licht auf dem Backstein, Frost auf den Scheiben",
     "aether-boreas": "Der Nordwind \xFCber den Bergketten: ein Schneesturm in Tinte und Blassblau auf Papier",
     "aether-hyperborea": "Das Land jenseits des Nordwinds: ein Polarlicht in drei Vorh\xE4ngen \xFCber einem Schneefeld und einem Kamm aus Kiefern",
-    "aether-saturnalia": "Das Fest des Lichts: goldene Laternen steigen \xFCber einer schlafenden Stadt auf, eine Girlande quer \xFCber den Himmel",
+    "aether-saturnalia": "Heiligabend: ein leuchtender Baum mit Stern und Geschenken, verschneite D\xE4cher und ein Schlitten vor dem Mond, wenn du sendest",
     "aether-kairos": "Mitternacht \xFCber der Tempelstadt, Feuerwerk f\xFCr den richtigen Moment, f\xFCr Silvester",
     "aether-pocket-winter": "Schnee in vier T\xF6nen Handheld-Gr\xFCn, Kiefern und ein tiefer Mond",
     "aether-evergreen-folio": "Ein Kiefernhain in weicher gr\xFCner Tinte auf warmem Papier, eine H\xFCtte an seinem Rand, wie ein winterliches Feldtagebuch"
@@ -8598,10 +8945,16 @@ var en_default = {
   editor: {
     title: "Customise: {name}",
     desc: "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move.",
-    needsAgent: "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). Turn it on to edit and save.",
+    needsAgent: "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). You can try colours now; turn it on to save.",
     checkFailed: "These colours could not be checked.",
     saveFailed: "The theme could not be saved.",
     readable: "Readable as it is: nothing had to move.",
+    extras: "In this theme",
+    extraSnow: "Snow and frost",
+    extraWeather: "Weather",
+    extraReactions: "Reactions",
+    extraReactionsNote: "Reacts when you send, on tool calls and replies",
+    extrasNote: "Applies right away",
     checking: "Checking readability...",
     name: "Name",
     rollTitle: "New colours for {name} from one colour harmony, keeping its light and dark",
@@ -8616,6 +8969,7 @@ var en_default = {
     sceneColour: "Scene colour {n}",
     addScene: "Add a scene colour",
     pick: "{label}: pick a colour",
+    hue: "{label}: hue",
     hex: "{label}: hex value",
     remove: "Remove {label}",
     reset: "Reset",
@@ -8700,7 +9054,6 @@ var en_default = {
     accents: "Accent colours",
     any: "Any colour",
     chooseAny: "Choose any accent colour",
-    hex: "Accent hex value",
     button: "Button",
     link: "A highlighted link",
     own: "That is {name}'s own accent.",
@@ -8775,7 +9128,7 @@ var en_default = {
     "aether-hestia": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
     "aether-boreas": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
     "aether-hyperborea": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
-    "aether-saturnalia": "The festival of light: gold lanterns drifting up over a sleeping town, a garland across the sky",
+    "aether-saturnalia": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
     "aether-kairos": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
     "aether-pocket-winter": "Snow in four shades of handheld green, pines and a low moon",
     "aether-evergreen-folio": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal"
@@ -8979,10 +9332,16 @@ var es_default = {
   editor: {
     title: "Personalizar: {name}",
     desc: "Cambia cualquier color o el acabado. Aether mantiene el texto legible sobre la escena en movimiento y te dice qu\xE9 tuvo que ajustar.",
-    needsAgent: "Para guardar hace falta la mitad de agente de Aether en este perfil (Hermes Market o Capacidades, luego Plugins, Aether). Act\xEDvala para editar y guardar.",
+    needsAgent: "Para guardar hace falta la mitad de agente de Aether en este perfil (Hermes Market o Capacidades, luego Plugins, Aether). Ya puedes probar colores; act\xEDvala para guardar.",
     checkFailed: "No se pudieron comprobar estos colores.",
     saveFailed: "No se pudo guardar el tema.",
     readable: "Legible tal cual: no hubo que ajustar nada.",
+    extras: "En este tema",
+    extraSnow: "Nieve y escarcha",
+    extraWeather: "Clima",
+    extraReactions: "Reacciones",
+    extraReactionsNote: "Reacciona al enviar, a las llamadas a herramientas y a las respuestas",
+    extrasNote: "Se aplica al instante",
     checking: "Comprobando la legibilidad...",
     name: "Nombre",
     rollTitle: "Colores nuevos para {name} a partir de una armon\xEDa de color, conservando sus claros y oscuros",
@@ -8997,6 +9356,7 @@ var es_default = {
     sceneColour: "Color de escena {n}",
     addScene: "A\xF1adir un color de escena",
     pick: "{label}: elegir un color",
+    hue: "{label}: tono",
     hex: "{label}: valor hexadecimal",
     remove: "Quitar {label}",
     reset: "Restablecer",
@@ -9081,7 +9441,6 @@ var es_default = {
     accents: "Colores de acento",
     any: "Cualquier color",
     chooseAny: "Elegir cualquier color de acento",
-    hex: "Valor hexadecimal del acento",
     button: "Bot\xF3n",
     link: "Un enlace resaltado",
     own: "Ese es el acento propio de {name}.",
@@ -9156,7 +9515,7 @@ var es_default = {
     "aether-hestia": "El fuego de la diosa del hogar en una chimenea de piedra, luz c\xE1lida sobre el ladrillo, escarcha en los cristales",
     "aether-boreas": "El viento del norte sobre las monta\xF1as: una ventisca en tinta y azul p\xE1lido sobre papel",
     "aether-hyperborea": "La tierra m\xE1s all\xE1 del viento del norte: una aurora en tres cortinas sobre un campo nevado y una cresta de pinos",
-    "aether-saturnalia": "La fiesta de la luz: farolillos dorados que suben sobre un pueblo dormido, una guirnalda cruzando el cielo",
+    "aether-saturnalia": "Nochebuena: un \xE1rbol iluminado con su estrella y regalos, tejados nevados y un trineo que cruza la luna cuando env\xEDas",
     "aether-kairos": "Medianoche sobre la ciudad del templo, fuegos artificiales para el momento justo, para Nochevieja",
     "aether-pocket-winter": "Nieve en cuatro tonos de verde de consola port\xE1til, pinos y una luna baja",
     "aether-evergreen-folio": "Un pinar en tinta verde suave sobre papel c\xE1lido, una caba\xF1a en su linde, como un cuaderno de campo de invierno"
@@ -9360,10 +9719,16 @@ var fr_default = {
   editor: {
     title: "Personnaliser : {name}",
     desc: "Change n'importe quelle couleur ou la finition. Aether garde le texte lisible sur la sc\xE8ne anim\xE9e et te dit ce qu'il a d\xFB ajuster.",
-    needsAgent: "L'enregistrement n\xE9cessite la moiti\xE9 agent d'Aether sur ce profil (Hermes Market ou Capacit\xE9s, puis Plugins, Aether). Active-la pour modifier et enregistrer.",
+    needsAgent: "L'enregistrement n\xE9cessite la moiti\xE9 agent d'Aether sur ce profil (Hermes Market ou Capacit\xE9s, puis Plugins, Aether). Tu peux d\xE9j\xE0 essayer des couleurs ; active-la pour enregistrer.",
     checkFailed: "Ces couleurs n'ont pas pu \xEAtre v\xE9rifi\xE9es.",
     saveFailed: "Le th\xE8me n'a pas pu \xEAtre enregistr\xE9.",
     readable: "Lisible tel quel : rien n'a d\xFB \xEAtre ajust\xE9.",
+    extras: "Dans ce th\xE8me",
+    extraSnow: "Neige et givre",
+    extraWeather: "M\xE9t\xE9o",
+    extraReactions: "R\xE9actions",
+    extraReactionsNote: "R\xE9agit \xE0 l'envoi, aux appels d'outils et aux r\xE9ponses",
+    extrasNote: "S'applique tout de suite",
     checking: "V\xE9rification de la lisibilit\xE9...",
     name: "Nom",
     rollTitle: "De nouvelles couleurs pour {name} \xE0 partir d'une harmonie, en gardant ses clairs et ses fonc\xE9s",
@@ -9378,6 +9743,7 @@ var fr_default = {
     sceneColour: "Couleur de sc\xE8ne {n}",
     addScene: "Ajouter une couleur de sc\xE8ne",
     pick: "{label} : choisir une couleur",
+    hue: "{label} : teinte",
     hex: "{label} : valeur hexad\xE9cimale",
     remove: "Retirer {label}",
     reset: "R\xE9initialiser",
@@ -9462,7 +9828,6 @@ var fr_default = {
     accents: "Couleurs d'accent",
     any: "N'importe quelle couleur",
     chooseAny: "Choisir n'importe quelle couleur d'accent",
-    hex: "Valeur hexad\xE9cimale de l'accent",
     button: "Bouton",
     link: "Un lien en surbrillance",
     own: "C'est l'accent d'origine de {name}.",
@@ -9537,7 +9902,7 @@ var fr_default = {
     "aether-hestia": "Le feu de la d\xE9esse du foyer dans un \xE2tre de pierre, une lumi\xE8re chaude sur la brique, du givre sur les vitres",
     "aether-boreas": "Le vent du nord sur les montagnes : un blizzard \xE0 l'encre et en bleu p\xE2le sur papier",
     "aether-hyperborea": "La terre au-del\xE0 du vent du nord : une aurore en trois rideaux sur un champ de neige et une cr\xEAte de pins",
-    "aether-saturnalia": "La f\xEAte de la lumi\xE8re : des lanternes dor\xE9es qui s'\xE9l\xE8vent au-dessus d'une ville endormie, une guirlande \xE0 travers le ciel",
+    "aether-saturnalia": "La veille de No\xEBl : un sapin illumin\xE9 avec son \xE9toile et ses cadeaux, des toits enneig\xE9s et un tra\xEEneau devant la lune quand tu envoies",
     "aether-kairos": "Minuit sur la cit\xE9 du temple, des feux d'artifice pour le bon moment, pour le r\xE9veillon du Nouvel An",
     "aether-pocket-winter": "De la neige en quatre tons de vert de console portable, des pins et une lune basse",
     "aether-evergreen-folio": "Un bosquet de pins \xE0 l'encre verte douce sur un papier chaud, une cabane \xE0 sa lisi\xE8re, comme un carnet de terrain en hiver"
@@ -9741,10 +10106,16 @@ var ja_default = {
   editor: {
     title: "\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA: {name}",
     desc: "\u3069\u306E\u8272\u3082\u4ED5\u4E0A\u3052\u3082\u5909\u3048\u3089\u308C\u307E\u3059\u3002Aether \u306F\u52D5\u304F\u30B7\u30FC\u30F3\u306E\u4E0A\u3067\u3082\u6587\u5B57\u3092\u8AAD\u307F\u3084\u3059\u304F\u4FDD\u3061\u3001\u8ABF\u6574\u3057\u305F\u5185\u5BB9\u3092\u77E5\u3089\u305B\u307E\u3059\u3002",
-    needsAgent: "\u4FDD\u5B58\u3059\u308B\u306B\u306F\u3001\u3053\u306E\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3067 Aether \u306E\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u5074\u304C\u5FC5\u8981\u3067\u3059(Hermes Market \u307E\u305F\u306F\u6A5F\u80FD\u3001\u30D7\u30E9\u30B0\u30A4\u30F3\u3001Aether \u306E\u9806)\u3002\u30AA\u30F3\u306B\u3059\u308B\u3068\u7DE8\u96C6\u3057\u3066\u4FDD\u5B58\u3067\u304D\u307E\u3059\u3002",
+    needsAgent: "\u4FDD\u5B58\u3059\u308B\u306B\u306F\u3001\u3053\u306E\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3067 Aether \u306E\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u5074\u304C\u5FC5\u8981\u3067\u3059(Hermes Market \u307E\u305F\u306F\u6A5F\u80FD\u3001\u30D7\u30E9\u30B0\u30A4\u30F3\u3001Aether \u306E\u9806)\u3002\u8272\u306F\u4ECA\u3059\u3050\u8A66\u305B\u307E\u3059\u3002\u4FDD\u5B58\u3059\u308B\u306B\u306F\u30AA\u30F3\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     checkFailed: "\u3053\u308C\u3089\u306E\u8272\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
     saveFailed: "\u30C6\u30FC\u30DE\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002",
     readable: "\u3053\u306E\u307E\u307E\u3067\u8AAD\u307F\u3084\u3059\u3044\u3067\u3059\u3002\u8ABF\u6574\u306F\u4E0D\u8981\u3067\u3057\u305F\u3002",
+    extras: "\u3053\u306E\u30C6\u30FC\u30DE\u3067",
+    extraSnow: "\u96EA\u3068\u971C",
+    extraWeather: "\u5929\u6C17",
+    extraReactions: "\u30EA\u30A2\u30AF\u30B7\u30E7\u30F3",
+    extraReactionsNote: "\u9001\u4FE1\u3001\u30C4\u30FC\u30EB\u547C\u3073\u51FA\u3057\u3001\u8FD4\u4FE1\u306B\u53CD\u5FDC\u3059\u308B",
+    extrasNote: "\u3059\u3050\u306B\u53CD\u6620",
     checking: "\u8AAD\u307F\u3084\u3059\u3055\u3092\u78BA\u8A8D\u3057\u3066\u3044\u307E\u3059...",
     name: "\u540D\u524D",
     rollTitle: "{name} \u306E\u660E\u6697\u3092\u4FDD\u3063\u305F\u307E\u307E\u30011 \u3064\u306E\u914D\u8272\u304B\u3089\u65B0\u3057\u3044\u8272\u3092\u4F5C\u308A\u307E\u3059",
@@ -9759,6 +10130,7 @@ var ja_default = {
     sceneColour: "\u30B7\u30FC\u30F3\u306E\u8272 {n}",
     addScene: "\u30B7\u30FC\u30F3\u306E\u8272\u3092\u8FFD\u52A0",
     pick: "{label}: \u8272\u3092\u9078\u3076",
+    hue: "{label}: \u8272\u76F8",
     hex: "{label}: 16 \u9032\u5024",
     remove: "{label}\u3092\u524A\u9664",
     reset: "\u30EA\u30BB\u30C3\u30C8",
@@ -9843,7 +10215,6 @@ var ja_default = {
     accents: "\u30A2\u30AF\u30BB\u30F3\u30C8\u30AB\u30E9\u30FC",
     any: "\u4EFB\u610F\u306E\u8272",
     chooseAny: "\u4EFB\u610F\u306E\u30A2\u30AF\u30BB\u30F3\u30C8\u30AB\u30E9\u30FC\u3092\u9078\u3076",
-    hex: "\u30A2\u30AF\u30BB\u30F3\u30C8\u306E 16 \u9032\u5024",
     button: "\u30DC\u30BF\u30F3",
     link: "\u30CF\u30A4\u30E9\u30A4\u30C8\u3055\u308C\u305F\u30EA\u30F3\u30AF",
     own: "\u3053\u308C\u306F {name} \u672C\u6765\u306E\u30A2\u30AF\u30BB\u30F3\u30C8\u3067\u3059\u3002",
@@ -9918,7 +10289,7 @@ var ja_default = {
     "aether-hestia": "\u77F3\u306E\u304B\u307E\u3069\u306B\u71C3\u3048\u308B\u7089\u306E\u5973\u795E\u306E\u706B\u3002\u30EC\u30F3\u30AC\u306B\u6696\u304B\u306A\u5149\u3001\u7A93\u30AC\u30E9\u30B9\u306B\u971C",
     "aether-boreas": "\u5C71\u4E26\u307F\u3092\u8D8A\u3048\u308B\u5317\u98A8\u3002\u7D19\u306B\u30A4\u30F3\u30AF\u3068\u6DE1\u3044\u9752\u3067\u63CF\u3044\u305F\u5439\u96EA",
     "aether-hyperborea": "\u5317\u98A8\u306E\u5411\u3053\u3046\u306E\u5730\u3002\u96EA\u539F\u3068\u677E\u306E\u7A1C\u7DDA\u306E\u4E0A\u306B\u4E09\u91CD\u306E\u30AB\u30FC\u30C6\u30F3\u306E\u30AA\u30FC\u30ED\u30E9",
-    "aether-saturnalia": "\u5149\u306E\u796D\u308A\u3002\u7720\u308B\u753A\u306E\u4E0A\u306B\u91D1\u8272\u306E\u30E9\u30F3\u30BF\u30F3\u304C\u6607\u308A\u3001\u7A7A\u306B\u306F\u30AC\u30FC\u30E9\u30F3\u30C9",
+    "aether-saturnalia": "\u30AF\u30EA\u30B9\u30DE\u30B9\u30A4\u30D6\u3002\u661F\u3068\u8D08\u308A\u7269\u306E\u3042\u308B\u5149\u308B\u30C4\u30EA\u30FC\u3001\u96EA\u306E\u5C4B\u6839\u3001\u9001\u4FE1\u3059\u308B\u3068\u305D\u308A\u304C\u6708\u3092\u6A2A\u5207\u308B",
     "aether-kairos": "\u795E\u6BBF\u306E\u8857\u306E\u771F\u591C\u4E2D\u3002\u3061\u3087\u3046\u3069\u305D\u306E\u77AC\u9593\u306E\u82B1\u706B\u3001\u5927\u6666\u65E5\u306E\u305F\u3081\u306B",
     "aether-pocket-winter": "\u643A\u5E2F\u30B2\u30FC\u30E0\u6A5F\u306E 4 \u8272\u306E\u7DD1\u3067\u63CF\u3044\u305F\u96EA\u3001\u677E\u3068\u4F4E\u3044\u6708",
     "aether-evergreen-folio": "\u3042\u305F\u305F\u304B\u306A\u7D19\u306B\u3084\u308F\u3089\u304B\u306A\u7DD1\u306E\u30A4\u30F3\u30AF\u3067\u63CF\u3044\u305F\u677E\u6797\u3068\u3001\u305D\u306E\u7E01\u306E\u5C71\u5C0F\u5C4B\u3002\u51AC\u306E\u30D5\u30A3\u30FC\u30EB\u30C9\u30CE\u30FC\u30C8\u306E\u3088\u3046"
@@ -10122,10 +10493,16 @@ var ru_default = {
   editor: {
     title: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430: {name}",
     desc: "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u043B\u044E\u0431\u043E\u0439 \u0446\u0432\u0435\u0442 \u0438\u043B\u0438 \u043E\u0442\u0434\u0435\u043B\u043A\u0443. Aether \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442 \u0442\u0435\u043A\u0441\u0442 \u0447\u0438\u0442\u0430\u0435\u043C\u044B\u043C \u043F\u043E\u0432\u0435\u0440\u0445 \u0434\u0432\u0438\u0436\u0443\u0449\u0435\u0439\u0441\u044F \u0441\u0446\u0435\u043D\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u0442, \u0447\u0442\u043E \u043F\u0440\u0438\u0448\u043B\u043E\u0441\u044C \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C.",
-    needsAgent: "\u0414\u043B\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u043D\u0443\u0436\u043D\u0430 \u0430\u0433\u0435\u043D\u0442\u0441\u043A\u0430\u044F \u0447\u0430\u0441\u0442\u044C Aether \u0432 \u044D\u0442\u043E\u043C \u043F\u0440\u043E\u0444\u0438\u043B\u0435 (Hermes Market \u0438\u043B\u0438 \u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438, \u0437\u0430\u0442\u0435\u043C \u041F\u043B\u0430\u0433\u0438\u043D\u044B, Aether). \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0435\u0451, \u0447\u0442\u043E\u0431\u044B \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C.",
+    needsAgent: "\u0414\u043B\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u043D\u0443\u0436\u043D\u0430 \u0430\u0433\u0435\u043D\u0442\u0441\u043A\u0430\u044F \u0447\u0430\u0441\u0442\u044C Aether \u0432 \u044D\u0442\u043E\u043C \u043F\u0440\u043E\u0444\u0438\u043B\u0435 (Hermes Market \u0438\u043B\u0438 \u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438, \u0437\u0430\u0442\u0435\u043C \u041F\u043B\u0430\u0433\u0438\u043D\u044B, Aether). \u0426\u0432\u0435\u0442\u0430 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C \u0443\u0436\u0435 \u0441\u0435\u0439\u0447\u0430\u0441; \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0435\u0451, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C.",
     checkFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u044D\u0442\u0438 \u0446\u0432\u0435\u0442\u0430.",
     saveFailed: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043C\u0443.",
     readable: "\u0427\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u043A\u0430\u043A \u0435\u0441\u0442\u044C: \u043D\u0438\u0447\u0435\u0433\u043E \u043C\u0435\u043D\u044F\u0442\u044C \u043D\u0435 \u043F\u0440\u0438\u0448\u043B\u043E\u0441\u044C.",
+    extras: "\u0412 \u044D\u0442\u043E\u0439 \u0442\u0435\u043C\u0435",
+    extraSnow: "\u0421\u043D\u0435\u0433 \u0438 \u0438\u043D\u0435\u0439",
+    extraWeather: "\u041F\u043E\u0433\u043E\u0434\u0430",
+    extraReactions: "\u0420\u0435\u0430\u043A\u0446\u0438\u0438",
+    extraReactionsNote: "\u0420\u0435\u0430\u0433\u0438\u0440\u0443\u0435\u0442 \u043D\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443, \u0432\u044B\u0437\u043E\u0432\u044B \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432 \u0438 \u043E\u0442\u0432\u0435\u0442\u044B",
+    extrasNote: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0440\u0430\u0437\u0443",
     checking: "\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0447\u0438\u0442\u0430\u0435\u043C\u043E\u0441\u0442\u044C...",
     name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
     rollTitle: "\u041D\u043E\u0432\u044B\u0435 \u0446\u0432\u0435\u0442\u0430 \u0434\u043B\u044F {name} \u0438\u0437 \u043E\u0434\u043D\u043E\u0439 \u0446\u0432\u0435\u0442\u043E\u0432\u043E\u0439 \u0433\u0430\u0440\u043C\u043E\u043D\u0438\u0438, \u0441 \u0442\u0435\u043C\u0438 \u0436\u0435 \u0441\u0432\u0435\u0442\u043B\u044B\u043C\u0438 \u0438 \u0442\u0451\u043C\u043D\u044B\u043C\u0438 \u0442\u043E\u043D\u0430\u043C\u0438",
@@ -10140,6 +10517,7 @@ var ru_default = {
     sceneColour: "\u0426\u0432\u0435\u0442 \u0441\u0446\u0435\u043D\u044B {n}",
     addScene: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0446\u0432\u0435\u0442 \u0441\u0446\u0435\u043D\u044B",
     pick: "{label}: \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0446\u0432\u0435\u0442",
+    hue: "{label}: \u043E\u0442\u0442\u0435\u043D\u043E\u043A",
     hex: "{label}: \u0448\u0435\u0441\u0442\u043D\u0430\u0434\u0446\u0430\u0442\u0435\u0440\u0438\u0447\u043D\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435",
     remove: "\u0423\u0431\u0440\u0430\u0442\u044C: {label}",
     reset: "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C",
@@ -10224,7 +10602,6 @@ var ru_default = {
     accents: "\u0426\u0432\u0435\u0442\u0430 \u0430\u043A\u0446\u0435\u043D\u0442\u0430",
     any: "\u041B\u044E\u0431\u043E\u0439 \u0446\u0432\u0435\u0442",
     chooseAny: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043B\u044E\u0431\u043E\u0439 \u0446\u0432\u0435\u0442 \u0430\u043A\u0446\u0435\u043D\u0442\u0430",
-    hex: "\u0428\u0435\u0441\u0442\u043D\u0430\u0434\u0446\u0430\u0442\u0435\u0440\u0438\u0447\u043D\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0430\u043A\u0446\u0435\u043D\u0442\u0430",
     button: "\u041A\u043D\u043E\u043F\u043A\u0430",
     link: "\u0412\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430",
     own: "\u042D\u0442\u043E \u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u0439 \u0430\u043A\u0446\u0435\u043D\u0442 \u0442\u0435\u043C\u044B {name}.",
@@ -10299,7 +10676,7 @@ var ru_default = {
     "aether-hestia": "\u041E\u0433\u043E\u043D\u044C \u0431\u043E\u0433\u0438\u043D\u0438 \u0434\u043E\u043C\u0430\u0448\u043D\u0435\u0433\u043E \u043E\u0447\u0430\u0433\u0430 \u0432 \u043A\u0430\u043C\u0435\u043D\u043D\u043E\u043C \u043E\u0447\u0430\u0433\u0435, \u0442\u0451\u043F\u043B\u044B\u0439 \u0441\u0432\u0435\u0442 \u043D\u0430 \u043A\u0438\u0440\u043F\u0438\u0447\u0435, \u0438\u043D\u0435\u0439 \u043D\u0430 \u0441\u0442\u0451\u043A\u043B\u0430\u0445",
     "aether-boreas": "\u0421\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u0432\u0435\u0442\u0435\u0440 \u043D\u0430\u0434 \u0445\u0440\u0435\u0431\u0442\u0430\u043C\u0438: \u043C\u0435\u0442\u0435\u043B\u044C \u0447\u0435\u0440\u043D\u0438\u043B\u0430\u043C\u0438 \u0438 \u0431\u043B\u0435\u0434\u043D\u043E\u0439 \u0441\u0438\u043D\u0435\u0432\u043E\u0439 \u043D\u0430 \u0431\u0443\u043C\u0430\u0433\u0435",
     "aether-hyperborea": "\u0417\u0435\u043C\u043B\u044F \u0437\u0430 \u0441\u0435\u0432\u0435\u0440\u043D\u044B\u043C \u0432\u0435\u0442\u0440\u043E\u043C: \u043F\u043E\u043B\u044F\u0440\u043D\u043E\u0435 \u0441\u0438\u044F\u043D\u0438\u0435 \u0442\u0440\u0435\u043C\u044F \u0437\u0430\u043D\u0430\u0432\u0435\u0441\u044F\u043C\u0438 \u043D\u0430\u0434 \u0441\u043D\u0435\u0436\u043D\u044B\u043C \u043F\u043E\u043B\u0435\u043C \u0438 \u0433\u0440\u0435\u0431\u043D\u0435\u043C \u0441\u043E\u0441\u0435\u043D",
-    "aether-saturnalia": "\u041F\u0440\u0430\u0437\u0434\u043D\u0438\u043A \u0441\u0432\u0435\u0442\u0430: \u0437\u043E\u043B\u043E\u0442\u044B\u0435 \u0444\u043E\u043D\u0430\u0440\u0438\u043A\u0438 \u043F\u043E\u0434\u043D\u0438\u043C\u0430\u044E\u0442\u0441\u044F \u043D\u0430\u0434 \u0441\u043F\u044F\u0449\u0438\u043C \u0433\u043E\u0440\u043E\u0434\u043E\u043C, \u0433\u0438\u0440\u043B\u044F\u043D\u0434\u0430 \u0447\u0435\u0440\u0435\u0437 \u0432\u0441\u0451 \u043D\u0435\u0431\u043E",
+    "aether-saturnalia": "\u0421\u043E\u0447\u0435\u043B\u044C\u043D\u0438\u043A: \u0451\u043B\u043A\u0430 \u0432 \u043E\u0433\u043D\u044F\u0445 \u0441\u043E \u0437\u0432\u0435\u0437\u0434\u043E\u0439 \u0438 \u043F\u043E\u0434\u0430\u0440\u043A\u0430\u043C\u0438, \u0437\u0430\u0441\u043D\u0435\u0436\u0435\u043D\u043D\u044B\u0435 \u043A\u0440\u044B\u0448\u0438 \u0438 \u0441\u0430\u043D\u0438 \u043D\u0430 \u0444\u043E\u043D\u0435 \u043B\u0443\u043D\u044B \u043F\u0440\u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435",
     "aether-kairos": "\u041F\u043E\u043B\u043D\u043E\u0447\u044C \u043D\u0430\u0434 \u0433\u043E\u0440\u043E\u0434\u043E\u043C \u0445\u0440\u0430\u043C\u043E\u0432, \u0444\u0435\u0439\u0435\u0440\u0432\u0435\u0440\u043A \u0432 \u043D\u0443\u0436\u043D\u044B\u0439 \u043C\u043E\u043C\u0435\u043D\u0442, \u0432 \u043A\u0430\u043D\u0443\u043D \u041D\u043E\u0432\u043E\u0433\u043E \u0433\u043E\u0434\u0430",
     "aether-pocket-winter": "\u0421\u043D\u0435\u0433 \u0432 \u0447\u0435\u0442\u044B\u0440\u0451\u0445 \u043E\u0442\u0442\u0435\u043D\u043A\u0430\u0445 \u0437\u0435\u043B\u0451\u043D\u043E\u0433\u043E \u043F\u043E\u0440\u0442\u0430\u0442\u0438\u0432\u043D\u043E\u0439 \u043A\u043E\u043D\u0441\u043E\u043B\u0438, \u0441\u043E\u0441\u043D\u044B \u0438 \u043D\u0438\u0437\u043A\u0430\u044F \u043B\u0443\u043D\u0430",
     "aether-evergreen-folio": "\u0421\u043E\u0441\u043D\u043E\u0432\u0430\u044F \u0440\u043E\u0449\u0430 \u043C\u044F\u0433\u043A\u0438\u043C\u0438 \u0437\u0435\u043B\u0451\u043D\u044B\u043C\u0438 \u0447\u0435\u0440\u043D\u0438\u043B\u0430\u043C\u0438 \u043D\u0430 \u0442\u0451\u043F\u043B\u043E\u0439 \u0431\u0443\u043C\u0430\u0433\u0435, \u0445\u0438\u0436\u0438\u043D\u0430 \u043D\u0430 \u043E\u043F\u0443\u0448\u043A\u0435, \u043A\u0430\u043A \u0437\u0438\u043C\u043D\u0438\u0439 \u043F\u043E\u043B\u0435\u0432\u043E\u0439 \u0434\u043D\u0435\u0432\u043D\u0438\u043A"
@@ -10503,10 +10880,16 @@ var zh_default = {
   editor: {
     title: "\u81EA\u5B9A\u4E49\uFF1A{name}",
     desc: "\u53EF\u4EE5\u66F4\u6539\u4EFB\u4F55\u989C\u8272\u6216\u6548\u679C\u3002Aether \u4F1A\u8BA9\u6587\u5B57\u5728\u52A8\u6001\u573A\u666F\u4E0A\u4FDD\u6301\u53EF\u8BFB\uFF0C\u5E76\u544A\u8BC9\u4F60\u5B83\u8C03\u6574\u4E86\u4EC0\u4E48\u3002",
-    needsAgent: "\u4FDD\u5B58\u9700\u8981\u6B64\u914D\u7F6E\u6587\u4EF6\u542F\u7528 Aether \u7684\u667A\u80FD\u4F53\u90E8\u5206\uFF08Hermes Market \u6216\u80FD\u529B\uFF0C\u7136\u540E\u63D2\u4EF6\uFF0CAether\uFF09\u3002\u5F00\u542F\u540E\u5373\u53EF\u7F16\u8F91\u548C\u4FDD\u5B58\u3002",
+    needsAgent: "\u4FDD\u5B58\u9700\u8981\u6B64\u914D\u7F6E\u6587\u4EF6\u542F\u7528 Aether \u7684\u667A\u80FD\u4F53\u90E8\u5206\uFF08Hermes Market \u6216\u80FD\u529B\uFF0C\u7136\u540E\u63D2\u4EF6\uFF0CAether\uFF09\u3002\u73B0\u5728\u5C31\u53EF\u4EE5\u8BD5\u7528\u989C\u8272\uFF1B\u5F00\u542F\u540E\u5373\u53EF\u4FDD\u5B58\u3002",
     checkFailed: "\u65E0\u6CD5\u68C0\u67E5\u8FD9\u4E9B\u989C\u8272\u3002",
     saveFailed: "\u65E0\u6CD5\u4FDD\u5B58\u4E3B\u9898\u3002",
     readable: "\u73B0\u5728\u5C31\u5F88\u597D\u8BFB\uFF1A\u65E0\u9700\u8C03\u6574\u3002",
+    extras: "\u6B64\u4E3B\u9898\u4E2D",
+    extraSnow: "\u96EA\u548C\u971C",
+    extraWeather: "\u5929\u6C14",
+    extraReactions: "\u4E92\u52A8\u53CD\u5E94",
+    extraReactionsNote: "\u5728\u53D1\u9001\u3001\u5DE5\u5177\u8C03\u7528\u548C\u56DE\u590D\u65F6\u505A\u51FA\u53CD\u5E94",
+    extrasNote: "\u7ACB\u5373\u751F\u6548",
     checking: "\u6B63\u5728\u68C0\u67E5\u53EF\u8BFB\u6027...",
     name: "\u540D\u79F0",
     rollTitle: "\u4ECE\u540C\u4E00\u7EC4\u914D\u8272\u548C\u8C10\u4E2D\u4E3A {name} \u751F\u6210\u65B0\u989C\u8272\uFF0C\u4FDD\u7559\u5B83\u7684\u660E\u6697",
@@ -10521,6 +10904,7 @@ var zh_default = {
     sceneColour: "\u573A\u666F\u989C\u8272 {n}",
     addScene: "\u6DFB\u52A0\u573A\u666F\u989C\u8272",
     pick: "{label}\uFF1A\u9009\u62E9\u989C\u8272",
+    hue: "{label}\uFF1A\u8272\u76F8",
     hex: "{label}\uFF1A\u5341\u516D\u8FDB\u5236\u503C",
     remove: "\u79FB\u9664{label}",
     reset: "\u91CD\u7F6E",
@@ -10605,7 +10989,6 @@ var zh_default = {
     accents: "\u5F3A\u8C03\u8272",
     any: "\u4EFB\u610F\u989C\u8272",
     chooseAny: "\u9009\u62E9\u4EFB\u610F\u5F3A\u8C03\u8272",
-    hex: "\u5F3A\u8C03\u8272\u7684\u5341\u516D\u8FDB\u5236\u503C",
     button: "\u6309\u94AE",
     link: "\u9AD8\u4EAE\u94FE\u63A5",
     own: "\u8FD9\u662F {name} \u81EA\u5E26\u7684\u5F3A\u8C03\u8272\u3002",
@@ -10680,7 +11063,7 @@ var zh_default = {
     "aether-hestia": "\u7076\u795E\u4E4B\u706B\u71C3\u5728\u77F3\u780C\u7089\u7076\u91CC\uFF0C\u7816\u4E0A\u6696\u5149\uFF0C\u7A97\u4E0A\u7ED3\u971C",
     "aether-boreas": "\u5317\u98CE\u5439\u8FC7\u7FA4\u5C71\uFF1A\u7EB8\u4E0A\u58A8\u8272\u4E0E\u6DE1\u84DD\u7684\u66B4\u98CE\u96EA",
     "aether-hyperborea": "\u5317\u98CE\u4E4B\u5916\u7684\u571F\u5730\uFF1A\u4E09\u91CD\u6781\u5149\u5E18\u5E55\u5782\u5728\u96EA\u539F\u548C\u677E\u6811\u5C71\u810A\u4E4B\u4E0A",
-    "aether-saturnalia": "\u5149\u4E4B\u8282\u65E5\uFF1A\u91D1\u8272\u706F\u7B3C\u5728\u6C89\u7761\u7684\u5C0F\u9547\u4E0A\u7A7A\u5347\u8D77\uFF0C\u4E00\u4E32\u5F69\u706F\u6A2A\u8DE8\u5929\u7A7A",
+    "aether-saturnalia": "\u5E73\u5B89\u591C\uFF1A\u7F00\u7740\u661F\u661F\u3001\u5806\u6EE1\u793C\u7269\u7684\u5723\u8BDE\u6811\uFF0C\u8986\u96EA\u7684\u5C4B\u9876\uFF0C\u53D1\u9001\u65F6\u96EA\u6A47\u4ECE\u6708\u4EAE\u524D\u98DE\u8FC7",
     "aether-kairos": "\u795E\u6BBF\u4E4B\u57CE\u7684\u5348\u591C\uFF0C\u4E3A\u6070\u597D\u7684\u65F6\u523B\u71C3\u653E\u7684\u70DF\u82B1\uFF0C\u732E\u7ED9\u65B0\u5E74\u591C",
     "aether-pocket-winter": "\u56DB\u79CD\u638C\u673A\u7EFF\u8272\u7684\u96EA\u666F\uFF0C\u677E\u6811\u548C\u4F4E\u5782\u7684\u6708\u4EAE",
     "aether-evergreen-folio": "\u6696\u8272\u7EB8\u4E0A\u67D4\u548C\u7EFF\u58A8\u753B\u51FA\u7684\u677E\u6797\uFF0C\u6797\u8FB9\u4E00\u5EA7\u5C0F\u5C4B\uFF0C\u50CF\u4E00\u672C\u51AC\u65E5\u91CE\u5916\u7B14\u8BB0"
@@ -10884,10 +11267,16 @@ var zh_hant_default = {
   editor: {
     title: "\u81EA\u8A02\uFF1A{name}",
     desc: "\u53EF\u4EE5\u8B8A\u66F4\u4EFB\u4F55\u984F\u8272\u6216\u6548\u679C\u3002Aether \u6703\u8B93\u6587\u5B57\u5728\u52D5\u614B\u5834\u666F\u4E0A\u4FDD\u6301\u6613\u8B80\uFF0C\u4E26\u544A\u8A34\u4F60\u5B83\u8ABF\u6574\u4E86\u4EC0\u9EBC\u3002",
-    needsAgent: "\u5132\u5B58\u9700\u8981\u6B64\u8A2D\u5B9A\u6A94\u555F\u7528 Aether \u7684\u4EE3\u7406\u7A0B\u5F0F\u90E8\u5206\uFF08Hermes Market \u6216\u529F\u80FD\uFF0C\u7136\u5F8C\u5916\u639B\u7A0B\u5F0F\uFF0CAether\uFF09\u3002\u958B\u555F\u5F8C\u5373\u53EF\u7DE8\u8F2F\u548C\u5132\u5B58\u3002",
+    needsAgent: "\u5132\u5B58\u9700\u8981\u6B64\u8A2D\u5B9A\u6A94\u555F\u7528 Aether \u7684\u4EE3\u7406\u7A0B\u5F0F\u90E8\u5206\uFF08Hermes Market \u6216\u529F\u80FD\uFF0C\u7136\u5F8C\u5916\u639B\u7A0B\u5F0F\uFF0CAether\uFF09\u3002\u73FE\u5728\u5C31\u53EF\u4EE5\u8A66\u7528\u984F\u8272\uFF1B\u958B\u555F\u5F8C\u5373\u53EF\u5132\u5B58\u3002",
     checkFailed: "\u7121\u6CD5\u6AA2\u67E5\u9019\u4E9B\u984F\u8272\u3002",
     saveFailed: "\u7121\u6CD5\u5132\u5B58\u4E3B\u984C\u3002",
     readable: "\u76EE\u524D\u5C31\u5F88\u597D\u95B1\u8B80\uFF1A\u4E0D\u9700\u8981\u8ABF\u6574\u3002",
+    extras: "\u6B64\u4E3B\u984C\u4E2D",
+    extraSnow: "\u96EA\u8207\u971C",
+    extraWeather: "\u5929\u6C23",
+    extraReactions: "\u4E92\u52D5\u53CD\u61C9",
+    extraReactionsNote: "\u5728\u50B3\u9001\u3001\u5DE5\u5177\u547C\u53EB\u548C\u56DE\u8986\u6642\u505A\u51FA\u53CD\u61C9",
+    extrasNote: "\u7ACB\u5373\u751F\u6548",
     checking: "\u6B63\u5728\u6AA2\u67E5\u6613\u8B80\u6027...",
     name: "\u540D\u7A31",
     rollTitle: "\u5F9E\u540C\u4E00\u7D44\u914D\u8272\u548C\u8AE7\u4E2D\u70BA {name} \u7522\u751F\u65B0\u984F\u8272\uFF0C\u4FDD\u7559\u5B83\u7684\u660E\u6697",
@@ -10902,6 +11291,7 @@ var zh_hant_default = {
     sceneColour: "\u5834\u666F\u984F\u8272 {n}",
     addScene: "\u65B0\u589E\u5834\u666F\u984F\u8272",
     pick: "{label}\uFF1A\u9078\u64C7\u984F\u8272",
+    hue: "{label}\uFF1A\u8272\u76F8",
     hex: "{label}\uFF1A\u5341\u516D\u9032\u4F4D\u503C",
     remove: "\u79FB\u9664{label}",
     reset: "\u91CD\u8A2D",
@@ -10986,7 +11376,6 @@ var zh_hant_default = {
     accents: "\u5F37\u8ABF\u8272",
     any: "\u4EFB\u610F\u984F\u8272",
     chooseAny: "\u9078\u64C7\u4EFB\u610F\u5F37\u8ABF\u8272",
-    hex: "\u5F37\u8ABF\u8272\u7684\u5341\u516D\u9032\u4F4D\u503C",
     button: "\u6309\u9215",
     link: "\u9192\u76EE\u6A19\u793A\u7684\u9023\u7D50",
     own: "\u9019\u662F {name} \u672C\u8EAB\u7684\u5F37\u8ABF\u8272\u3002",
@@ -11061,7 +11450,7 @@ var zh_hant_default = {
     "aether-hestia": "\u7076\u795E\u4E4B\u706B\u71C3\u5728\u77F3\u780C\u7210\u7076\u88E1\uFF0C\u78DA\u4E0A\u6696\u5149\uFF0C\u7A97\u4E0A\u7D50\u971C",
     "aether-boreas": "\u5317\u98A8\u5439\u904E\u7FA4\u5C71\uFF1A\u7D19\u4E0A\u58A8\u8272\u8207\u6DE1\u85CD\u7684\u66B4\u98A8\u96EA",
     "aether-hyperborea": "\u5317\u98A8\u4E4B\u5916\u7684\u571F\u5730\uFF1A\u4E09\u91CD\u6975\u5149\u7C3E\u5E55\u5782\u5728\u96EA\u539F\u548C\u677E\u6A39\u5C71\u810A\u4E4B\u4E0A",
-    "aether-saturnalia": "\u5149\u4E4B\u7BC0\u65E5\uFF1A\u91D1\u8272\u71C8\u7C60\u5728\u6C89\u7761\u7684\u5C0F\u93AE\u4E0A\u7A7A\u5347\u8D77\uFF0C\u4E00\u4E32\u71C8\u98FE\u6A6B\u8DE8\u5929\u7A7A",
+    "aether-saturnalia": "\u5E73\u5B89\u591C\uFF1A\u7DB4\u8457\u661F\u661F\u3001\u5806\u6EFF\u79AE\u7269\u7684\u8056\u8A95\u6A39\uFF0C\u8986\u96EA\u7684\u5C4B\u9802\uFF0C\u50B3\u9001\u6642\u96EA\u6A47\u5F9E\u6708\u4EAE\u524D\u98DB\u904E",
     "aether-kairos": "\u795E\u6BBF\u4E4B\u57CE\u7684\u5348\u591C\uFF0C\u70BA\u6070\u597D\u7684\u6642\u523B\u65BD\u653E\u7684\u7159\u706B\uFF0C\u737B\u7D66\u8DE8\u5E74\u591C",
     "aether-pocket-winter": "\u56DB\u7A2E\u638C\u6A5F\u7DA0\u8272\u7684\u96EA\u666F\uFF0C\u677E\u6A39\u548C\u4F4E\u5782\u7684\u6708\u4EAE",
     "aether-evergreen-folio": "\u6696\u8272\u7D19\u4E0A\u67D4\u548C\u7DA0\u58A8\u756B\u51FA\u7684\u677E\u6797\uFF0C\u6797\u908A\u4E00\u5EA7\u5C0F\u5C4B\uFF0C\u50CF\u4E00\u672C\u51AC\u65E5\u91CE\u5916\u7B46\u8A18"
@@ -11164,7 +11553,8 @@ function cleanSchedule(raw) {
     on: src.on === true,
     zone: typeof src.zone === "string" && validZone(src.zone) ? src.zone : "",
     slots: unique,
-    hold: typeof src.hold === "string" ? src.hold : ""
+    hold: typeof src.hold === "string" ? src.hold : "",
+    done: typeof src.done === "string" ? src.done : ""
   };
 }
 function activeIndex(slots, minutes) {
@@ -11216,7 +11606,7 @@ var ScheduleEngine = class {
     this.state = null;
     this.applying = "";
     this.lastKey = "";
-    this.lastWanted = "";
+    this.applyingToken = "";
     this.waiting = false;
     this.quietUntil = 0;
   }
@@ -11244,6 +11634,7 @@ var ScheduleEngine = class {
     if (!name) return;
     if (this.applying) {
       const mine = sameTheme(name, this.applying);
+      if (mine) setSchedule({ done: this.applyingToken });
       if (mine || performance.now() > this.applyingSince + 5e3) this.applying = "";
       if (mine) return;
     }
@@ -11263,29 +11654,28 @@ var ScheduleEngine = class {
     }
     if (schedule.hold && schedule.hold !== key && !force) setSchedule({ hold: "" });
     const wanted = schedule.slots[now.index].theme;
+    const token = `${key}|${wanted}`;
+    this.lastKey = key;
     if (now.held && wanted && sameTheme($themeName.get(), wanted)) {
       setSchedule({ hold: "" });
       return;
     }
-    if (now.held && !force) {
-      this.lastKey = key;
-      return;
-    }
-    if (!wanted || sameTheme($themeName.get(), wanted)) {
-      this.lastKey = key;
-      this.lastWanted = wanted;
+    if (!wanted || schedule.done === token && !force || now.held && !force) {
       this.waiting = false;
       return;
     }
-    if (this.lastKey === key && this.lastWanted === wanted && !force) return;
+    if (sameTheme($themeName.get(), wanted)) {
+      this.waiting = false;
+      setSchedule({ done: token });
+      return;
+    }
     if (isBusy(this.state)) {
       this.waiting = true;
       return;
     }
     this.waiting = false;
-    this.lastKey = key;
-    this.lastWanted = wanted;
     this.applying = wanted;
+    this.applyingToken = token;
     this.applyingSince = performance.now();
     backdrop.slowNext = wanted.startsWith("aether-");
     request(wanted);
@@ -11631,6 +12021,46 @@ import { useEffect, useRef, useState } from "react";
 import { jsx } from "react/jsx-runtime";
 var STILL_TIME2 = 23.7;
 var shared = null;
+var stills = /* @__PURE__ */ new WeakMap();
+var queue = [];
+var pumping = false;
+function pump() {
+  const until = performance.now() + 12;
+  while (queue.length && performance.now() < until) {
+    const job = queue.shift();
+    if (!job.cancelled) job.run();
+  }
+  if (queue.length) requestAnimationFrame(pump);
+  else pumping = false;
+}
+function later2(run) {
+  const job = { run, cancelled: false };
+  queue.push(job);
+  if (!pumping) {
+    pumping = true;
+    requestAnimationFrame(pump);
+  }
+  return () => {
+    job.cancelled = true;
+  };
+}
+function stillKey(canvas, mock) {
+  return `${canvas.width}x${canvas.height}${mock ? "m" : ""}`;
+}
+function keepStill(canvas, record, mock) {
+  if (record.scene.engine === "svg") return;
+  const copy = document.createElement("canvas");
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  copy.getContext("2d").drawImage(canvas, 0, 0);
+  const sizes = stills.get(record) || /* @__PURE__ */ new Map();
+  sizes.set(stillKey(canvas, mock), copy);
+  stills.set(record, sizes);
+}
+function cachedStill(canvas, record, mock) {
+  const sizes = stills.get(record);
+  return sizes ? sizes.get(stillKey(canvas, mock)) : null;
+}
 function sharedRenderer() {
   if (shared && shared.ok) return shared;
   shared = new SceneRenderer(document.createElement("canvas"));
@@ -11770,12 +12200,29 @@ function ScenePreview({ record, animate = false, mock = true, ratio = 0.625, cla
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !width || !record) return void 0;
-    canvas.width = width;
-    canvas.height = Math.round(width * ratio);
+    const height = Math.round(width * ratio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     let time = STILL_TIME2;
     const repaint = () => draw(canvas, record, time, mock, repaint);
+    if (!animate || !record.scene.speed) {
+      const still = cachedStill(canvas, record, mock);
+      const g = canvas.getContext("2d");
+      if (still) {
+        g.drawImage(still, 0, 0);
+        return void 0;
+      }
+      g.fillStyle = record.theme.colors.background;
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      if (mock) paintMock(g, canvas.width, canvas.height, record);
+      return later2(() => {
+        repaint();
+        keepStill(canvas, record, mock);
+      });
+    }
     repaint();
-    if (!animate || !record.scene.speed) return void 0;
     let last = 0;
     const loop = makeLoop((now) => {
       const dt = last ? Math.min(0.25, (now - last) / 1e3) : 0;
@@ -11927,40 +12374,26 @@ var CSS2 = `
 .ae-chip:hover { color: var(--ui-text-primary); }
 .ae-pop { display: flex; flex-direction: column; gap: 10px; width: 260px; padding: 4px; }
 .ae-pop-title { font-weight: 600; font-size: 0.8125rem; }
-.ae-ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: min(680px, 84vw); text-align: left; }
+.ae-ed-dialog { width: min(860px, 94vw); }
+.ae-ed { display: grid; grid-template-columns: minmax(0, 296px) minmax(0, 1fr); gap: 22px; text-align: left; }
 .ae-ed-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ae-ed-side canvas { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
-.ae-ed-notes { display: flex; flex-direction: column; gap: 6px; min-height: 2.5em; }
-.ae-ed-note { font-size: 0.75rem; line-height: 1.45; color: var(--ui-text-secondary); padding: 6px 9px; border-radius: 8px;
-  background: var(--ui-bg-quaternary); }
-.ae-ed-note[data-tone="ok"], .ae-ed-note[data-tone="quiet"] { background: transparent; padding: 0; color: var(--ui-text-tertiary); }
-.ae-ed-note[data-tone="error"] { color: var(--ui-text-primary); box-shadow: inset 2px 0 0 var(--destructive, #cf222e); }
-.ae-ed-fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ae-ed-notes { display: flex; flex-direction: column; gap: 3px; min-height: 1.2em; }
+.ae-ed-note { font-size: 0.71875rem; line-height: 1.45; color: var(--ui-text-secondary); padding-inline-start: 8px;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--ui-accent) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ae-ed-note[data-tone="ok"], .ae-ed-note[data-tone="quiet"] { box-shadow: none; padding: 0; color: var(--ui-text-tertiary); white-space: normal; }
+.ae-ed-note[data-tone="error"] { color: var(--ui-text-primary); box-shadow: inset 2px 0 0 var(--destructive, #cf222e); white-space: normal; }
+.ae-ed-fields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ae-ed-name { display: flex; flex-direction: column; gap: 6px; }
-.ae-ed-group { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.ae-ed-group > button { align-self: flex-start; }
 .ae-ed-legend { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-text-tertiary); padding: 0; margin-bottom: 2px; }
-.ae-sw { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px 22px; align-items: center; gap: 8px; }
-.ae-sw-pick { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; cursor: pointer; background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
-.ae-sw-pick::-webkit-color-swatch-wrapper { padding: 2px; }
-.ae-sw-pick::-webkit-color-swatch { border: 0; border-radius: 6px; }
-.ae-sw-pick:focus-visible, .ae-sw-x:focus-visible, .ae-act:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-.ae-sw-label { font-size: 0.8125rem; color: var(--ui-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ae-sw-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
-.ae-sw-x { grid-column: 4; width: 22px; height: 22px; border: 0; border-radius: 6px; cursor: pointer; display: inline-flex;
-  align-items: center; justify-content: center; background: transparent; color: var(--ui-text-tertiary); }
-.ae-sw-x:hover { color: var(--ui-text-primary); background: var(--ui-bg-quaternary); }
-.ae-ed-roll { align-self: flex-start; }
-.ae-fin { display: flex; flex-wrap: wrap; gap: 4px; }
-.ae-fin-opt { font: inherit; font-size: 0.75rem; line-height: 1; padding: 6px 9px; border-radius: 999px; cursor: pointer;
-  color: var(--ui-text-secondary); background: transparent; border: 1px solid var(--ui-stroke-secondary); }
-.ae-fin-opt:hover:not(:disabled) { color: var(--ui-text-primary); background: var(--ui-bg-quaternary); }
-.ae-fin-opt[aria-pressed="true"] { color: var(--ui-text-primary); border-color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 20%, transparent); }
-.ae-fin-opt:disabled { cursor: default; opacity: 0.6; }
-.ae-fin-opt:focus-visible, .ae-fin-range:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-.ae-fin-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.ae-act:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-rc-any { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 3px; border-radius: 8px; font: inherit; cursor: pointer;
+  color: var(--ui-text-primary); background: transparent; border: 1px solid var(--ui-stroke-secondary); }
+.ae-rc-any:hover, .ae-rc-any[data-state="open"] { background: var(--ui-bg-quaternary); }
+.ae-rc-any:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-rc-any-sw { width: 26px; height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
+.ae-rc-any-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.ae-fin-range:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .ae-fin-range { width: 100%; accent-color: var(--ui-accent); }
 .ae-select { font: inherit; font-size: 0.8125rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; min-width: 9.5rem;
   color: var(--ui-text-primary); background: var(--ui-bg-secondary, transparent); border: 1px solid var(--ui-stroke-secondary); }
@@ -11983,12 +12416,79 @@ var CSS2 = `
 .ae-sched-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 0.8125rem; color: var(--ui-text-secondary); }
 .ae-sched-slot { display: grid; grid-template-columns: 14px 5.5rem 7rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.ae-tpick { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ae-tcurrent { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 10px 5px 5px; border-radius: 9px; border: 1px solid var(--ui-stroke-tertiary);
+  background: var(--ui-bg-quinary, transparent); color: var(--ui-text-primary); font: inherit; font-size: 0.8125rem; text-align: start; cursor: pointer; }
+.ae-tcurrent:hover { background: var(--chrome-action-hover, var(--ui-bg-quaternary)); }
+.ae-tcurrent:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-tcurrent > .ae-tthumb { width: 64px; flex: none; }
+.ae-tcurrent > .ae-tname { flex: 1; min-width: 0; }
+.ae-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+.ae-tcard { min-width: 0; }
+.ae-tthumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--ui-bg-quaternary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.ae-tthumb > i { position: absolute; left: 12%; height: 7%; border-radius: 99px; opacity: 0.8; }
+.ae-tthumb > i:nth-child(1) { top: 24%; width: 58%; }
+.ae-tthumb > i:nth-child(2) { top: 40%; width: 42%; }
+.ae-tthumb > i:nth-child(3) { top: 62%; width: 22%; opacity: 1; }
+.ae-tthumb[data-keep] { background: repeating-linear-gradient(135deg, var(--ui-bg-quaternary) 0 6px, transparent 6px 12px); }
+.ae-tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ae-sched-swatch { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
 .ae-sched-name { font-size: 0.8125rem; color: var(--ui-text-primary); }
 .ae-time { min-width: 0; color-scheme: light dark; }
 @media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
+.ae-ed-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ae-ed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.ae-ed-head > .ae-ed-legend { margin: 0; }
+.ae-ed-hint { font-size: 0.71875rem; line-height: 1.4; color: var(--ui-text-tertiary); }
+.ae-ed-switches { display: flex; flex-direction: column; border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.ae-ed-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 11px; font-size: 0.8125rem; color: var(--ui-text-primary); cursor: pointer; }
+.ae-ed-switch + .ae-ed-switch { border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
+.ae-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ae-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: start; color: var(--ui-text-secondary); cursor: pointer; }
+.ae-tile-sw { display: block; height: 40px; border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); transition: transform 120ms ease, box-shadow 120ms ease; }
+.ae-tile:hover .ae-tile-sw { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+.ae-tile[data-state="open"] .ae-tile-sw { box-shadow: 0 0 0 2px var(--ui-accent); }
+.ae-tile:active .ae-tile-sw { transform: scale(0.97); }
+.ae-tile-label { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ae-tile:hover .ae-tile-label, .ae-tile[data-state="open"] .ae-tile-label { color: var(--ui-text-primary); }
+.ae-strip-row { display: flex; gap: 6px; }
+.ae-strip { flex: 1; display: flex; gap: 2px; height: 40px; min-width: 0; border-radius: 8px; overflow: hidden; }
+.ae-strip-seg { flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.ae-strip-seg > span { display: block; height: 100%; transition: box-shadow 120ms ease; }
+.ae-strip-seg:hover > span { box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 50%, transparent); }
+.ae-strip-seg:focus-visible { outline: none; }
+.ae-strip-seg:focus-visible > span, .ae-strip-seg[data-state="open"] > span { box-shadow: inset 0 0 0 2px var(--ui-accent); }
+.ae-strip-add { width: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
+  border: 1px dashed var(--ui-stroke-secondary); background: transparent; color: var(--ui-text-tertiary); cursor: pointer; }
+.ae-strip-add:hover { color: var(--ui-text-primary); border-color: currentColor; }
+.ae-tile:focus-visible, .ae-strip-add:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; border-radius: 8px; }
+.ae-ed-finish { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ae-ed-finish .ae-ed-style { width: 8.5rem; min-width: 0; flex: none; }
+.ae-ed-finish .ae-ed-pattern { width: 7rem; min-width: 0; flex: none; }
+.ae-ed-size { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--ui-text-secondary); }
+.ae-ed-size .ae-fin-range { flex: 1; min-width: 40px; }
+.ae-cp-pop { width: 15.5rem; padding: 10px; }
+.ae-cp { display: flex; flex-direction: column; gap: 10px; }
+.ae-cp-head { display: flex; align-items: center; justify-content: space-between; min-height: 22px; font-size: 0.75rem; font-weight: 600; color: var(--ui-text-primary); }
+.ae-cp-x { width: 22px; height: 22px; border: 0; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--ui-text-tertiary); }
+.ae-cp-x:hover { color: var(--ui-text-primary); background: var(--ui-bg-quaternary); }
+.ae-cp-sv { position: relative; height: 150px; border-radius: 6px; cursor: crosshair; touch-action: none;
+  background-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, rgba(255, 255, 255, 0)); }
+.ae-cp-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #fff; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4); }
+.ae-cp-hue { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; margin: 0; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
+.ae-cp-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: transparent; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4); }
+.ae-cp-sv:focus-visible, .ae-cp-hue:focus-visible, .ae-cp-x:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ae-cp-row { display: flex; align-items: center; gap: 8px; }
+.ae-cp-now { width: 28px; height: 28px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
+.ae-cp-hex { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.ae-ed-foot { margin-inline: calc(-1 * var(--dialog-body-padding, 1rem)); padding-inline: var(--dialog-body-padding, 1rem); background-color: var(--ui-chat-bubble-background) !important; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
    caption for section labels) and its squarer corners, from the redesign's own tokens. */
 :root[data-shell='portal'] .ae-title { font-family: var(--portal-font-display); font-size: var(--portal-type-display-xl-size);
@@ -12032,10 +12532,163 @@ function ThemeCardDirective({ attrs }) {
 }
 
 // desktop-src/ui/chip.jsx
-import { useState as useState2 } from "react";
+import { useState as useState4 } from "react";
 
 // desktop-src/ui/schedule.jsx
+import { useMemo, useState as useState3 } from "react";
+
+// desktop-src/ui/controls.jsx
+import { useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
 import { jsx as jsx4, jsxs as jsxs2 } from "react/jsx-runtime";
+var HEX = /^#[0-9a-f]{6}$/;
+var SHORT = /^#[0-9a-f]{3}$/;
+function asHex(text) {
+  const raw = String(text || "").trim().toLowerCase();
+  const hex = raw.startsWith("#") ? raw : `#${raw}`;
+  if (HEX.test(hex)) return hex;
+  if (SHORT.test(hex)) return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
+  return null;
+}
+function toHsv(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16 & 255) / 255;
+  const g = (n >> 8 & 255) / 255;
+  const b = (n & 255) / 255;
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
+}
+function toHex({ h, s, v }) {
+  const f = (n) => {
+    const k = (n + h / 60) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  return `#${[f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("")}`;
+}
+var clamp = (x) => Math.min(1, Math.max(0, x));
+function Panel({ label, onChange, onRemove, removeLabel, value }) {
+  const tr = useT();
+  const [hsv, setHsv] = useState2(() => toHsv(value));
+  const [text, setText] = useState2(value);
+  const area = useRef2(null);
+  useEffect2(() => {
+    if (toHex(hsv) !== value) setHsv(toHsv(value));
+    setText(value);
+  }, [value]);
+  const pick = (next) => {
+    setHsv(next);
+    onChange(toHex(next));
+  };
+  const drag = (event) => {
+    const box = area.current.getBoundingClientRect();
+    pick({ ...hsv, s: clamp((event.clientX - box.left) / box.width), v: 1 - clamp((event.clientY - box.top) / box.height) });
+  };
+  const nudge = (event) => {
+    const step = event.shiftKey ? 0.1 : 0.02;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    pick({ ...hsv, s: clamp(hsv.s + move[0]), v: clamp(hsv.v + move[1]) });
+  };
+  return /* @__PURE__ */ jsxs2("div", { className: "ae-cp", children: [
+    /* @__PURE__ */ jsxs2("div", { className: "ae-cp-head", children: [
+      /* @__PURE__ */ jsx4("span", { children: label }),
+      onRemove ? /* @__PURE__ */ jsx4("button", { "aria-label": removeLabel, className: "ae-cp-x", onClick: onRemove, title: removeLabel, type: "button", children: /* @__PURE__ */ jsx4(sdk.Codicon, { name: "trash" }) }) : null
+    ] }),
+    /* @__PURE__ */ jsx4(
+      "div",
+      {
+        "aria-label": tr("editor.pick", { label }),
+        className: "ae-cp-sv",
+        onKeyDown: nudge,
+        onPointerDown: (event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag(event);
+        },
+        onPointerMove: (event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) drag(event);
+        },
+        ref: area,
+        role: "application",
+        style: { backgroundColor: `hsl(${hsv.h} 100% 50%)` },
+        tabIndex: 0,
+        children: /* @__PURE__ */ jsx4("span", { className: "ae-cp-dot", style: { left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: value } })
+      }
+    ),
+    /* @__PURE__ */ jsx4(
+      "input",
+      {
+        "aria-label": tr("editor.hue", { label }),
+        className: "ae-cp-hue",
+        max: 359,
+        min: 0,
+        onChange: (event) => pick({ ...hsv, h: Number(event.target.value) }),
+        type: "range",
+        value: Math.round(hsv.h)
+      }
+    ),
+    /* @__PURE__ */ jsxs2("div", { className: "ae-cp-row", children: [
+      /* @__PURE__ */ jsx4("span", { className: "ae-cp-now", style: { backgroundColor: value } }),
+      /* @__PURE__ */ jsx4(
+        sdk.Input,
+        {
+          "aria-label": tr("editor.hex", { label }),
+          className: "ae-cp-hex",
+          onBlur: () => setText(value),
+          onChange: (event) => {
+            setText(event.target.value);
+            const hex = asHex(event.target.value);
+            if (hex) onChange(hex);
+          },
+          onFocus: (event) => event.target.select(),
+          spellCheck: false,
+          value: text
+        }
+      )
+    ] })
+  ] });
+}
+function ColourButton({ children, className, label, onChange, onRemove, removeLabel, value }) {
+  const tr = useT();
+  return /* @__PURE__ */ jsxs2(sdk.Popover, { children: [
+    /* @__PURE__ */ jsx4(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsx4("button", { "aria-label": tr("editor.pick", { label }), className, title: `${label} ${value}`, type: "button", children }) }),
+    /* @__PURE__ */ jsx4(
+      sdk.PopoverContent,
+      {
+        align: "start",
+        className: "ae-cp-pop",
+        onOpenAutoFocus: (event) => {
+          event.preventDefault();
+          const hex = event.target && event.target.querySelector && event.target.querySelector(".ae-cp-hex");
+          if (hex) hex.focus();
+        },
+        side: "bottom",
+        children: /* @__PURE__ */ jsx4(Panel, { label, onChange, onRemove, removeLabel, value })
+      }
+    )
+  ] });
+}
+function ColourTile({ label, onChange, value }) {
+  return /* @__PURE__ */ jsxs2(ColourButton, { className: "ae-tile", label, onChange, value, children: [
+    /* @__PURE__ */ jsx4("span", { className: "ae-tile-sw", style: { backgroundColor: value } }),
+    /* @__PURE__ */ jsx4("span", { className: "ae-tile-label", children: label })
+  ] });
+}
+function Picker({ label, value, options, onChange, className = "" }) {
+  if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
+    return /* @__PURE__ */ jsxs2(sdk.Select, { onValueChange: onChange, value: value || "__none", children: [
+      /* @__PURE__ */ jsx4(sdk.SelectTrigger, { "aria-label": label, className: `ae-select-trigger ${className}`, children: /* @__PURE__ */ jsx4(sdk.SelectValue, {}) }),
+      /* @__PURE__ */ jsx4(sdk.SelectContent, { children: options.map((o) => /* @__PURE__ */ jsx4(sdk.SelectItem, { value: o.value || "__none", children: o.label }, o.value || "__none")) })
+    ] });
+  }
+  return /* @__PURE__ */ jsx4("select", { "aria-label": label, className: `ae-select ${className}`, onChange: (event) => onChange(event.target.value), value: value || "__none", children: options.map((o) => /* @__PURE__ */ jsx4("option", { value: o.value || "__none", children: o.label }, o.value || "__none")) });
+}
+
+// desktop-src/ui/schedule.jsx
+import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
 var countChoices = (tr) => [
   { id: "2", label: tr("schedule.two") },
   { id: "3", label: tr("schedule.three") }
@@ -12072,14 +12725,47 @@ function swatch(name, list, catalog) {
   if (colors && colors.background) return `linear-gradient(90deg, ${colors.background}, ${colors.primary || colors.background})`;
   return "var(--ui-bg-quaternary)";
 }
-function Picker({ label, value, options, onChange }) {
-  if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
-    return /* @__PURE__ */ jsxs2(sdk.Select, { onValueChange: onChange, value: value || "__none", children: [
-      /* @__PURE__ */ jsx4(sdk.SelectTrigger, { "aria-label": label, className: "ae-select-trigger", children: /* @__PURE__ */ jsx4(sdk.SelectValue, {}) }),
-      /* @__PURE__ */ jsx4(sdk.SelectContent, { children: options.map((o) => /* @__PURE__ */ jsx4(sdk.SelectItem, { value: o.value || "__none", children: o.label }, o.value || "__none")) })
-    ] });
-  }
-  return /* @__PURE__ */ jsx4("select", { "aria-label": label, className: "ae-select", onChange: (event) => onChange(event.target.value), value: value || "__none", children: options.map((o) => /* @__PURE__ */ jsx4("option", { value: o.value || "__none", children: o.label }, o.value || "__none")) });
+function ThemeThumb({ name, list, catalog }) {
+  const record = name ? catalog[name] : null;
+  if (record) return /* @__PURE__ */ jsx5(ScenePreview, { className: "ae-tthumb", record });
+  const hit = name ? list.find((t2) => t2.name === name) : null;
+  const colors = hit && hit.colors || {};
+  if (!name) return /* @__PURE__ */ jsx5("span", { className: "ae-tthumb", "data-keep": "" });
+  return /* @__PURE__ */ jsxs3("span", { className: "ae-tthumb", style: { background: colors.background || swatch(name, list, catalog) }, children: [
+    /* @__PURE__ */ jsx5("i", { style: { background: colors.foreground || "currentColor" } }),
+    /* @__PURE__ */ jsx5("i", { style: { background: colors.foreground || "currentColor" } }),
+    /* @__PURE__ */ jsx5("i", { style: { background: colors.primary || "currentColor" } })
+  ] });
+}
+function ThemeGrid({ label, value, onChange, list, catalog }) {
+  const tr = useT();
+  const [open, setOpen] = useState3(false);
+  const choices2 = [{ name: "", label: tr("schedule.keep") }, ...list];
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-tpick", children: [
+    /* @__PURE__ */ jsxs3("button", { "aria-expanded": open, "aria-label": label, className: "ae-tcurrent", onClick: () => setOpen(!open), type: "button", children: [
+      /* @__PURE__ */ jsx5(ThemeThumb, { catalog, list, name: value }),
+      /* @__PURE__ */ jsx5("span", { className: "ae-tname", children: themeLabel(value, list, tr) }),
+      /* @__PURE__ */ jsx5(sdk.Codicon, { name: open ? "chevron-up" : "chevron-down" })
+    ] }),
+    open ? /* @__PURE__ */ jsx5("div", { "aria-label": label, className: "ae-tgrid", role: "radiogroup", children: choices2.map((t2) => /* @__PURE__ */ jsxs3(
+      "button",
+      {
+        "aria-checked": (value || "") === t2.name,
+        className: "ae-choice ae-tcard",
+        onClick: () => {
+          onChange(t2.name);
+          setOpen(false);
+        },
+        role: "radio",
+        type: "button",
+        children: [
+          /* @__PURE__ */ jsx5(ThemeThumb, { catalog, list, name: t2.name }),
+          /* @__PURE__ */ jsx5("span", { className: "ae-tname", children: t2.label || t2.name })
+        ]
+      },
+      t2.name || "__none"
+    )) }) : null
+  ] });
 }
 function Timeline({ schedule, list, catalog, minutes }) {
   const tr = useT();
@@ -12092,7 +12778,7 @@ function Timeline({ schedule, list, catalog, minutes }) {
     for (const [a, b] of ranges) {
       if (b <= a) continue;
       parts2.push(
-        /* @__PURE__ */ jsx4(
+        /* @__PURE__ */ jsx5(
           "div",
           {
             className: "ae-tl-part",
@@ -12104,22 +12790,23 @@ function Timeline({ schedule, list, catalog, minutes }) {
       );
     }
   }
-  return /* @__PURE__ */ jsxs2("div", { className: "ae-tl", "aria-hidden": "true", children: [
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-tl", "aria-hidden": "true", children: [
     parts2,
-    /* @__PURE__ */ jsx4("div", { className: "ae-tl-now", style: { left: `${minutes / 1440 * 100}%` } }),
-    /* @__PURE__ */ jsx4("div", { className: "ae-tl-hours", children: ["00", "06", "12", "18", "24"].map((h) => /* @__PURE__ */ jsx4("span", { children: h }, h)) })
+    /* @__PURE__ */ jsx5("div", { className: "ae-tl-now", style: { left: `${minutes / 1440 * 100}%` } }),
+    /* @__PURE__ */ jsx5("div", { className: "ae-tl-hours", children: ["00", "06", "12", "18", "24"].map((h) => /* @__PURE__ */ jsx5("span", { children: h }, h)) })
   ] });
 }
 function ScheduleSection() {
   const tr = useT();
   const settings = sdk.useValue($settings);
-  const list = sdk.useValue($themeList);
+  const listed = sdk.useValue($themeList);
+  const seen = sdk.useValue($seenColours);
+  const list = useMemo(() => listed.map((t2) => t2.colors || !seen[t2.name] ? t2 : { ...t2, colors: seen[t2.name] }), [listed, seen]);
   const catalog = sdk.useValue($catalog);
   const current = sdk.useValue($themeName);
   const schedule = cleanSchedule(settings.schedule);
   const now = scheduleNow();
   const names = (schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map((name) => partName(tr, name));
-  const themeOptions = [{ value: "", label: tr("schedule.keep") }, ...list.map((t2) => ({ value: t2.name, label: t2.label || t2.name }))];
   const system = systemZone();
   const zoneOptions = [{ value: "", label: system ? tr("schedule.computerZone", { zone: system }) : tr("schedule.computer") }, ...zones().map((z) => ({ value: z, label: z.replace(/_/g, " ") }))];
   const setSlot = (i, patch) => setSchedule({ slots: schedule.slots.map((s, j) => j === i ? { ...s, ...patch } : s) });
@@ -12138,8 +12825,8 @@ function ScheduleSection() {
     else if (wanted) status = tr("schedule.until", { part: names[now.index], name: themeLabel(wanted, list, tr), time: nextAt });
     else status = tr("schedule.keeps", { part: names[now.index], time: nextAt });
   }
-  return /* @__PURE__ */ jsxs2("div", { className: "ae-sched", children: [
-    /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsxs3("div", { className: "ae-sched", children: [
+    /* @__PURE__ */ jsx5(
       sdk.ToggleRow,
       {
         checked: schedule.on,
@@ -12148,24 +12835,24 @@ function ScheduleSection() {
         onChange: (on) => setSchedule({ on, hold: "" })
       }
     ),
-    schedule.on ? /* @__PURE__ */ jsxs2("div", { className: "ae-sched-body", children: [
-      /* @__PURE__ */ jsx4(Timeline, { catalog, list, minutes: now.minutes, schedule }),
-      /* @__PURE__ */ jsxs2("div", { className: "ae-sched-status", children: [
-        /* @__PURE__ */ jsx4("span", { children: status }),
-        now.held ? /* @__PURE__ */ jsx4(sdk.Button, { onClick: () => resumeSchedule(), size: "sm", variant: "secondary", children: tr("schedule.resumeNow") }) : null
+    schedule.on ? /* @__PURE__ */ jsxs3("div", { className: "ae-sched-body", children: [
+      /* @__PURE__ */ jsx5(Timeline, { catalog, list, minutes: now.minutes, schedule }),
+      /* @__PURE__ */ jsxs3("div", { className: "ae-sched-status", children: [
+        /* @__PURE__ */ jsx5("span", { children: status }),
+        now.held ? /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => resumeSchedule(), size: "sm", variant: "secondary", children: tr("schedule.resumeNow") }) : null
       ] }),
-      /* @__PURE__ */ jsx4(
+      /* @__PURE__ */ jsx5(
         sdk.ListRow,
         {
-          action: /* @__PURE__ */ jsx4(sdk.SegmentedControl, { onChange: setCount, options: countChoices(tr), sizing: "content", value: String(schedule.slots.length) }),
+          action: /* @__PURE__ */ jsx5(sdk.SegmentedControl, { onChange: setCount, options: countChoices(tr), sizing: "content", value: String(schedule.slots.length) }),
           description: tr("schedule.partsDesc"),
           title: tr("schedule.parts")
         }
       ),
-      schedule.slots.map((slot, i) => /* @__PURE__ */ jsxs2("div", { className: "ae-sched-slot", children: [
-        /* @__PURE__ */ jsx4("span", { className: "ae-sched-swatch", style: { background: swatch(slot.theme, list, catalog) } }),
-        /* @__PURE__ */ jsx4("span", { className: "ae-sched-name", children: names[i] }),
-        /* @__PURE__ */ jsx4(
+      schedule.slots.map((slot, i) => /* @__PURE__ */ jsxs3("div", { className: "ae-sched-slot", children: [
+        /* @__PURE__ */ jsx5("span", { className: "ae-sched-swatch", style: { background: swatch(slot.theme, list, catalog) } }),
+        /* @__PURE__ */ jsx5("span", { className: "ae-sched-name", children: names[i] }),
+        /* @__PURE__ */ jsx5(
           "input",
           {
             "aria-label": tr("schedule.startsAt", { part: names[i] }),
@@ -12175,20 +12862,21 @@ function ScheduleSection() {
             value: slot.at
           }
         ),
-        /* @__PURE__ */ jsx4(
-          Picker,
+        /* @__PURE__ */ jsx5(
+          ThemeGrid,
           {
+            catalog,
             label: tr("schedule.themeOf", { part: names[i] }),
-            onChange: (value) => setSlot(i, { theme: value === "__none" ? "" : value }),
-            options: themeOptions,
+            list,
+            onChange: (value) => setSlot(i, { theme: value }),
             value: slot.theme
           }
         )
       ] }, `${i}-${schedule.slots.length}`)),
-      /* @__PURE__ */ jsx4(
+      /* @__PURE__ */ jsx5(
         sdk.ListRow,
         {
-          action: /* @__PURE__ */ jsx4(Picker, { label: tr("schedule.zone"), onChange: (value) => setSchedule({ zone: value === "__none" ? "" : value }), options: zoneOptions, value: schedule.zone }),
+          action: /* @__PURE__ */ jsx5(Picker, { label: tr("schedule.zone"), onChange: (value) => setSchedule({ zone: value === "__none" ? "" : value }), options: zoneOptions, value: schedule.zone }),
           description: tr("schedule.zoneDesc"),
           title: tr("schedule.zone")
         }
@@ -12198,7 +12886,7 @@ function ScheduleSection() {
 }
 
 // desktop-src/ui/settings.jsx
-import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 var MOTION = ["full", "calm", "still"];
 var STRENGTH2 = ["calm", "balanced", "vivid"];
 var LIVING_CHOICES = ["off", "ambient", "reactive"];
@@ -12207,7 +12895,7 @@ var choices = (tr, group, ids) => ids.map((id) => ({ id, label: tr(`settings.${g
 function MotionControl({ compact = false }) {
   const tr = useT();
   const settings = sdk.useValue($settings);
-  return /* @__PURE__ */ jsx5(
+  return /* @__PURE__ */ jsx6(
     sdk.SegmentedControl,
     {
       onChange: (motion) => updateSettings({ motion }),
@@ -12220,7 +12908,7 @@ function MotionControl({ compact = false }) {
 function StrengthControl() {
   const tr = useT();
   const settings = sdk.useValue($settings);
-  return /* @__PURE__ */ jsx5(
+  return /* @__PURE__ */ jsx6(
     sdk.SegmentedControl,
     {
       onChange: (strength) => updateSettings({ strength }),
@@ -12236,42 +12924,42 @@ function PointerSelect() {
   const choice = pointerChoice(settings);
   const pick = (id) => updateSettings({ pointer: id !== "off", pointerSet: true, pointerMode: id === "off" ? settings.pointerMode || "auto" : id });
   if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
-    return /* @__PURE__ */ jsxs3(sdk.Select, { onValueChange: pick, value: choice, children: [
-      /* @__PURE__ */ jsx5(sdk.SelectTrigger, { "aria-label": tr("settings.pointer.title"), className: "ae-select-trigger", children: /* @__PURE__ */ jsx5(sdk.SelectValue, {}) }),
-      /* @__PURE__ */ jsx5(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5(sdk.SelectItem, { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) })
+    return /* @__PURE__ */ jsxs4(sdk.Select, { onValueChange: pick, value: choice, children: [
+      /* @__PURE__ */ jsx6(sdk.SelectTrigger, { "aria-label": tr("settings.pointer.title"), className: "ae-select-trigger", children: /* @__PURE__ */ jsx6(sdk.SelectValue, {}) }),
+      /* @__PURE__ */ jsx6(sdk.SelectContent, { children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx6(sdk.SelectItem, { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) })
     ] });
   }
-  return /* @__PURE__ */ jsx5("select", { "aria-label": tr("settings.pointer.title"), className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx5("option", { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) });
+  return /* @__PURE__ */ jsx6("select", { "aria-label": tr("settings.pointer.title"), className: "ae-select", onChange: (event) => pick(event.target.value), value: choice, children: POINTER_CHOICES.map((c) => /* @__PURE__ */ jsx6("option", { value: c.id, children: tr(`settings.pointer.${c.id}`) }, c.id)) });
 }
-var FLAKES2 = Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ jsx5("i", {}, i));
+var FLAKES2 = Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ jsx6("i", {}, i));
 function Picture({ kind, pick }) {
-  return /* @__PURE__ */ jsxs3("span", { "aria-hidden": "true", className: "ae-pic", "data-kind": kind, "data-pick": pick, children: [
-    /* @__PURE__ */ jsx5("span", { className: "ae-pic-glow" }),
-    /* @__PURE__ */ jsx5("span", { className: "ae-pic-flakes", children: FLAKES2 }),
-    /* @__PURE__ */ jsx5("span", { className: "ae-pic-veil" }),
-    /* @__PURE__ */ jsx5("span", { className: "ae-pic-ring" }),
-    /* @__PURE__ */ jsxs3("span", { className: "ae-pic-lines", children: [
-      /* @__PURE__ */ jsx5("i", {}),
-      /* @__PURE__ */ jsx5("i", {})
+  return /* @__PURE__ */ jsxs4("span", { "aria-hidden": "true", className: "ae-pic", "data-kind": kind, "data-pick": pick, children: [
+    /* @__PURE__ */ jsx6("span", { className: "ae-pic-glow" }),
+    /* @__PURE__ */ jsx6("span", { className: "ae-pic-flakes", children: FLAKES2 }),
+    /* @__PURE__ */ jsx6("span", { className: "ae-pic-veil" }),
+    /* @__PURE__ */ jsx6("span", { className: "ae-pic-ring" }),
+    /* @__PURE__ */ jsxs4("span", { className: "ae-pic-lines", children: [
+      /* @__PURE__ */ jsx6("i", {}),
+      /* @__PURE__ */ jsx6("i", {})
     ] })
   ] });
 }
 function PictureChoice({ group, ids, value, onChange, bare = false }) {
   const tr = useT();
-  return /* @__PURE__ */ jsxs3("div", { className: "ae-pick", children: [
-    /* @__PURE__ */ jsxs3("div", { children: [
-      bare ? null : /* @__PURE__ */ jsx5("div", { className: "ae-pick-title", children: tr(`settings.${group}.title`) }),
-      /* @__PURE__ */ jsx5("div", { className: "ae-pick-desc", children: tr(`settings.${group}.desc`) })
+  return /* @__PURE__ */ jsxs4("div", { className: "ae-pick", children: [
+    /* @__PURE__ */ jsxs4("div", { children: [
+      bare ? null : /* @__PURE__ */ jsx6("div", { className: "ae-pick-title", children: tr(`settings.${group}.title`) }),
+      /* @__PURE__ */ jsx6("div", { className: "ae-pick-desc", children: tr(`settings.${group}.desc`) })
     ] }),
-    /* @__PURE__ */ jsx5("div", { "aria-label": tr(`settings.${group}.title`), className: "ae-choices", role: "radiogroup", children: ids.map((id) => /* @__PURE__ */ jsxs3("button", { "aria-checked": id === value, className: "ae-choice", onClick: () => onChange(id), role: "radio", type: "button", children: [
-      /* @__PURE__ */ jsx5(Picture, { kind: group, pick: id }),
-      /* @__PURE__ */ jsx5("span", { children: tr(`settings.${group}.${id}`) })
+    /* @__PURE__ */ jsx6("div", { "aria-label": tr(`settings.${group}.title`), className: "ae-choices", role: "radiogroup", children: ids.map((id) => /* @__PURE__ */ jsxs4("button", { "aria-checked": id === value, className: "ae-choice", onClick: () => onChange(id), role: "radio", type: "button", children: [
+      /* @__PURE__ */ jsx6(Picture, { kind: group, pick: id }),
+      /* @__PURE__ */ jsx6("span", { children: tr(`settings.${group}.${id}`) })
     ] }, id)) })
   ] });
 }
 function Section({ title, children }) {
-  return /* @__PURE__ */ jsxs3("section", { className: "ae-sect", children: [
-    /* @__PURE__ */ jsx5("h3", { className: "ae-sect-title", children: title }),
+  return /* @__PURE__ */ jsxs4("section", { className: "ae-sect", children: [
+    /* @__PURE__ */ jsx6("h3", { className: "ae-sect-title", children: title }),
     children
   ] });
 }
@@ -12279,19 +12967,19 @@ function SettingsPage() {
   const tr = useT();
   const settings = sdk.useValue($settings);
   const osReduced = reducedMotion();
-  return /* @__PURE__ */ jsxs3("div", { className: "ae-settings", children: [
-    /* @__PURE__ */ jsx5(Styles, {}),
-    /* @__PURE__ */ jsx5(
+  return /* @__PURE__ */ jsxs4("div", { className: "ae-settings", children: [
+    /* @__PURE__ */ jsx6(Styles, {}),
+    /* @__PURE__ */ jsx6(
       sdk.ListRow,
       {
-        action: /* @__PURE__ */ jsx5(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", children: tr("settings.gallery.open") }),
+        action: /* @__PURE__ */ jsx6(sdk.Button, { onClick: () => sdk.host.navigate("/aether"), size: "sm", children: tr("settings.gallery.open") }),
         description: tr("settings.gallery.desc"),
         title: tr("settings.gallery.title")
       }
     ),
-    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.look"), children: [
-      /* @__PURE__ */ jsx5(PictureChoice, { group: "motion", ids: MOTION, onChange: (motion) => updateSettings({ motion }), value: settings.motion }),
-      /* @__PURE__ */ jsx5(
+    /* @__PURE__ */ jsxs4(Section, { title: tr("settings.section.look"), children: [
+      /* @__PURE__ */ jsx6(PictureChoice, { group: "motion", ids: MOTION, onChange: (motion) => updateSettings({ motion }), value: settings.motion }),
+      /* @__PURE__ */ jsx6(
         PictureChoice,
         {
           group: "strength",
@@ -12300,7 +12988,7 @@ function SettingsPage() {
           value: settings.strength || "balanced"
         }
       ),
-      /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.sidebarGlass !== false,
@@ -12309,7 +12997,7 @@ function SettingsPage() {
           onChange: (value) => updateSettings({ sidebarGlass: value })
         }
       ),
-      /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.touches !== false,
@@ -12319,18 +13007,18 @@ function SettingsPage() {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.living.title"), children: [
-      /* @__PURE__ */ jsx5(
+    /* @__PURE__ */ jsxs4(Section, { title: tr("settings.living.title"), children: [
+      /* @__PURE__ */ jsx6(
         PictureChoice,
         {
           bare: true,
           group: "living",
           ids: LIVING_CHOICES,
-          onChange: (living) => updateSettings({ living }),
+          onChange: (living) => updateSettings({ living, livingSet: true }),
           value: settings.living || "off"
         }
       ),
-      /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.seasonal !== false,
@@ -12340,11 +13028,11 @@ function SettingsPage() {
           onChange: (value) => updateSettings({ seasonal: value })
         }
       ),
-      /* @__PURE__ */ jsx5(ScheduleSection, {})
+      /* @__PURE__ */ jsx6(ScheduleSection, {})
     ] }),
-    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.speed"), children: [
-      /* @__PURE__ */ jsx5(PictureChoice, { group: "quality", ids: QUALITY2, onChange: (quality) => updateSettings({ quality }), value: settings.quality }),
-      /* @__PURE__ */ jsx5(
+    /* @__PURE__ */ jsxs4(Section, { title: tr("settings.section.speed"), children: [
+      /* @__PURE__ */ jsx6(PictureChoice, { group: "quality", ids: QUALITY2, onChange: (quality) => updateSettings({ quality }), value: settings.quality }),
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.followReducedMotion,
@@ -12353,7 +13041,7 @@ function SettingsPage() {
           onChange: (value) => updateSettings({ followReducedMotion: value })
         }
       ),
-      /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.pauseUnfocused,
@@ -12363,18 +13051,18 @@ function SettingsPage() {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs3(Section, { title: tr("settings.section.more"), children: [
-      /* @__PURE__ */ jsx5(
+    /* @__PURE__ */ jsxs4(Section, { title: tr("settings.section.more"), children: [
+      /* @__PURE__ */ jsx6(
         sdk.ListRow,
         {
-          action: /* @__PURE__ */ jsx5(PointerSelect, {}),
+          action: /* @__PURE__ */ jsx6(PointerSelect, {}),
           description: tr("settings.pointer.desc", {
             modes: POINTER_MODES.map((m) => tr("settings.pointer.mode", { name: tr(`settings.pointer.${m.id}`), note: tr(`settings.pointer.${m.id}Note`) })).join(", ")
           }),
           title: tr("settings.pointer.title")
         }
       ),
-      /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsx6(
         sdk.ToggleRow,
         {
           checked: settings.toast,
@@ -12388,48 +13076,48 @@ function SettingsPage() {
 }
 
 // desktop-src/ui/chip.jsx
-import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function ScheduleLine({ settings, onResume }) {
   const tr = useT();
   if (!settings.schedule || !settings.schedule.on) return null;
   const now = scheduleNow();
   const names = (now.schedule.slots.length === 2 ? [SLOT_NAMES[0], SLOT_NAMES[2]] : SLOT_NAMES).map((part) => tr(`parts.${part.toLowerCase()}`));
   const next = names[(now.index + 1) % names.length];
-  return /* @__PURE__ */ jsxs4("div", { className: "ae-pop-sched", children: [
-    /* @__PURE__ */ jsx6(sdk.Codicon, { name: "clock" }),
-    /* @__PURE__ */ jsx6("span", { children: now.held ? tr("chip.paused", { time: formatMinutes(now.end) }) : tr("chip.next", { part: next, time: formatMinutes(now.end) }) }),
-    now.held ? /* @__PURE__ */ jsx6(sdk.Button, { onClick: onResume, size: "sm", variant: "ghost", children: tr("common.resume") }) : null
+  return /* @__PURE__ */ jsxs5("div", { className: "ae-pop-sched", children: [
+    /* @__PURE__ */ jsx7(sdk.Codicon, { name: "clock" }),
+    /* @__PURE__ */ jsx7("span", { children: now.held ? tr("chip.paused", { time: formatMinutes(now.end) }) : tr("chip.next", { part: next, time: formatMinutes(now.end) }) }),
+    now.held ? /* @__PURE__ */ jsx7(sdk.Button, { onClick: onResume, size: "sm", variant: "ghost", children: tr("common.resume") }) : null
   ] });
 }
 function StatusChip() {
   const tr = useT();
   const active = sdk.useValue($active);
   const settings = sdk.useValue($settings);
-  const [open, setOpen] = useState2(false);
+  const [open, setOpen] = useState4(false);
   if (!active) return null;
   const run = (fn) => () => {
     setOpen(false);
     fn();
   };
-  return /* @__PURE__ */ jsxs4(sdk.Popover, { onOpenChange: setOpen, open, children: [
-    /* @__PURE__ */ jsx6(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs4("button", { "aria-label": tr("chip.aria", { name: active.label }), className: "ae-chip", type: "button", children: [
-      /* @__PURE__ */ jsx6(Styles, {}),
-      /* @__PURE__ */ jsx6("span", { className: "ae-dot", "data-on": "" }),
+  return /* @__PURE__ */ jsxs5(sdk.Popover, { onOpenChange: setOpen, open, children: [
+    /* @__PURE__ */ jsx7(sdk.PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs5("button", { "aria-label": tr("chip.aria", { name: active.label }), className: "ae-chip", type: "button", children: [
+      /* @__PURE__ */ jsx7(Styles, {}),
+      /* @__PURE__ */ jsx7("span", { className: "ae-dot", "data-on": "" }),
       active.label
     ] }) }),
-    /* @__PURE__ */ jsx6(sdk.PopoverContent, { align: "end", side: "top", children: /* @__PURE__ */ jsxs4("div", { className: "ae-pop", children: [
-      /* @__PURE__ */ jsx6("div", { className: "ae-pop-title", children: active.label }),
-      /* @__PURE__ */ jsx6("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: describe(active, tr) }),
-      /* @__PURE__ */ jsx6(MotionControl, { compact: true }),
-      /* @__PURE__ */ jsx6(StrengthControl, {}),
-      /* @__PURE__ */ jsx6(ScheduleLine, { settings, onResume: run(resumeSchedule) }),
-      /* @__PURE__ */ jsxs4("div", { style: { display: "flex", gap: 6 }, children: [
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: tr("common.customise") }),
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: tr("common.gallery") }),
-        /* @__PURE__ */ jsx6(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: tr("common.off") })
+    /* @__PURE__ */ jsx7(sdk.PopoverContent, { align: "end", side: "top", children: /* @__PURE__ */ jsxs5("div", { className: "ae-pop", children: [
+      /* @__PURE__ */ jsx7("div", { className: "ae-pop-title", children: active.label }),
+      /* @__PURE__ */ jsx7("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: describe(active, tr) }),
+      /* @__PURE__ */ jsx7(MotionControl, { compact: true }),
+      /* @__PURE__ */ jsx7(StrengthControl, {}),
+      /* @__PURE__ */ jsx7(ScheduleLine, { settings, onResume: run(resumeSchedule) }),
+      /* @__PURE__ */ jsxs5("div", { style: { display: "flex", gap: 6 }, children: [
+        /* @__PURE__ */ jsx7(sdk.Button, { onClick: run(() => openEditor(active.slug)), size: "sm", variant: "secondary", children: tr("common.customise") }),
+        /* @__PURE__ */ jsx7(sdk.Button, { onClick: run(() => sdk.host.navigate("/aether")), size: "sm", variant: "secondary", children: tr("common.gallery") }),
+        /* @__PURE__ */ jsx7(sdk.Button, { onClick: run(() => turnOff()), size: "sm", variant: "ghost", children: tr("common.off") })
       ] }),
-      /* @__PURE__ */ jsxs4(sdk.Button, { className: "ae-pop-settings", onClick: run(openSettings), size: "sm", variant: "ghost", children: [
-        /* @__PURE__ */ jsx6(sdk.Codicon, { name: "settings-gear" }),
+      /* @__PURE__ */ jsxs5(sdk.Button, { className: "ae-pop-settings", onClick: run(openSettings), size: "sm", variant: "ghost", children: [
+        /* @__PURE__ */ jsx7(sdk.Codicon, { name: "settings-gear" }),
         " ",
         tr("chip.allSettings")
       ] })
@@ -12438,7 +13126,7 @@ function StatusChip() {
 }
 
 // desktop-src/ui/editor.jsx
-import { useEffect as useEffect2, useMemo, useRef as useRef2, useState as useState3 } from "react";
+import { useEffect as useEffect3, useMemo as useMemo2, useRef as useRef3, useState as useState5 } from "react";
 
 // desktop-src/harmony.js
 var HARMONIES = [
@@ -12568,8 +13256,7 @@ function randomHarmony(current, rng = Math.random) {
 }
 
 // desktop-src/ui/editor.jsx
-import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
-var HEX = /^#[0-9a-f]{6}$/;
+import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 var MAX_STOPS = 5;
 var MIN_STOPS = 2;
 var PICKER_ORDER = ["none", "dither", "halftone", "ascii", "braille", "pixel", "crt", "scanlines", "glitch", "grain"];
@@ -12590,125 +13277,103 @@ function autoLabel(record, coloursChanged, finishChanged, style, tr) {
   if (finishChanged && !coloursChanged) return tr("editor.withFinish", { name: record.label, finish: tr(`editor.finishWords.${style}`) });
   return tr("editor.custom", { name: record.label });
 }
-function asHex(text) {
-  const raw = String(text || "").trim().toLowerCase();
-  const hex = raw.startsWith("#") ? raw : `#${raw}`;
-  return HEX.test(hex) ? hex : null;
-}
-function Swatch({ disabled, label, onChange, onRemove, value }) {
-  const tr = useT();
-  const [text, setText] = useState3(value);
-  useEffect2(() => setText(value), [value]);
-  return /* @__PURE__ */ jsxs5("div", { className: "ae-sw", children: [
-    /* @__PURE__ */ jsx7(
-      "input",
-      {
-        "aria-label": tr("editor.pick", { label }),
-        className: "ae-sw-pick",
-        disabled,
-        onChange: (event) => onChange(event.target.value.toLowerCase()),
-        type: "color",
-        value
-      }
-    ),
-    /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: label }),
-    /* @__PURE__ */ jsx7(
-      sdk.Input,
-      {
-        "aria-label": tr("editor.hex", { label }),
-        className: "ae-sw-hex",
-        disabled,
-        onBlur: () => setText(value),
-        onChange: (event) => {
-          setText(event.target.value);
-          const hex = asHex(event.target.value);
-          if (hex) onChange(hex);
-        },
-        spellCheck: false,
-        value: text
-      }
-    ),
-    onRemove ? /* @__PURE__ */ jsx7("button", { "aria-label": tr("editor.remove", { label }), className: "ae-sw-x", disabled, onClick: onRemove, type: "button", children: /* @__PURE__ */ jsx7(sdk.Codicon, { name: "close" }) }) : null
-  ] });
-}
-function FinishPicker({ disabled, finish, onChange, start }) {
+function Finish({ finish, onChange, start }) {
   const tr = useT();
   const pick = (style) => {
     if (style === finish.style) return;
     if (style === start.style) onChange(start);
     else onChange({ style, pixel: (FINISH_BY_STYLE[style] || {}).pixel || 2, pattern: "bayer4" });
   };
-  return /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled, children: [
-    /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.finish") }),
-    /* @__PURE__ */ jsx7("div", { "aria-label": tr("editor.finish"), className: "ae-fin", role: "group", children: PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => /* @__PURE__ */ jsx7(
-      "button",
-      {
-        "aria-pressed": finish.style === style,
-        className: "ae-fin-opt",
-        disabled,
-        onClick: () => pick(style),
-        title: tr(`editor.finishNotes.${style}`),
-        type: "button",
-        children: tr(`editor.finishes.${style}`)
-      },
-      style
-    )) }),
-    SIZED.has(finish.style) ? /* @__PURE__ */ jsxs5("label", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: tr("editor.size") }),
-      /* @__PURE__ */ jsx7(
-        "input",
+  const styles = PICKER_ORDER.filter((style) => FINISH_BY_STYLE[style]).map((style) => ({ value: style, label: tr(`editor.finishes.${style}`) }));
+  return /* @__PURE__ */ jsxs6("section", { className: "ae-ed-sec", children: [
+    /* @__PURE__ */ jsx8("div", { className: "ae-ed-head", children: /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.finish") }) }),
+    /* @__PURE__ */ jsxs6("div", { className: "ae-ed-finish", children: [
+      /* @__PURE__ */ jsx8(Picker, { className: "ae-ed-style", label: tr("editor.finish"), onChange: pick, options: styles, value: finish.style }),
+      SIZED.has(finish.style) ? /* @__PURE__ */ jsxs6("label", { className: "ae-ed-size", children: [
+        /* @__PURE__ */ jsx8("span", { children: tr("editor.size") }),
+        /* @__PURE__ */ jsx8(
+          "input",
+          {
+            "aria-label": tr("editor.finishSize"),
+            className: "ae-fin-range",
+            max: 24,
+            min: 1,
+            onChange: (event) => onChange({ ...finish, pixel: Number(event.target.value) }),
+            step: 1,
+            type: "range",
+            value: finish.pixel
+          }
+        ),
+        /* @__PURE__ */ jsxs6("span", { className: "ae-fin-val", children: [
+          finish.pixel,
+          "px"
+        ] })
+      ] }) : null,
+      finish.style === "dither" ? /* @__PURE__ */ jsx8(
+        Picker,
         {
-          "aria-label": tr("editor.finishSize"),
-          className: "ae-fin-range",
-          disabled,
-          max: 24,
-          min: 1,
-          onChange: (event) => onChange({ ...finish, pixel: Number(event.target.value) }),
-          step: 1,
-          type: "range",
-          value: finish.pixel
+          className: "ae-ed-pattern",
+          label: tr("editor.ditherPattern"),
+          onChange: (id) => onChange({ ...finish, pattern: id }),
+          options: PATTERNS.map((id) => ({ value: id, label: tr(`editor.patterns.${id}`) })),
+          value: finish.pattern
         }
-      ),
-      /* @__PURE__ */ jsxs5("span", { className: "ae-fin-val", children: [
-        finish.pixel,
-        "px"
-      ] })
-    ] }) : null,
-    finish.style === "dither" ? /* @__PURE__ */ jsxs5("div", { className: "ae-fin-row", children: [
-      /* @__PURE__ */ jsx7("span", { className: "ae-sw-label", children: tr("editor.pattern") }),
-      /* @__PURE__ */ jsx7("div", { "aria-label": tr("editor.ditherPattern"), className: "ae-fin", role: "group", children: PATTERNS.map((id) => /* @__PURE__ */ jsx7(
-        "button",
+      ) : null
+    ] }),
+    /* @__PURE__ */ jsx8("div", { className: "ae-ed-hint", children: tr(`editor.finishNotes.${finish.style}`) })
+  ] });
+}
+function SwitchRow({ checked, label, onChange, title }) {
+  return /* @__PURE__ */ jsxs6("label", { className: "ae-ed-switch", title, children: [
+    /* @__PURE__ */ jsx8("span", { children: label }),
+    sdk.Switch ? /* @__PURE__ */ jsx8(sdk.Switch, { checked, onCheckedChange: onChange, size: "xs" }) : /* @__PURE__ */ jsx8("input", { checked, onChange: (event) => onChange(event.target.checked), type: "checkbox" })
+  ] });
+}
+function Extras({ base }) {
+  const tr = useT();
+  const settings = sdk.useValue($settings);
+  const own = settings.perTheme && settings.perTheme[base.slug] || {};
+  const set = (patch) => updateThemeSettings(base.slug, patch);
+  const weathers = allowedWeather(base.scene);
+  const snowy = Boolean(base.scene.touches) || weathers.includes("snow");
+  return /* @__PURE__ */ jsxs6("section", { className: "ae-ed-sec", children: [
+    /* @__PURE__ */ jsxs6("div", { className: "ae-ed-head", children: [
+      /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.extras") }),
+      /* @__PURE__ */ jsx8("span", { className: "ae-ed-hint", children: tr("editor.extrasNote") })
+    ] }),
+    /* @__PURE__ */ jsxs6("div", { className: "ae-ed-switches", children: [
+      snowy ? /* @__PURE__ */ jsx8(SwitchRow, { checked: own.touches !== false, label: tr("editor.extraSnow"), onChange: (value) => set({ touches: value }) }) : null,
+      weathers.length > 1 ? /* @__PURE__ */ jsx8(SwitchRow, { checked: own.weather !== false, label: tr("editor.extraWeather"), onChange: (value) => set({ weather: value }) }) : null,
+      /* @__PURE__ */ jsx8(
+        SwitchRow,
         {
-          "aria-pressed": finish.pattern === id,
-          className: "ae-fin-opt",
-          disabled,
-          onClick: () => onChange({ ...finish, pattern: id }),
-          type: "button",
-          children: tr(`editor.patterns.${id}`)
-        },
-        id
-      )) })
-    ] }) : null
+          checked: own.reactions !== false,
+          label: tr("editor.extraReactions"),
+          onChange: (value) => set({ reactions: value }),
+          title: tr("editor.extraReactionsNote")
+        }
+      )
+    ] })
   ] });
 }
 function Editor({ base }) {
   const tr = useT();
   const agent = sdk.useValue($agentHalf);
-  const start = useMemo(() => startingColours(base), [base]);
-  const startFinish = useMemo(() => startingFinish(base), [base]);
-  const [colours, setColours] = useState3(start);
-  const [finish, setFinish] = useState3(startFinish);
-  const [textChosen, setTextChosen] = useState3(false);
-  const [label, setLabel] = useState3(null);
-  const [harmony, setHarmony] = useState3("");
-  const [result, setResult] = useState3(null);
-  const [status, setStatus] = useState3("checking");
-  const [error, setError] = useState3("");
-  const ticket = useRef2(0);
+  const start = useMemo2(() => startingColours(base), [base]);
+  const startFinish = useMemo2(() => startingFinish(base), [base]);
+  const [colours, setColours] = useState5(start);
+  const [finish, setFinish] = useState5(startFinish);
+  const [textChosen, setTextChosen] = useState5(false);
+  const [label, setLabel] = useState5(null);
+  const [harmony, setHarmony] = useState5("");
+  const [result, setResult] = useState5(null);
+  const [status, setStatus] = useState5("checking");
+  const [error, setError] = useState5("");
+  const ticket = useRef3(0);
   const coloursChanged = textChosen || JSON.stringify(colours) !== JSON.stringify(start);
   const finishChanged = !sameFinish(finish, startFinish);
   const name = label ?? autoLabel(base, coloursChanged, finishChanged, finish.style, tr);
-  const params = useMemo(() => {
+  const params = useMemo2(() => {
     const out = { base: base.slug, background: colours.background, accent: colours.accent, scene_colors: colours.stops };
     if (name.trim()) out.label = name.trim();
     if (textChosen) out.foreground = colours.foreground;
@@ -12716,8 +13381,8 @@ function Editor({ base }) {
     return out;
   }, [base, colours, name, textChosen, finish, finishChanged]);
   const key = JSON.stringify(params);
-  const readOnly = status === "unavailable" || agent === false;
-  useEffect2(() => {
+  const offline = status === "unavailable" || agent === false;
+  useEffect3(() => {
     if (agent === false) {
       setStatus("unavailable");
       return void 0;
@@ -12742,7 +13407,7 @@ function Editor({ base }) {
     }, 220);
   }, [agent, key]);
   const fresh = result && result.key === key ? result.record : null;
-  const draft = useMemo(() => {
+  const draft = useMemo2(() => {
     if (fresh) return fresh;
     const known = result && result.record || base;
     const colors = { ...known.theme.colors, background: colours.background, primary: colours.accent };
@@ -12791,99 +13456,105 @@ function Editor({ base }) {
   const notes = fresh && result.notes || [];
   const changed = coloursChanged || finishChanged || label !== null;
   const updating = Boolean(fresh && result.replaces);
-  const banner = readOnly ? tr("editor.needsAgent") : null;
-  return /* @__PURE__ */ jsxs5(sdk.DialogContent, { banner, bannerTone: "warn", fitContent: true, children: [
-    /* @__PURE__ */ jsx7(Styles, {}),
-    /* @__PURE__ */ jsxs5(sdk.DialogHeader, { children: [
-      /* @__PURE__ */ jsx7(sdk.DialogTitle, { children: tr("editor.title", { name: base.label }) }),
-      /* @__PURE__ */ jsx7(sdk.DialogDescription, { children: tr("editor.desc") })
-    ] }),
-    /* @__PURE__ */ jsxs5("div", { className: "ae-ed", children: [
-      /* @__PURE__ */ jsxs5("div", { className: "ae-ed-side", children: [
-        /* @__PURE__ */ jsx7(ScenePreview, { animate: !readOnly, record: draft }),
-        /* @__PURE__ */ jsx7(FinishPicker, { disabled: readOnly, finish, onChange: setFinish, start: startFinish }),
-        /* @__PURE__ */ jsxs5("div", { "aria-live": "polite", className: "ae-ed-notes", children: [
-          harmony ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: harmony }) : null,
-          status === "error" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "ok", children: tr("editor.readable") }) : status === "checking" && !readOnly ? /* @__PURE__ */ jsx7("div", { className: "ae-ed-note", "data-tone": "quiet", children: tr("editor.checking") }) : null
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxs5("div", { className: "ae-ed-fields", children: [
-        /* @__PURE__ */ jsxs5("label", { className: "ae-ed-name", children: [
-          /* @__PURE__ */ jsx7("span", { className: "ae-ed-legend", children: tr("editor.name") }),
-          /* @__PURE__ */ jsx7(sdk.Input, { disabled: readOnly, maxLength: 40, onChange: (event) => setLabel(event.target.value), value: name })
+  const banner = offline ? tr("editor.needsAgent") : null;
+  return /* @__PURE__ */ jsxs6(
+    sdk.DialogContent,
+    {
+      banner,
+      bannerTone: "warn",
+      className: "ae-ed-dialog",
+      fitContent: true,
+      onOpenAutoFocus: (event) => event.preventDefault(),
+      children: [
+        /* @__PURE__ */ jsx8(Styles, {}),
+        /* @__PURE__ */ jsxs6(sdk.DialogHeader, { children: [
+          /* @__PURE__ */ jsx8(sdk.DialogTitle, { children: tr("editor.title", { name: base.label }) }),
+          /* @__PURE__ */ jsx8(sdk.DialogDescription, { children: tr("editor.desc") })
         ] }),
-        /* @__PURE__ */ jsxs5(
-          sdk.Button,
-          {
-            className: "ae-ed-roll",
-            disabled: readOnly,
-            onClick: randomize,
-            size: "sm",
-            title: tr("editor.rollTitle", { name: base.label }),
-            variant: "secondary",
-            children: [
-              /* @__PURE__ */ jsx7(sdk.Codicon, { name: "sparkle" }),
-              " ",
-              tr("editor.roll")
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.theme") }),
-          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: tr("editor.background"), onChange: (hex) => set({ background: hex }), value: colours.background }),
-          /* @__PURE__ */ jsx7(Swatch, { disabled: readOnly, label: tr("editor.accent"), onChange: (hex) => set({ accent: hex }), value: colours.accent }),
-          /* @__PURE__ */ jsx7(
-            Swatch,
-            {
-              disabled: readOnly,
-              label: tr(textChosen ? "editor.text" : "editor.textAuto"),
-              onChange: (hex) => {
-                setTextChosen(true);
-                set({ foreground: hex });
-              },
-              value: fresh && fresh.theme.colors.foreground || colours.foreground
-            }
-          )
+        /* @__PURE__ */ jsxs6("div", { className: "ae-ed", children: [
+          /* @__PURE__ */ jsxs6("div", { className: "ae-ed-side", children: [
+            /* @__PURE__ */ jsx8(ScenePreview, { animate: true, record: draft }),
+            /* @__PURE__ */ jsxs6("div", { "aria-live": "polite", className: "ae-ed-notes", children: [
+              harmony ? /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", "data-tone": "quiet", children: harmony }) : null,
+              status === "error" ? /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", "data-tone": "error", role: "alert", children: error }) : notes.length ? notes.map((note) => /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", title: note, children: note }, note)) : status === "ready" ? /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", "data-tone": "ok", children: tr("editor.readable") }) : status === "checking" && !offline ? /* @__PURE__ */ jsx8("div", { className: "ae-ed-note", "data-tone": "quiet", children: tr("editor.checking") }) : null
+            ] }),
+            /* @__PURE__ */ jsx8(Extras, { base })
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: "ae-ed-fields", children: [
+            /* @__PURE__ */ jsxs6("label", { className: "ae-ed-name", children: [
+              /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.name") }),
+              /* @__PURE__ */ jsx8(sdk.Input, { maxLength: 40, onChange: (event) => setLabel(event.target.value), value: name })
+            ] }),
+            /* @__PURE__ */ jsxs6("section", { className: "ae-ed-sec", children: [
+              /* @__PURE__ */ jsxs6("div", { className: "ae-ed-head", children: [
+                /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.theme") }),
+                /* @__PURE__ */ jsxs6(sdk.Button, { className: "ae-ed-roll", onClick: randomize, size: "xs", title: tr("editor.rollTitle", { name: base.label }), variant: "ghost", children: [
+                  /* @__PURE__ */ jsx8(sdk.Codicon, { name: "sparkle" }),
+                  " ",
+                  tr("editor.roll")
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxs6("div", { className: "ae-tiles", children: [
+                /* @__PURE__ */ jsx8(ColourTile, { label: tr("editor.background"), onChange: (hex) => set({ background: hex }), value: colours.background }),
+                /* @__PURE__ */ jsx8(ColourTile, { label: tr("editor.accent"), onChange: (hex) => set({ accent: hex }), value: colours.accent }),
+                /* @__PURE__ */ jsx8(
+                  ColourTile,
+                  {
+                    label: tr(textChosen ? "editor.text" : "editor.textAuto"),
+                    onChange: (hex) => {
+                      setTextChosen(true);
+                      set({ foreground: hex });
+                    },
+                    value: fresh && fresh.theme.colors.foreground || colours.foreground
+                  }
+                )
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs6("section", { className: "ae-ed-sec", children: [
+              /* @__PURE__ */ jsx8("div", { className: "ae-ed-head", children: /* @__PURE__ */ jsx8("span", { className: "ae-ed-legend", children: tr("editor.scene") }) }),
+              /* @__PURE__ */ jsxs6("div", { className: "ae-strip-row", children: [
+                /* @__PURE__ */ jsx8("div", { className: "ae-strip", children: colours.stops.map((stop, i) => {
+                  const stopLabel = tr("editor.sceneColour", { n: i + 1 });
+                  return /* @__PURE__ */ jsx8(
+                    ColourButton,
+                    {
+                      className: "ae-strip-seg",
+                      label: stopLabel,
+                      onChange: (hex) => setStop(i, hex),
+                      onRemove: colours.stops.length > MIN_STOPS ? () => removeStop(i) : null,
+                      removeLabel: tr("editor.remove", { label: stopLabel }),
+                      value: stop,
+                      children: /* @__PURE__ */ jsx8("span", { style: { backgroundColor: stop } })
+                    },
+                    i
+                  );
+                }) }),
+                colours.stops.length < MAX_STOPS ? /* @__PURE__ */ jsx8("button", { "aria-label": tr("editor.addScene"), className: "ae-strip-add", onClick: addStop, title: tr("editor.addScene"), type: "button", children: /* @__PURE__ */ jsx8(sdk.Codicon, { name: "add" }) }) : null
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx8(Finish, { finish, onChange: setFinish, start: startFinish })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxs5("fieldset", { className: "ae-ed-group", disabled: readOnly, children: [
-          /* @__PURE__ */ jsx7("legend", { className: "ae-ed-legend", children: tr("editor.scene") }),
-          colours.stops.map((stop, i) => /* @__PURE__ */ jsx7(
-            Swatch,
-            {
-              disabled: readOnly,
-              label: tr("editor.sceneColour", { n: i + 1 }),
-              onChange: (hex) => setStop(i, hex),
-              onRemove: colours.stops.length > MIN_STOPS ? () => removeStop(i) : null,
-              value: stop
-            },
-            i
-          )),
-          colours.stops.length < MAX_STOPS ? /* @__PURE__ */ jsxs5(sdk.Button, { disabled: readOnly, onClick: addStop, size: "sm", variant: "ghost", children: [
-            /* @__PURE__ */ jsx7(sdk.Codicon, { name: "add" }),
-            " ",
-            tr("editor.addScene")
-          ] }) : null
+        /* @__PURE__ */ jsxs6(sdk.DialogFooter, { className: "ae-ed-foot", children: [
+          /* @__PURE__ */ jsx8(sdk.Button, { disabled: !changed, onClick: reset, variant: "ghost", children: tr("editor.reset") }),
+          /* @__PURE__ */ jsx8(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: tr("common.cancel") }),
+          /* @__PURE__ */ jsx8(sdk.Button, { disabled: offline || status === "saving" || status === "error", onClick: save, children: tr(status === "saving" ? "editor.saving" : updating ? "editor.update" : "editor.save") })
         ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxs5(sdk.DialogFooter, { children: [
-      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || !changed, onClick: reset, variant: "ghost", children: tr("editor.reset") }),
-      /* @__PURE__ */ jsx7(sdk.Button, { onClick: () => closeEditor(), variant: "secondary", children: tr("common.cancel") }),
-      /* @__PURE__ */ jsx7(sdk.Button, { disabled: readOnly || status === "saving" || status === "error", onClick: save, children: tr(status === "saving" ? "editor.saving" : updating ? "editor.update" : "editor.save") })
-    ] })
-  ] });
+      ]
+    }
+  );
 }
 function EditorHost() {
   const slug = sdk.useValue($editing);
   const catalog = sdk.useValue($catalog);
   const base = slug ? catalog[slug] : null;
   if (!sdk.Dialog || !sdk.DialogContent) return null;
-  return /* @__PURE__ */ jsx7(sdk.Dialog, { onOpenChange: (open) => open ? null : closeEditor(), open: Boolean(base), children: base ? /* @__PURE__ */ jsx7(Editor, { base }, base.slug) : null });
+  return /* @__PURE__ */ jsx8(sdk.Dialog, { onOpenChange: (open) => open ? null : closeEditor(), open: Boolean(base), children: base ? /* @__PURE__ */ jsx8(Editor, { base }, base.slug) : null });
 }
 
 // desktop-src/ui/ledge.jsx
-import { useEffect as useEffect3, useRef as useRef3 } from "react";
-import { jsx as jsx8 } from "react/jsx-runtime";
+import { useEffect as useEffect4, useRef as useRef4 } from "react";
+import { jsx as jsx9 } from "react/jsx-runtime";
 var STYLE = { position: "absolute", left: 0, right: 0, top: 0, height: 0, borderRadius: "inherit", pointerEvents: "none", visibility: "hidden" };
 var count = 0;
 function useSession() {
@@ -12891,19 +13562,19 @@ function useSession() {
   return scope && (scope.sessionId || scope.storedSessionId) || null;
 }
 function ComposerLedge() {
-  const ref = useRef3(null);
+  const ref = useRef4(null);
   const session = useSession();
-  useEffect3(() => {
+  useEffect4(() => {
     const key = `ledge-${++count}`;
     if (ref.current) surface.addLedge(key, ref.current, session);
     return () => surface.removeLedge(key);
   }, [session]);
-  return /* @__PURE__ */ jsx8("span", { "aria-hidden": "true", "data-aether-ledge": "", ref, style: STYLE });
+  return /* @__PURE__ */ jsx9("span", { "aria-hidden": "true", "data-aether-ledge": "", ref, style: STYLE });
 }
 
 // desktop-src/ui/gallery.jsx
-import { useMemo as useMemo2, useState as useState4 } from "react";
-import { jsx as jsx9, jsxs as jsxs6 } from "react/jsx-runtime";
+import { useMemo as useMemo3, useState as useState6 } from "react";
+import { jsx as jsx10, jsxs as jsxs7 } from "react/jsx-runtime";
 var WINTER = PRESETS.filter((record) => record.collection === "winter");
 var YEAR_ROUND = PRESETS.filter((record) => record.collection !== "winter");
 var IDEAS = ["sunset", "terminal", "space", "gold", "tokyo", "forest"];
@@ -12928,9 +13599,9 @@ function askHermes(text) {
 }
 function ThemeCard({ record, active, onDelete }) {
   const tr = useT();
-  const [hover, setHover] = useState4(false);
+  const [hover, setHover] = useState6(false);
   const scene = record.scene;
-  return /* @__PURE__ */ jsxs6(
+  return /* @__PURE__ */ jsxs7(
     "div",
     {
       className: "ae-cardwrap",
@@ -12939,7 +13610,7 @@ function ThemeCard({ record, active, onDelete }) {
       onMouseEnter: () => setHover(true),
       onMouseLeave: () => setHover(false),
       children: [
-        /* @__PURE__ */ jsxs6(
+        /* @__PURE__ */ jsxs7(
           "button",
           {
             "aria-pressed": active,
@@ -12949,25 +13620,25 @@ function ThemeCard({ record, active, onDelete }) {
             title: tr("gallery.applyTitle", { name: record.label }),
             type: "button",
             children: [
-              /* @__PURE__ */ jsx9(ScenePreview, { animate: hover || active, record }),
-              /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
-                /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
-                  sdk.DecodeText ? /* @__PURE__ */ jsx9(sdk.DecodeText, { active: hover, text: record.label }, hover ? "on" : "off") : /* @__PURE__ */ jsx9("span", { children: record.label }),
-                  active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: tr("common.on") }) : null
+              /* @__PURE__ */ jsx10(ScenePreview, { animate: hover || active, record }),
+              /* @__PURE__ */ jsxs7("div", { className: "ae-card-body", children: [
+                /* @__PURE__ */ jsxs7("div", { className: "ae-card-title", children: [
+                  sdk.DecodeText ? /* @__PURE__ */ jsx10(sdk.DecodeText, { active: hover, text: record.label }, hover ? "on" : "off") : /* @__PURE__ */ jsx10("span", { children: record.label }),
+                  active ? /* @__PURE__ */ jsx10("span", { className: "ae-on", children: tr("common.on") }) : null
                 ] }),
-                /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: describe(record, tr) }),
-                /* @__PURE__ */ jsxs6("div", { className: "ae-tags", children: [
-                  /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.engine }),
-                  scene.finish.style !== "none" ? /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: scene.finish.style }) : null,
-                  /* @__PURE__ */ jsx9("span", { className: "ae-tag", children: record.appearance })
+                /* @__PURE__ */ jsx10("div", { className: "ae-card-desc", children: describe(record, tr) }),
+                /* @__PURE__ */ jsxs7("div", { className: "ae-tags", children: [
+                  /* @__PURE__ */ jsx10("span", { className: "ae-tag", children: scene.engine }),
+                  scene.finish.style !== "none" ? /* @__PURE__ */ jsx10("span", { className: "ae-tag", children: scene.finish.style }) : null,
+                  /* @__PURE__ */ jsx10("span", { className: "ae-tag", children: record.appearance })
                 ] })
               ] })
             ]
           }
         ),
-        /* @__PURE__ */ jsxs6("div", { className: "ae-card-actions", children: [
-          /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.customiseAria", { name: record.label }), className: "ae-act", onClick: () => openEditor(record.slug), title: tr("gallery.customiseTitle"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" }) }),
-          onDelete ? /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.deleteAria", { name: record.label }), className: "ae-act", onClick: () => onDelete(record), title: tr("common.delete"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
+        /* @__PURE__ */ jsxs7("div", { className: "ae-card-actions", children: [
+          /* @__PURE__ */ jsx10("button", { "aria-label": tr("gallery.customiseAria", { name: record.label }), className: "ae-act", onClick: () => openEditor(record.slug), title: tr("gallery.customiseTitle"), type: "button", children: /* @__PURE__ */ jsx10(sdk.Codicon, { name: "symbol-color" }) }),
+          onDelete ? /* @__PURE__ */ jsx10("button", { "aria-label": tr("gallery.deleteAria", { name: record.label }), className: "ae-act", onClick: () => onDelete(record), title: tr("common.delete"), type: "button", children: /* @__PURE__ */ jsx10(sdk.Codicon, { name: "close" }) }) : null
         ] })
       ]
     }
@@ -12977,8 +13648,8 @@ function CommunityCard({ entry, active, current }) {
   const tr = useT();
   const { name, label, description, plugin: plugin2, hex, mine } = entry;
   const by = plugin2.author || plugin2.name;
-  return /* @__PURE__ */ jsxs6("div", { className: "ae-cardwrap", children: [
-    /* @__PURE__ */ jsxs6(
+  return /* @__PURE__ */ jsxs7("div", { className: "ae-cardwrap", children: [
+    /* @__PURE__ */ jsxs7(
       "button",
       {
         "aria-pressed": active,
@@ -12988,26 +13659,26 @@ function CommunityCard({ entry, active, current }) {
         title: tr("gallery.switchTo", { name: label }),
         type: "button",
         children: [
-          /* @__PURE__ */ jsxs6("div", { className: "ae-shot", children: [
-            plugin2.image ? /* @__PURE__ */ jsx9("img", { alt: "", draggable: false, src: plugin2.image }) : /* @__PURE__ */ jsx9("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
-            hex ? /* @__PURE__ */ jsxs6("span", { className: "ae-shot-accent", children: [
-              /* @__PURE__ */ jsx9("span", { className: "ae-shot-dot", style: { background: hex } }),
+          /* @__PURE__ */ jsxs7("div", { className: "ae-shot", children: [
+            plugin2.image ? /* @__PURE__ */ jsx10("img", { alt: "", draggable: false, src: plugin2.image }) : /* @__PURE__ */ jsx10("span", { className: "ae-shot-mark", children: label.slice(0, 1) }),
+            hex ? /* @__PURE__ */ jsxs7("span", { className: "ae-shot-accent", children: [
+              /* @__PURE__ */ jsx10("span", { className: "ae-shot-dot", style: { background: hex } }),
               tr("gallery.yourAccent")
             ] }) : null
           ] }),
-          /* @__PURE__ */ jsxs6("div", { className: "ae-card-body", children: [
-            /* @__PURE__ */ jsxs6("div", { className: "ae-card-title", children: [
-              /* @__PURE__ */ jsx9("span", { children: label }),
-              active ? /* @__PURE__ */ jsx9("span", { className: "ae-on", children: tr("common.on") }) : null
+          /* @__PURE__ */ jsxs7("div", { className: "ae-card-body", children: [
+            /* @__PURE__ */ jsxs7("div", { className: "ae-card-title", children: [
+              /* @__PURE__ */ jsx10("span", { children: label }),
+              active ? /* @__PURE__ */ jsx10("span", { className: "ae-on", children: tr("common.on") }) : null
             ] }),
-            /* @__PURE__ */ jsx9("div", { className: "ae-card-by", children: tr(hex ? mine ? "gallery.byRecolouredYou" : "gallery.byRecoloured" : "gallery.by", { name: by }) }),
-            /* @__PURE__ */ jsx9("div", { className: "ae-card-desc", children: description })
+            /* @__PURE__ */ jsx10("div", { className: "ae-card-by", children: tr(hex ? mine ? "gallery.byRecolouredYou" : "gallery.byRecoloured" : "gallery.by", { name: by }) }),
+            /* @__PURE__ */ jsx10("div", { className: "ae-card-desc", children: description })
           ] })
         ]
       }
     ),
-    /* @__PURE__ */ jsxs6("div", { className: "ae-card-actions", children: [
-      /* @__PURE__ */ jsx9(
+    /* @__PURE__ */ jsxs7("div", { className: "ae-card-actions", children: [
+      /* @__PURE__ */ jsx10(
         "button",
         {
           "aria-label": tr("gallery.recolourAria", { name: label }),
@@ -13015,10 +13686,10 @@ function CommunityCard({ entry, active, current }) {
           onClick: () => openRecolour(entry.base || name, hex || null),
           title: tr("gallery.recolourTitle"),
           type: "button",
-          children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "symbol-color" })
+          children: /* @__PURE__ */ jsx10(sdk.Codicon, { name: "symbol-color" })
         }
       ),
-      plugin2.repo ? /* @__PURE__ */ jsx9(
+      plugin2.repo ? /* @__PURE__ */ jsx10(
         "button",
         {
           "aria-label": tr("gallery.pageAria", { by, plugin: plugin2.name }),
@@ -13026,23 +13697,23 @@ function CommunityCard({ entry, active, current }) {
           onClick: () => openCreator(plugin2.repo),
           title: tr("gallery.pageTitle", { by }),
           type: "button",
-          children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "link-external" })
+          children: /* @__PURE__ */ jsx10(sdk.Codicon, { name: "link-external" })
         }
       ) : null,
-      mine ? /* @__PURE__ */ jsx9("button", { "aria-label": tr("gallery.deleteAria", { name: label }), className: "ae-act", onClick: () => deleteRecolour(name, current), title: tr("gallery.deleteRecolour"), type: "button", children: /* @__PURE__ */ jsx9(sdk.Codicon, { name: "close" }) }) : null
+      mine ? /* @__PURE__ */ jsx10("button", { "aria-label": tr("gallery.deleteAria", { name: label }), className: "ae-act", onClick: () => deleteRecolour(name, current), title: tr("gallery.deleteRecolour"), type: "button", children: /* @__PURE__ */ jsx10(sdk.Codicon, { name: "close" }) }) : null
     ] })
   ] });
 }
 function Ask() {
   const tr = useT();
-  const [text, setText] = useState4("");
+  const [text, setText] = useState6("");
   const agent = sdk.useValue($agentHalf);
   const submit = (value) => {
     if (askHermes(value)) setText("");
   };
-  return /* @__PURE__ */ jsxs6("div", { className: "ae-ask", children: [
-    /* @__PURE__ */ jsxs6("div", { className: "ae-ask-row", children: [
-      /* @__PURE__ */ jsx9(
+  return /* @__PURE__ */ jsxs7("div", { className: "ae-ask", children: [
+    /* @__PURE__ */ jsxs7("div", { className: "ae-ask-row", children: [
+      /* @__PURE__ */ jsx10(
         sdk.Textarea,
         {
           "aria-label": tr("gallery.describe"),
@@ -13058,10 +13729,10 @@ function Ask() {
           value: text
         }
       ),
-      /* @__PURE__ */ jsx9(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: tr("gallery.make") })
+      /* @__PURE__ */ jsx10(sdk.Button, { disabled: !text.trim(), onClick: () => submit(text), children: tr("gallery.make") })
     ] }),
-    /* @__PURE__ */ jsx9("div", { className: "ae-ideas", children: IDEAS.map((id) => tr(`gallery.ideas.${id}`)).map((idea) => /* @__PURE__ */ jsx9("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
-    agent === false ? /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: tr("gallery.noAgent") }) : null
+    /* @__PURE__ */ jsx10("div", { className: "ae-ideas", children: IDEAS.map((id) => tr(`gallery.ideas.${id}`)).map((idea) => /* @__PURE__ */ jsx10("button", { className: "ae-idea", onClick: () => submit(idea), type: "button", children: idea }, idea)) }),
+    agent === false ? /* @__PURE__ */ jsx10("div", { className: "ae-empty", children: tr("gallery.noAgent") }) : null
   ] });
 }
 function Gallery() {
@@ -13074,58 +13745,58 @@ function Gallery() {
   const catalog = sdk.useValue($catalog);
   const shown = painted || committed;
   const active = slugIn(catalog, shown) || shown;
-  const mine = useMemo2(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved]);
+  const mine = useMemo3(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved]);
   const onDelete = (record) => deleteSaved(record.slug);
-  return /* @__PURE__ */ jsxs6("div", { className: "ae-page", children: [
-    /* @__PURE__ */ jsx9(Styles, {}),
-    /* @__PURE__ */ jsxs6("div", { className: "ae-wrap", children: [
-      /* @__PURE__ */ jsxs6("div", { className: "ae-head", children: [
-        /* @__PURE__ */ jsxs6("div", { children: [
-          /* @__PURE__ */ jsx9("h1", { className: "ae-title", children: "Aether" }),
-          /* @__PURE__ */ jsx9("p", { className: "ae-sub", children: tr("gallery.sub") })
+  return /* @__PURE__ */ jsxs7("div", { className: "ae-page", children: [
+    /* @__PURE__ */ jsx10(Styles, {}),
+    /* @__PURE__ */ jsxs7("div", { className: "ae-wrap", children: [
+      /* @__PURE__ */ jsxs7("div", { className: "ae-head", children: [
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx10("h1", { className: "ae-title", children: "Aether" }),
+          /* @__PURE__ */ jsx10("p", { className: "ae-sub", children: tr("gallery.sub") })
         ] }),
-        /* @__PURE__ */ jsxs6("div", { className: "ae-head-side", children: [
-          /* @__PURE__ */ jsxs6("span", { className: "ae-status", children: [
-            /* @__PURE__ */ jsx9("span", { className: "ae-dot", "data-on": agent ? "" : void 0 }),
+        /* @__PURE__ */ jsxs7("div", { className: "ae-head-side", children: [
+          /* @__PURE__ */ jsxs7("span", { className: "ae-status", children: [
+            /* @__PURE__ */ jsx10("span", { className: "ae-dot", "data-on": agent ? "" : void 0 }),
             tr(agent ? "gallery.canPaint" : agent === false ? "gallery.presetsOnly" : "gallery.connecting")
           ] }),
-          /* @__PURE__ */ jsxs6(sdk.Button, { "aria-label": tr("gallery.settingsAria"), onClick: openSettings, size: "sm", variant: "secondary", children: [
-            /* @__PURE__ */ jsx9(sdk.Codicon, { name: "settings-gear" }),
+          /* @__PURE__ */ jsxs7(sdk.Button, { "aria-label": tr("gallery.settingsAria"), onClick: openSettings, size: "sm", variant: "secondary", children: [
+            /* @__PURE__ */ jsx10(sdk.Codicon, { name: "settings-gear" }),
             " ",
             tr("common.settings")
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsx9(Ask, {}),
-      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.yours") }) }),
-        mine.length ? /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx9("div", { className: "ae-empty", children: tr("gallery.yoursEmpty") })
+      /* @__PURE__ */ jsx10(Ask, {}),
+      /* @__PURE__ */ jsxs7("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx10("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx10("h2", { className: "ae-h2", children: tr("gallery.yours") }) }),
+        mine.length ? /* @__PURE__ */ jsx10("div", { className: "ae-grid", children: mine.map((record) => /* @__PURE__ */ jsx10(ThemeCard, { active: active === record.slug, onDelete, record }, record.slug)) }) : /* @__PURE__ */ jsx10("div", { className: "ae-empty", children: tr("gallery.yoursEmpty") })
       ] }),
-      community.length ? /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.community") }) }),
-        /* @__PURE__ */ jsx9("p", { className: "ae-note", children: tr("gallery.communityNote") }),
-        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: community.map((entry) => /* @__PURE__ */ jsx9(CommunityCard, { active: active === entry.name, current: committed, entry }, entry.name)) })
+      community.length ? /* @__PURE__ */ jsxs7("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx10("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx10("h2", { className: "ae-h2", children: tr("gallery.community") }) }),
+        /* @__PURE__ */ jsx10("p", { className: "ae-note", children: tr("gallery.communityNote") }),
+        /* @__PURE__ */ jsx10("div", { className: "ae-grid", children: community.map((entry) => /* @__PURE__ */ jsx10(CommunityCard, { active: active === entry.name, current: committed, entry }, entry.name)) })
       ] }) : null,
-      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.winter") }) }),
-        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: WINTER.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
+      /* @__PURE__ */ jsxs7("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx10("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx10("h2", { className: "ae-h2", children: tr("gallery.winter") }) }),
+        /* @__PURE__ */ jsx10("div", { className: "ae-grid", children: WINTER.map((record) => /* @__PURE__ */ jsx10(ThemeCard, { active: active === record.slug, record }, record.slug)) })
       ] }),
-      /* @__PURE__ */ jsxs6("section", { className: "ae-section", children: [
-        /* @__PURE__ */ jsx9("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx9("h2", { className: "ae-h2", children: tr("gallery.presets") }) }),
-        /* @__PURE__ */ jsx9("div", { className: "ae-grid", children: YEAR_ROUND.map((record) => /* @__PURE__ */ jsx9(ThemeCard, { active: active === record.slug, record }, record.slug)) })
+      /* @__PURE__ */ jsxs7("section", { className: "ae-section", children: [
+        /* @__PURE__ */ jsx10("div", { className: "ae-section-head", children: /* @__PURE__ */ jsx10("h2", { className: "ae-h2", children: tr("gallery.presets") }) }),
+        /* @__PURE__ */ jsx10("div", { className: "ae-grid", children: YEAR_ROUND.map((record) => /* @__PURE__ */ jsx10(ThemeCard, { active: active === record.slug, record }, record.slug)) })
       ] }),
-      /* @__PURE__ */ jsxs6("div", { className: "ae-foot", children: [
-        /* @__PURE__ */ jsx9(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: tr("gallery.turnOff") }),
-        /* @__PURE__ */ jsx9(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: tr("gallery.motionSettings") }),
-        /* @__PURE__ */ jsx9("span", { children: tr("gallery.motionNote") })
+      /* @__PURE__ */ jsxs7("div", { className: "ae-foot", children: [
+        /* @__PURE__ */ jsx10(sdk.Button, { onClick: () => turnOff(), size: "sm", variant: "secondary", children: tr("gallery.turnOff") }),
+        /* @__PURE__ */ jsx10(sdk.Button, { onClick: openSettings, size: "sm", variant: "ghost", children: tr("gallery.motionSettings") }),
+        /* @__PURE__ */ jsx10("span", { children: tr("gallery.motionNote") })
       ] })
     ] })
   ] });
 }
 
 // desktop-src/ui/recolour.jsx
-import { useEffect as useEffect4, useLayoutEffect, useRef as useRef4, useState as useState5 } from "react";
-import { jsx as jsx10, jsxs as jsxs7 } from "react/jsx-runtime";
+import { useEffect as useEffect5, useLayoutEffect, useRef as useRef5, useState as useState7 } from "react";
+import { jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
 var SWATCHES = [
   { id: "mono", light: "#000000", dark: "#ffffff" },
   { id: "green", light: "#2ea043", dark: "#2ea043" },
@@ -13152,27 +13823,26 @@ function Recolour({ name, start }) {
   const { theme, themeName, previewTheme, clearThemePreview } = sdk.useTheme();
   const list = sdk.useValue($themeList);
   const base = list.find((t2) => t2.name === name) || { name, label: name, description: "" };
-  const [hex, setHex] = useState5(start);
-  const [text, setText] = useState5(start || "");
-  const [own, setOwn] = useState5(null);
-  const [phase, setPhase] = useState5("idle");
-  const previous = useRef4(themeName);
-  const previewed = useRef4(false);
-  const saved = useRef4(false);
+  const [hex, setHex] = useState7(start);
+  const [own, setOwn] = useState7(null);
+  const [phase, setPhase] = useState7("idle");
+  const previous = useRef5(themeName);
+  const previewed = useRef5(false);
+  const saved = useRef5(false);
   const mode = modeOf(theme);
   const painted = baseOf(theme && theme.name);
   const onBase = themeName === name;
-  useEffect4(() => {
+  useEffect5(() => {
     if (themeName !== name) request(name);
     return () => {
       if (sdk.setAccentOverride) sdk.setAccentOverride(null);
       if (!saved.current && previous.current && previous.current !== name) request(previous.current);
     };
   }, []);
-  useEffect4(() => {
+  useEffect5(() => {
     if (!own && theme && !theme.accentOf && painted === name) setOwn(normalize(theme.colors.primary));
   }, [own, theme, painted, name]);
-  useEffect4(() => {
+  useEffect5(() => {
     if (!sdk.setAccentOverride || !onBase || phase !== "idle") return;
     sdk.setAccentOverride(hex && hex !== own ? hex : null);
   }, [hex, own, onBase, phase]);
@@ -13206,11 +13876,10 @@ function Recolour({ name, start }) {
     const next = normalize(value);
     if (!next) return;
     setHex(next);
-    setText(next);
   };
   const dark = mode === "dark";
   const ready = Boolean(hex) && hex !== own && onBase && phase === "idle";
-  return /* @__PURE__ */ jsxs7(
+  return /* @__PURE__ */ jsxs8(
     sdk.DialogContent,
     {
       fitContent: true,
@@ -13218,20 +13887,20 @@ function Recolour({ name, start }) {
         event.preventDefault();
       },
       children: [
-        /* @__PURE__ */ jsx10(Styles, {}),
-        /* @__PURE__ */ jsxs7(sdk.DialogHeader, { children: [
-          /* @__PURE__ */ jsxs7(sdk.DialogTitle, { className: "ae-rc-title", children: [
+        /* @__PURE__ */ jsx11(Styles, {}),
+        /* @__PURE__ */ jsxs8(sdk.DialogHeader, { children: [
+          /* @__PURE__ */ jsxs8(sdk.DialogTitle, { className: "ae-rc-title", children: [
             tr("recolour.title", { name: base.label }),
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-exp", title: tr("recolour.experimentalTitle"), children: tr("recolour.experimental") })
+            /* @__PURE__ */ jsx11("span", { className: "ae-rc-exp", title: tr("recolour.experimentalTitle"), children: tr("recolour.experimental") })
           ] }),
-          /* @__PURE__ */ jsx10(sdk.DialogDescription, { children: tr("recolour.desc") })
+          /* @__PURE__ */ jsx11(sdk.DialogDescription, { children: tr("recolour.desc") })
         ] }),
-        /* @__PURE__ */ jsxs7("div", { className: "ae-rc", children: [
-          /* @__PURE__ */ jsx10("div", { "aria-label": tr("recolour.accents"), className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
+        /* @__PURE__ */ jsxs8("div", { className: "ae-rc", children: [
+          /* @__PURE__ */ jsx11("div", { "aria-label": tr("recolour.accents"), className: "ae-rc-swatches", role: "radiogroup", children: SWATCHES.map((s) => {
             const value = dark ? s.dark : s.light;
             const on = hex === value;
             const label = tr(`recolour.swatches.${s.id}`);
-            return /* @__PURE__ */ jsx10(
+            return /* @__PURE__ */ jsx11(
               "button",
               {
                 "aria-checked": on,
@@ -13247,46 +13916,23 @@ function Recolour({ name, start }) {
               s.id
             );
           }) }),
-          /* @__PURE__ */ jsxs7("div", { className: "ae-rc-custom", children: [
-            /* @__PURE__ */ jsx10("span", { className: "ae-ed-legend", children: tr("recolour.any") }),
-            /* @__PURE__ */ jsxs7("div", { className: "ae-sw", style: { gridTemplateColumns: "28px 96px" }, children: [
-              /* @__PURE__ */ jsx10(
-                "input",
-                {
-                  "aria-label": tr("recolour.chooseAny"),
-                  className: "ae-sw-pick",
-                  onChange: (event) => pick(event.target.value),
-                  type: "color",
-                  value: hex || own || "#ffffff"
-                }
-              ),
-              /* @__PURE__ */ jsx10(
-                sdk.Input,
-                {
-                  "aria-label": tr("recolour.hex"),
-                  className: "ae-sw-hex",
-                  maxLength: 7,
-                  onBlur: () => pick(text),
-                  onChange: (event) => {
-                    setText(event.target.value);
-                    if (normalize(event.target.value)) pick(event.target.value);
-                  },
-                  placeholder: own || "#rrggbb",
-                  value: text
-                }
-              )
+          /* @__PURE__ */ jsxs8("div", { className: "ae-rc-custom", children: [
+            /* @__PURE__ */ jsx11("span", { className: "ae-ed-legend", children: tr("recolour.any") }),
+            /* @__PURE__ */ jsxs8(ColourButton, { className: "ae-rc-any", label: tr("recolour.chooseAny"), onChange: pick, value: hex || own || "#ffffff", children: [
+              /* @__PURE__ */ jsx11("span", { className: "ae-rc-any-sw", style: { backgroundColor: hex || own || "#ffffff" } }),
+              /* @__PURE__ */ jsx11("span", { className: "ae-rc-any-hex", children: hex || own || "#rrggbb" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("div", { className: "ae-rc-sample", "aria-hidden": true, children: [
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-btn", children: tr("recolour.button") }),
-            /* @__PURE__ */ jsx10("span", { className: "ae-rc-link", children: tr("recolour.link") }),
-            /* @__PURE__ */ jsx10("span", { className: "ae-on", children: tr("common.on") })
+          /* @__PURE__ */ jsxs8("div", { className: "ae-rc-sample", "aria-hidden": true, children: [
+            /* @__PURE__ */ jsx11("span", { className: "ae-rc-btn", children: tr("recolour.button") }),
+            /* @__PURE__ */ jsx11("span", { className: "ae-rc-link", children: tr("recolour.link") }),
+            /* @__PURE__ */ jsx11("span", { className: "ae-on", children: tr("common.on") })
           ] }),
-          /* @__PURE__ */ jsx10("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? tr("recolour.own", { name: base.label }) : hex ? tr("recolour.showing", { name: base.label, colour: swatchName(hex) }) : tr("recolour.pickToSee", { name: base.label }) })
+          /* @__PURE__ */ jsx11("div", { className: "ae-ed-note", "data-tone": "quiet", children: hex && hex === own ? tr("recolour.own", { name: base.label }) : hex ? tr("recolour.showing", { name: base.label, colour: swatchName(hex) }) : tr("recolour.pickToSee", { name: base.label }) })
         ] }),
-        /* @__PURE__ */ jsxs7(sdk.DialogFooter, { children: [
-          /* @__PURE__ */ jsx10(sdk.Button, { onClick: cancel, variant: "secondary", children: tr("common.cancel") }),
-          /* @__PURE__ */ jsx10(sdk.Button, { disabled: !ready, onClick: save, children: tr("recolour.save") })
+        /* @__PURE__ */ jsxs8(sdk.DialogFooter, { children: [
+          /* @__PURE__ */ jsx11(sdk.Button, { onClick: cancel, variant: "secondary", children: tr("common.cancel") }),
+          /* @__PURE__ */ jsx11(sdk.Button, { disabled: !ready, onClick: save, children: tr("recolour.save") })
         ] })
       ]
     }
@@ -13295,11 +13941,11 @@ function Recolour({ name, start }) {
 function RecolourHost() {
   const target = sdk.useValue($recolouring);
   if (!sdk.Dialog || !sdk.DialogContent || !sdk.setAccentOverride) return null;
-  return /* @__PURE__ */ jsx10(sdk.Dialog, { onOpenChange: (open) => open ? null : closeRecolour(), open: Boolean(target), children: target ? /* @__PURE__ */ jsx10(Recolour, { name: target.name, start: target.hex }, `${target.name}:${target.hex || ""}`) : null });
+  return /* @__PURE__ */ jsx11(sdk.Dialog, { onOpenChange: (open) => open ? null : closeRecolour(), open: Boolean(target), children: target ? /* @__PURE__ */ jsx11(Recolour, { name: target.name, start: target.hex }, `${target.name}:${target.hex || ""}`) : null });
 }
 
 // desktop-src/plugin.jsx
-import { Fragment, jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 var ROUTE = "/aether";
 var baseName = (name) => String(name || "").replace(/-(light|dark)$/, "");
 function BackdropHost() {
@@ -13307,44 +13953,47 @@ function BackdropHost() {
   const active = sdk.useValue($active);
   const settings = sdk.useValue($settings);
   const painted = baseName(theme && theme.name);
-  useEffect5(() => {
+  useEffect6(() => {
     $themeName.set(themeName);
   }, [themeName]);
-  useEffect5(() => {
+  useEffect6(() => {
     $paintedName.set(painted);
   }, [painted]);
-  useEffect5(() => {
+  useEffect6(() => {
     if (Array.isArray(availableThemes)) $themeList.set(availableThemes);
   }, [availableThemes]);
-  useEffect5(() => {
+  useEffect6(() => {
     if (theme && !(sdk.$accentOverride && sdk.$accentOverride.get())) refreshFromBase(theme, painted);
   }, [theme, painted]);
-  useEffect5(() => {
+  useEffect6(() => {
+    if (theme && painted) rememberColours(painted, theme.colors);
+  }, [theme, painted]);
+  useEffect6(() => {
     if (active) backdrop.show(active, settings);
     else backdrop.hide();
   }, [active, settings]);
-  return /* @__PURE__ */ jsxs8(Fragment, { children: [
-    /* @__PURE__ */ jsx11(EditorHost, {}),
-    /* @__PURE__ */ jsx11(RecolourHost, {})
+  return /* @__PURE__ */ jsxs9(Fragment, { children: [
+    /* @__PURE__ */ jsx12(EditorHost, {}),
+    /* @__PURE__ */ jsx12(RecolourHost, {})
   ] });
 }
 function AppearanceCard() {
   const tr = useT();
   const active = sdk.useValue($active);
   const picks = PRESETS.slice(0, 4);
-  return /* @__PURE__ */ jsxs8("div", { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px 0" }, children: [
-    /* @__PURE__ */ jsx11(Styles, {}),
-    /* @__PURE__ */ jsxs8("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }, children: [
-      /* @__PURE__ */ jsxs8("div", { children: [
-        /* @__PURE__ */ jsx11("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: tr("appearance.title") }),
-        /* @__PURE__ */ jsxs8("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: [
+  return /* @__PURE__ */ jsxs9("div", { style: { display: "flex", flexDirection: "column", gap: 10, padding: "12px 0" }, children: [
+    /* @__PURE__ */ jsx12(Styles, {}),
+    /* @__PURE__ */ jsxs9("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }, children: [
+      /* @__PURE__ */ jsxs9("div", { children: [
+        /* @__PURE__ */ jsx12("div", { style: { fontWeight: 600, fontSize: "0.875rem" }, children: tr("appearance.title") }),
+        /* @__PURE__ */ jsxs9("div", { style: { fontSize: "0.75rem", color: "var(--ui-text-secondary)" }, children: [
           active ? `${tr("appearance.isOn", { name: active.label })} ` : "",
           tr("appearance.desc")
         ] })
       ] }),
-      /* @__PURE__ */ jsx11(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: tr("appearance.open") })
+      /* @__PURE__ */ jsx12(sdk.Button, { onClick: () => sdk.host.navigate(ROUTE), size: "sm", variant: "secondary", children: tr("appearance.open") })
     ] }),
-    /* @__PURE__ */ jsx11("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }, children: picks.map((record) => /* @__PURE__ */ jsxs8(
+    /* @__PURE__ */ jsx12("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }, children: picks.map((record) => /* @__PURE__ */ jsxs9(
       "button",
       {
         className: "ae-card",
@@ -13353,15 +14002,15 @@ function AppearanceCard() {
         title: record.label,
         type: "button",
         children: [
-          /* @__PURE__ */ jsx11(ScenePreview, { mock: false, record }),
-          /* @__PURE__ */ jsx11("div", { className: "ae-card-body", children: /* @__PURE__ */ jsx11("div", { className: "ae-card-title", children: record.label }) })
+          /* @__PURE__ */ jsx12(ScenePreview, { mock: false, record }),
+          /* @__PURE__ */ jsx12("div", { className: "ae-card-body", children: /* @__PURE__ */ jsx12("div", { className: "ae-card-title", children: record.label }) })
         ]
       },
       record.slug
     )) }),
-    active ? /* @__PURE__ */ jsxs8("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
-      /* @__PURE__ */ jsx11("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: tr("appearance.motion") }),
-      /* @__PURE__ */ jsx11(MotionControl, { compact: true })
+    active ? /* @__PURE__ */ jsxs9("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
+      /* @__PURE__ */ jsx12("span", { style: { fontSize: "0.75rem", color: "var(--ui-text-tertiary)" }, children: tr("appearance.motion") }),
+      /* @__PURE__ */ jsx12(MotionControl, { compact: true })
     ] }) : null
   ] });
 }
@@ -13416,8 +14065,8 @@ var plugin_default = {
     registerThemes($catalog.get());
     const unCatalog = $catalog.subscribe((catalog) => registerThemes(catalog));
     ctx.onDispose(unCatalog);
-    ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx11(BackdropHost, {}) });
-    ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx11(Gallery, {}) });
+    ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx12(BackdropHost, {}) });
+    ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx12(Gallery, {}) });
     if (typeof sdk.SIDEBAR_NAV_AREA === "string") {
       ctx.register({ id: "nav", area: sdk.SIDEBAR_NAV_AREA, data: { codicon: "paintcan", label: "Aether", path: ROUTE } });
     }
@@ -13426,22 +14075,22 @@ var plugin_default = {
       if (typeof unPalette === "function") unPalette();
       unPalette = ctx.registerMany(paletteCommands());
     }));
-    ctx.register({ id: "chip", area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => /* @__PURE__ */ jsx11(StatusChip, {}) });
+    ctx.register({ id: "chip", area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => /* @__PURE__ */ jsx12(StatusChip, {}) });
     if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
-      ctx.register({ id: "ledge", area: sdk.COMPOSER_AREAS.top, render: () => /* @__PURE__ */ jsx11(ComposerLedge, {}) });
+      ctx.register({ id: "ledge", area: sdk.COMPOSER_AREAS.top, render: () => /* @__PURE__ */ jsx12(ComposerLedge, {}) });
     }
     if (sdk.APPEARANCE_AREAS && sdk.APPEARANCE_AREAS.extra) {
-      ctx.register({ id: "appearance", area: sdk.APPEARANCE_AREAS.extra, render: () => /* @__PURE__ */ jsx11(AppearanceCard, {}) });
+      ctx.register({ id: "appearance", area: sdk.APPEARANCE_AREAS.extra, render: () => /* @__PURE__ */ jsx12(AppearanceCard, {}) });
     }
     if (typeof sdk.TRANSCRIPT_DIRECTIVE_AREA === "string") {
       ctx.register({
         id: "theme-card",
         area: sdk.TRANSCRIPT_DIRECTIVE_AREA,
-        data: { name: "aether-theme", render: (props) => /* @__PURE__ */ jsx11(ThemeCardDirective, { ...props }) }
+        data: { name: "aether-theme", render: (props) => /* @__PURE__ */ jsx12(ThemeCardDirective, { ...props }) }
       });
     }
     if (ctx.registerSettingsPage) {
-      ctx.registerSettingsPage({ id: "settings", title: "Aether", icon: "sparkle", render: () => /* @__PURE__ */ jsx11(SettingsPage, {}) });
+      ctx.registerSettingsPage({ id: "settings", title: "Aether", icon: "sparkle", render: () => /* @__PURE__ */ jsx12(SettingsPage, {}) });
     }
     wireSync(ctx);
     wireCommunity(ctx);
