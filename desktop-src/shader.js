@@ -1401,48 +1401,82 @@ float engine(vec2 p, float t) {
 }`,
   fireworks: `
 #define SNOW_V 0.55
-float burst(vec2 p, vec2 at, float age, float size, float n, float gold) {
-  if (age < 0.0 || age > 2.6) return 0.0;
-  float r = size * 0.3 * (1.0 - exp(-age * 2.2));
-  vec2 d = p - at + vec2(0.0, 0.04 * age * age);
-  float ang = atan(d.y, d.x);
-  float k = floor(ang / 6.2831853 * n + 0.5);
-  float sa = k * 6.2831853 / n;
+float shell(vec2 p, vec2 at, float age, float size, float n, float kind, float tint, float seed) {
+  if (age < 0.0 || age > 3.0) return 0.0;
+  float life = age / 3.0;
+  float r = size * 0.3 * (1.0 - exp(-age * 2.4));
+  vec2 d = p - at;
+  d.y += (kind > 0.5 && kind < 1.5 ? 0.075 : 0.045) * age * age;
+  float k = floor(atan(d.y, d.x) / 6.2831853 * n + 0.5);
+  float j = hash(vec2(k, seed));
+  float sa = (k + (j - 0.5) * (kind > 1.5 ? 0.0 : 0.35)) * 6.2831853 / n;
   vec2 dir = vec2(cos(sa), sin(sa));
-  float fade = 1.0 - age / 2.6;
-  float head = length(d - dir * r);
-  if (head < 0.008) return gold > 0.5 ? 0.76 : 1.0 - 0.25 * (1.0 - fade);
+  float reach = r * (kind > 1.5 ? 1.0 : 0.8 + 0.2 * j);
   float along = dot(d, dir);
   float perp = abs(d.x * dir.y - d.y * dir.x);
-  return perp < 0.003 && along > r * 0.55 && along < r ? 0.55 * fade : 0.0;
+  float v = 0.0;
+  if (length(d - dir * reach) < 0.0075 * (1.0 - 0.6 * life)) v = age < 0.25 ? 1.0 : tint;
+  bool willow = kind > 0.5 && kind < 1.5;
+  if (perp < 0.0028 && along > reach * (willow ? 0.15 : 0.62) && along < reach) {
+    if (hash(vec2(floor(along * 300.0), k + floor(age * 14.0))) > 0.3 + 0.5 * life) v = max(v, willow ? 0.75 : tint * (0.75 + 0.25 * along / reach));
+  }
+  if (life > 0.5) {
+    vec2 g = (d - dir * reach) * 140.0;
+    if (length(g) < 4.0 && hash(floor(g) + vec2(k, floor(age * 18.0))) > 0.9) v = max(v, 1.0);
+  }
+  return v;
+}
+float rocket(vec2 p, vec2 at, float a, float t, float seed) {
+  vec2 rk = vec2(at.x + 0.01 * sin(a * 12.0 + seed), -0.36 + (at.y + 0.36) * a);
+  if (length(p - rk) < 0.004) return 0.9;
+  if (abs(p.x - rk.x) < 0.0025 && p.y < rk.y && p.y > rk.y - 0.08 && hash(floor(p * 260.0) + floor(t * 20.0)) > 0.4) return 0.75 * (1.0 - (rk.y - p.y) / 0.08);
+  return 0.0;
 }
 float engine(vec2 p, float t) {
-  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0) + 0.6 * stars(p, 34.0, t, 2.0, 0.25);
-  for (int k = 0; k < 2; k++) {
+  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0);
+  float flash = 0.0;
+  float fx = 0.0;
+  for (int k = 0; k < 4; k++) {
     float fk = float(k);
-    float cyc = floor(t / 3.1 + fk * 0.5);
-    float age = (fract(t / 3.1 + fk * 0.5)) * 3.1;
-    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.12 + 0.2 * hash(vec2(cyc, fk + 5.0)));
-    v = max(v, burst(p, at, age, 0.7 + 0.4 * hash(vec2(cyc, 9.0)), 22.0, 0.0));
+    float per = 3.4 + 0.6 * fk;
+    float ph = t / per + fk * 0.37;
+    float cyc = floor(ph);
+    float age = fract(ph) * per - 0.8;
+    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.08 + 0.22 * hash(vec2(cyc, fk + 5.0)));
+    float kind = floor(hash(vec2(cyc, fk + 11.0)) * 3.0);
+    float tint = hash(vec2(cyc, fk + 13.0)) < 0.5 ? 0.75 : (hash(vec2(cyc, fk + 17.0)) < 0.5 ? 0.5 : 1.0);
+    if (age < 0.0) fx = max(fx, rocket(p, at, (age + 0.8) / 0.8, t, fk));
+    else {
+      fx = max(fx, shell(p, at, age, 0.6 + 0.5 * hash(vec2(cyc, 9.0 + fk)), kind > 1.5 ? 36.0 : 22.0, kind, tint, cyc + fk));
+      flash = max(flash, 1.0 - age / 0.35);
+    }
   }
   if (N_SEND > 0.0) {
     float a = (1.0 - N_SEND) * 1.5;
     vec2 at = vec2(L_TOOLX * 0.2, 0.22);
-    if (a < 0.9) {
-      vec2 rk = vec2(at.x + 0.02 * sin(a * 9.0), -0.35 + (at.y + 0.35) * a / 0.9);
-      if (length(p - rk) < 0.006) v = max(v, 0.85);
-      else if (abs(p.x - rk.x) < 0.003 && p.y < rk.y && p.y > rk.y - 0.08) v = max(v, 0.5 * (1.0 - (rk.y - p.y) / 0.08));
-    } else {
-      v = max(v, burst(p, at, a - 0.9, 0.9, 28.0, 0.0));
+    if (a < 0.6) fx = max(fx, rocket(p, at, a / 0.6, t, 3.0));
+    else {
+      fx = max(fx, shell(p, at, a - 0.6, 1.05, 30.0, 0.0, 1.0, 51.0));
+      flash = max(flash, 1.0 - (a - 0.6) / 0.35);
     }
   }
-  if (N_TOOL > 0.0) v = max(v, burst(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.35, 14.0, 0.0));
-  if (N_DONE > 0.0) v = max(v, burst(p, vec2(-L_TOOLX * 0.3, 0.18), (1.0 - N_DONE) * 2.6, 1.3, 32.0, 1.0));
+  if (N_TOOL > 0.0) fx = max(fx, shell(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.4, 28.0, 2.0, 0.5, 61.0));
+  if (N_DONE > 0.0) {
+    float a = (1.0 - N_DONE) * 2.6;
+    for (int k = 0; k < 3; k++) {
+      float fk = float(k);
+      fx = max(fx, shell(p, vec2(-L_TOOLX * 0.3 + (fk - 1.0) * 0.42, 0.16 + 0.06 * fk), a - 0.18 * fk, 1.1 - 0.15 * fk, 32.0, fk == 1.0 ? 2.0 : 1.0, 0.75, 71.0 + fk));
+    }
+    flash = max(flash, 1.0 - a / 0.4);
+  }
+  v += 0.08 * clamp(flash, 0.0, 1.0);
+  v = max(v + 0.6 * stars(p, 34.0, t, 2.0, 0.25) * (1.0 - step(0.01, fx)), fx);
   float col = floor(p.x * 14.0 + 40.0);
   float roof = -0.36 + 0.09 * hash(vec2(col, 4.0)) + (hash(vec2(col, 9.0)) > 0.7 ? 0.06 : 0.0);
   if (p.y < roof) {
-    v = 0.03;
+    v = 0.03 + 0.05 * clamp(flash, 0.0, 1.0);
     if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
+    if (p.y > roof - 0.004) v = max(v, 0.25 + 0.5 * clamp(flash, 0.0, 1.0));
   }
   if (p.y < -0.36) v = 0.02;
   return clamp(v, 0.0, 1.0);
