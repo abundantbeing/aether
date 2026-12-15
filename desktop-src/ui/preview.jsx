@@ -9,6 +9,51 @@ import { SceneRenderer, svgDataUrl, svgLooksSafe } from '../renderer.js'
 
 const STILL_TIME = 23.7
 let shared = null
+const stills = new WeakMap()
+const queue = []
+let pumping = false
+
+function pump() {
+  const until = performance.now() + 12
+  while (queue.length && performance.now() < until) {
+    const job = queue.shift()
+    if (!job.cancelled) job.run()
+  }
+  if (queue.length) requestAnimationFrame(pump)
+  else pumping = false
+}
+
+function later(run) {
+  const job = { run, cancelled: false }
+  queue.push(job)
+  if (!pumping) {
+    pumping = true
+    requestAnimationFrame(pump)
+  }
+  return () => {
+    job.cancelled = true
+  }
+}
+
+function stillKey(canvas, mock) {
+  return `${canvas.width}x${canvas.height}${mock ? 'm' : ''}`
+}
+
+function keepStill(canvas, record, mock) {
+  if (record.scene.engine === 'svg') return
+  const copy = document.createElement('canvas')
+  copy.width = canvas.width
+  copy.height = canvas.height
+  copy.getContext('2d').drawImage(canvas, 0, 0)
+  const sizes = stills.get(record) || new Map()
+  sizes.set(stillKey(canvas, mock), copy)
+  stills.set(record, sizes)
+}
+
+function cachedStill(canvas, record, mock) {
+  const sizes = stills.get(record)
+  return sizes ? sizes.get(stillKey(canvas, mock)) : null
+}
 
 function sharedRenderer() {
   if (shared && shared.ok) return shared
@@ -163,12 +208,29 @@ export function ScenePreview({ record, animate = false, mock = true, ratio = 0.6
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || !width || !record) return undefined
-    canvas.width = width
-    canvas.height = Math.round(width * ratio)
+    const height = Math.round(width * ratio)
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
+    }
     let time = STILL_TIME
     const repaint = () => draw(canvas, record, time, mock, repaint)
+    if (!animate || !record.scene.speed) {
+      const still = cachedStill(canvas, record, mock)
+      const g = canvas.getContext('2d')
+      if (still) {
+        g.drawImage(still, 0, 0)
+        return undefined
+      }
+      g.fillStyle = record.theme.colors.background
+      g.fillRect(0, 0, canvas.width, canvas.height)
+      if (mock) paintMock(g, canvas.width, canvas.height, record)
+      return later(() => {
+        repaint()
+        keepStill(canvas, record, mock)
+      })
+    }
     repaint()
-    if (!animate || !record.scene.speed) return undefined
     let last = 0
     const loop = makeLoop(now => {
       const dt = last ? Math.min(0.25, (now - last) / 1000) : 0
