@@ -4,7 +4,7 @@
 // gives the colours new hues from one colour harmony while keeping the theme's lightness and vividness.
 // Saving a preset makes "<Preset> (custom)", or "<Preset>, <finish>" when only the finish changed;
 // saving a theme of your own updates it under its own name. Without the agent half nothing can be
-// saved, so the editor says so and stays read-only.
+// saved, so the editor says so; every colour can still be tried.
 
 import { sdk } from '../sdk.js'
 import { useT } from '../i18n.js'
@@ -12,12 +12,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { randomHarmony } from '../harmony.js'
 import { FINISHES } from '../presets.generated.js'
-import { $agentHalf, $catalog, $editing, closeEditor } from '../state.js'
+import { $agentHalf, $catalog, $editing, $settings, closeEditor, updateThemeSettings } from '../state.js'
 import { later, previewColours, saveColours } from '../sync.js'
+import { allowedWeather } from '../weather.js'
+import { ColourButton, ColourTile, Picker } from './controls.jsx'
 import { ScenePreview } from './preview.jsx'
 import { Styles } from './styles.js'
 
-const HEX = /^#[0-9a-f]{6}$/
 const MAX_STOPS = 5
 const MIN_STOPS = 2
 const PICKER_ORDER = ['none', 'dither', 'halftone', 'ascii', 'braille', 'pixel', 'crt', 'scanlines', 'glitch', 'grain']
@@ -43,112 +44,89 @@ function autoLabel(record, coloursChanged, finishChanged, style, tr) {
   return tr('editor.custom', { name: record.label })
 }
 
-function asHex(text) {
-  const raw = String(text || '').trim().toLowerCase()
-  const hex = raw.startsWith('#') ? raw : `#${raw}`
-  return HEX.test(hex) ? hex : null
-}
-
-function Swatch({ disabled, label, onChange, onRemove, value }) {
-  const tr = useT()
-  const [text, setText] = useState(value)
-  useEffect(() => setText(value), [value])
-  return (
-    <div className="ae-sw">
-      <input
-        aria-label={tr('editor.pick', { label })}
-        className="ae-sw-pick"
-        disabled={disabled}
-        onChange={event => onChange(event.target.value.toLowerCase())}
-        type="color"
-        value={value}
-      />
-      <span className="ae-sw-label">{label}</span>
-      <sdk.Input
-        aria-label={tr('editor.hex', { label })}
-        className="ae-sw-hex"
-        disabled={disabled}
-        onBlur={() => setText(value)}
-        onChange={event => {
-          setText(event.target.value)
-          const hex = asHex(event.target.value)
-          if (hex) onChange(hex)
-        }}
-        spellCheck={false}
-        value={text}
-      />
-      {onRemove ? (
-        <button aria-label={tr('editor.remove', { label })} className="ae-sw-x" disabled={disabled} onClick={onRemove} type="button">
-          <sdk.Codicon name="close" />
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-function FinishPicker({ disabled, finish, onChange, start }) {
+function Finish({ finish, onChange, start }) {
   const tr = useT()
   const pick = style => {
     if (style === finish.style) return
-    // Back to the theme's own finish keeps its own size and pattern; a new one starts from its defaults.
     if (style === start.style) onChange(start)
     else onChange({ style, pixel: (FINISH_BY_STYLE[style] || {}).pixel || 2, pattern: 'bayer4' })
   }
+  const styles = PICKER_ORDER.filter(style => FINISH_BY_STYLE[style]).map(style => ({ value: style, label: tr(`editor.finishes.${style}`) }))
   return (
-    <fieldset className="ae-ed-group" disabled={disabled}>
-      <legend className="ae-ed-legend">{tr('editor.finish')}</legend>
-      <div aria-label={tr('editor.finish')} className="ae-fin" role="group">
-        {PICKER_ORDER.filter(style => FINISH_BY_STYLE[style]).map(style => (
-          <button
-            aria-pressed={finish.style === style}
-            className="ae-fin-opt"
-            disabled={disabled}
-            key={style}
-            onClick={() => pick(style)}
-            title={tr(`editor.finishNotes.${style}`)}
-            type="button"
-          >
-            {tr(`editor.finishes.${style}`)}
-          </button>
-        ))}
+    <section className="ae-ed-sec">
+      <div className="ae-ed-head">
+        <span className="ae-ed-legend">{tr('editor.finish')}</span>
       </div>
-      {SIZED.has(finish.style) ? (
-        <label className="ae-fin-row">
-          <span className="ae-sw-label">{tr('editor.size')}</span>
-          <input
-            aria-label={tr('editor.finishSize')}
-            className="ae-fin-range"
-            disabled={disabled}
-            max={24}
-            min={1}
-            onChange={event => onChange({ ...finish, pixel: Number(event.target.value) })}
-            step={1}
-            type="range"
-            value={finish.pixel}
+      <div className="ae-ed-finish">
+        <Picker className="ae-ed-style" label={tr('editor.finish')} onChange={pick} options={styles} value={finish.style} />
+        {SIZED.has(finish.style) ? (
+          <label className="ae-ed-size">
+            <span>{tr('editor.size')}</span>
+            <input
+              aria-label={tr('editor.finishSize')}
+              className="ae-fin-range"
+              max={24}
+              min={1}
+              onChange={event => onChange({ ...finish, pixel: Number(event.target.value) })}
+              step={1}
+              type="range"
+              value={finish.pixel}
+            />
+            <span className="ae-fin-val">{finish.pixel}px</span>
+          </label>
+        ) : null}
+        {finish.style === 'dither' ? (
+          <Picker
+            className="ae-ed-pattern"
+            label={tr('editor.ditherPattern')}
+            onChange={id => onChange({ ...finish, pattern: id })}
+            options={PATTERNS.map(id => ({ value: id, label: tr(`editor.patterns.${id}`) }))}
+            value={finish.pattern}
           />
-          <span className="ae-fin-val">{finish.pixel}px</span>
-        </label>
-      ) : null}
-      {finish.style === 'dither' ? (
-        <div className="ae-fin-row">
-          <span className="ae-sw-label">{tr('editor.pattern')}</span>
-          <div aria-label={tr('editor.ditherPattern')} className="ae-fin" role="group">
-            {PATTERNS.map(id => (
-              <button
-                aria-pressed={finish.pattern === id}
-                className="ae-fin-opt"
-                disabled={disabled}
-                key={id}
-                onClick={() => onChange({ ...finish, pattern: id })}
-                type="button"
-              >
-                {tr(`editor.patterns.${id}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </fieldset>
+        ) : null}
+      </div>
+      <div className="ae-ed-hint">{tr(`editor.finishNotes.${finish.style}`)}</div>
+    </section>
+  )
+}
+
+function SwitchRow({ checked, label, onChange, title }) {
+  return (
+    <label className="ae-ed-switch" title={title}>
+      <span>{label}</span>
+      {sdk.Switch ? (
+        <sdk.Switch checked={checked} onCheckedChange={onChange} size="xs" />
+      ) : (
+        <input checked={checked} onChange={event => onChange(event.target.checked)} type="checkbox" />
+      )}
+    </label>
+  )
+}
+
+function Extras({ base }) {
+  const tr = useT()
+  const settings = sdk.useValue($settings)
+  const own = (settings.perTheme && settings.perTheme[base.slug]) || {}
+  const set = patch => updateThemeSettings(base.slug, patch)
+  const weathers = allowedWeather(base.scene)
+  const snowy = Boolean(base.scene.touches) || weathers.includes('snow')
+  return (
+    <section className="ae-ed-sec">
+      <div className="ae-ed-head">
+        <span className="ae-ed-legend">{tr('editor.extras')}</span>
+        <span className="ae-ed-hint">{tr('editor.extrasNote')}</span>
+      </div>
+      <div className="ae-ed-switches">
+        {snowy ? <SwitchRow checked={own.touches !== false} label={tr('editor.extraSnow')} onChange={value => set({ touches: value })} /> : null}
+        {weathers.length > 1 ? <SwitchRow checked={own.weather !== false} label={tr('editor.extraWeather')} onChange={value => set({ weather: value })} /> : null}
+        <SwitchRow
+          checked={own.reactions !== false}
+          label={tr('editor.extraReactions')}
+          onChange={value => set({ reactions: value })}
+          title={tr('editor.extraReactionsNote')}
+        />
+      </div>
+    </section>
   )
 }
 
@@ -264,7 +242,13 @@ function Editor({ base }) {
   const banner = offline ? tr('editor.needsAgent') : null
 
   return (
-    <sdk.DialogContent banner={banner} bannerTone="warn" fitContent>
+    <sdk.DialogContent
+      banner={banner}
+      bannerTone="warn"
+      className="ae-ed-dialog"
+      fitContent
+      onOpenAutoFocus={event => event.preventDefault()}
+    >
       <Styles />
       <sdk.DialogHeader>
         <sdk.DialogTitle>{tr('editor.title', { name: base.label })}</sdk.DialogTitle>
@@ -275,7 +259,6 @@ function Editor({ base }) {
       <div className="ae-ed">
         <div className="ae-ed-side">
           <ScenePreview animate record={draft} />
-          <FinishPicker finish={finish} onChange={setFinish} start={startFinish} />
           <div aria-live="polite" className="ae-ed-notes">
             {harmony ? (
               <div className="ae-ed-note" data-tone="quiet">
@@ -288,7 +271,7 @@ function Editor({ base }) {
               </div>
             ) : notes.length ? (
               notes.map(note => (
-                <div className="ae-ed-note" key={note}>
+                <div className="ae-ed-note" key={note} title={note}>
                   {note}
                 </div>
               ))
@@ -302,51 +285,64 @@ function Editor({ base }) {
               </div>
             ) : null}
           </div>
+          <Extras base={base} />
         </div>
         <div className="ae-ed-fields">
           <label className="ae-ed-name">
             <span className="ae-ed-legend">{tr('editor.name')}</span>
             <sdk.Input maxLength={40} onChange={event => setLabel(event.target.value)} value={name} />
           </label>
-          <sdk.Button
-            className="ae-ed-roll"
-            onClick={randomize}
-            size="sm"
-            title={tr('editor.rollTitle', { name: base.label })}
-            variant="secondary"
-          >
-            <sdk.Codicon name="sparkle" /> {tr('editor.roll')}
-          </sdk.Button>
-          <fieldset className="ae-ed-group">
-            <legend className="ae-ed-legend">{tr('editor.theme')}</legend>
-            <Swatch label={tr('editor.background')} onChange={hex => set({ background: hex })} value={colours.background} />
-            <Swatch label={tr('editor.accent')} onChange={hex => set({ accent: hex })} value={colours.accent} />
-            <Swatch
-              label={tr(textChosen ? 'editor.text' : 'editor.textAuto')}
-              onChange={hex => {
-                setTextChosen(true)
-                set({ foreground: hex })
-              }}
-              value={(fresh && fresh.theme.colors.foreground) || colours.foreground}
-            />
-          </fieldset>
-          <fieldset className="ae-ed-group">
-            <legend className="ae-ed-legend">{tr('editor.scene')}</legend>
-            {colours.stops.map((stop, i) => (
-              <Swatch
-                key={i}
-                label={tr('editor.sceneColour', { n: i + 1 })}
-                onChange={hex => setStop(i, hex)}
-                onRemove={colours.stops.length > MIN_STOPS ? () => removeStop(i) : null}
-                value={stop}
-              />
-            ))}
-            {colours.stops.length < MAX_STOPS ? (
-              <sdk.Button onClick={addStop} size="sm" variant="ghost">
-                <sdk.Codicon name="add" /> {tr('editor.addScene')}
+          <section className="ae-ed-sec">
+            <div className="ae-ed-head">
+              <span className="ae-ed-legend">{tr('editor.theme')}</span>
+              <sdk.Button className="ae-ed-roll" onClick={randomize} size="xs" title={tr('editor.rollTitle', { name: base.label })} variant="ghost">
+                <sdk.Codicon name="sparkle" /> {tr('editor.roll')}
               </sdk.Button>
-            ) : null}
-          </fieldset>
+            </div>
+            <div className="ae-tiles">
+              <ColourTile label={tr('editor.background')} onChange={hex => set({ background: hex })} value={colours.background} />
+              <ColourTile label={tr('editor.accent')} onChange={hex => set({ accent: hex })} value={colours.accent} />
+              <ColourTile
+                label={tr(textChosen ? 'editor.text' : 'editor.textAuto')}
+                onChange={hex => {
+                  setTextChosen(true)
+                  set({ foreground: hex })
+                }}
+                value={(fresh && fresh.theme.colors.foreground) || colours.foreground}
+              />
+            </div>
+          </section>
+          <section className="ae-ed-sec">
+            <div className="ae-ed-head">
+              <span className="ae-ed-legend">{tr('editor.scene')}</span>
+            </div>
+            <div className="ae-strip-row">
+              <div className="ae-strip">
+              {colours.stops.map((stop, i) => {
+                const stopLabel = tr('editor.sceneColour', { n: i + 1 })
+                return (
+                  <ColourButton
+                    className="ae-strip-seg"
+                    key={i}
+                    label={stopLabel}
+                    onChange={hex => setStop(i, hex)}
+                    onRemove={colours.stops.length > MIN_STOPS ? () => removeStop(i) : null}
+                    removeLabel={tr('editor.remove', { label: stopLabel })}
+                    value={stop}
+                  >
+                    <span style={{ backgroundColor: stop }} />
+                  </ColourButton>
+                )
+              })}
+              </div>
+              {colours.stops.length < MAX_STOPS ? (
+                <button aria-label={tr('editor.addScene')} className="ae-strip-add" onClick={addStop} title={tr('editor.addScene')} type="button">
+                  <sdk.Codicon name="add" />
+                </button>
+              ) : null}
+            </div>
+          </section>
+          <Finish finish={finish} onChange={setFinish} start={startFinish} />
         </div>
       </div>
       <sdk.DialogFooter className="ae-ed-foot">
