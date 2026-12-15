@@ -143,6 +143,9 @@ const CSS = `
     inset 0 -12px 16px -12px color-mix(in srgb, var(--ui-accent) 16%, transparent),
     0 4px 12px -8px color-mix(in srgb, var(--ui-accent) 50%, transparent);
 }
+:root[${ATTR}][data-shell='portal'][${GLASS_ATTR}='vivid'] {
+  --portal-composer-fill: color-mix(in srgb, var(--ui-bg-chrome) 90%, transparent);
+}
 #${LAYER_ID} {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background: var(--ui-bg-chrome);
