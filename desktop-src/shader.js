@@ -653,6 +653,21 @@ float engine(vec2 p, float t) {
   float md = length(vec2(x, y) - mp);
   v = max(v, 0.5 * smoothstep(0.13, 0.125, md) * (0.85 + 0.15 * step(0.5, fract(y * 38.0))));
   v += 0.12 * exp(-md * 4.0);
+  float strike = smoothstep(0.35, 0.75, N_SEND) * (0.6 + 0.4 * step(0.3, fract(t * 9.0 + N_SEND * 4.0)));
+  if (strike > 0.001) {
+    float seed = floor(u_spin * 0.05);
+    float bx = -0.45 + 0.5 * hash(vec2(seed, 4.0));
+    float path = bx + 0.06 * (noise(vec2(y * 8.0, seed)) - 0.5) + 0.022 * (noise(vec2(y * 37.0, seed + 2.0)) - 0.5);
+    float sky = smoothstep(street + 0.12, street + 0.22, y) * step(y, 0.62);
+    float fy = 0.12 + 0.18 * hash(vec2(seed, 7.0));
+    float arm = bx + (fy - y) * (0.45 * hash(vec2(seed, 8.0)) - 0.22) + 0.015 * (noise(vec2(y * 41.0, seed + 5.0)) - 0.5);
+    float branch = step(y, fy) * smoothstep(fy - 0.2, fy - 0.05, y);
+    float d = abs(x - path);
+    float db = abs(x - arm - (path - bx));
+    float core = exp(-d * 380.0) + 0.75 * branch * exp(-db * 520.0);
+    v = max(v, strike * sky * min(1.0, 1.1 * core + 0.42 * exp(-d * 28.0)));
+    v += strike * 0.3 * smoothstep(street, 0.55, y);
+  }
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float w = 0.07 + 0.035 * fi;
