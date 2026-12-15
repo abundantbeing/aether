@@ -5938,7 +5938,7 @@ var DEFAULT_SETTINGS = {
   // full | calm | still
   followReducedMotion: true,
   pauseUnfocused: false,
-  pointer: true,
+  pointer: false,
   // false keeps meaning Off (older saves)
   pointerMode: "auto",
   // auto | lens | ripples | well | repel | wind | off: how the scene reacts to the pointer
@@ -5978,6 +5978,7 @@ var LIVING = ["off", "ambient", "reactive"];
 function readSettings(saved) {
   const merged = { ...DEFAULT_SETTINGS, ...saved && typeof saved === "object" ? saved : {} };
   if (!LIVING.includes(merged.living)) merged.living = "off";
+  if (merged.pointerSet !== true) merged.pointer = false;
   return merged;
 }
 function bindStorage(ctxStorage) {
@@ -6225,6 +6226,7 @@ var COL = 3;
 var FILL_SECONDS = 150;
 var GRAVITY = 420;
 var FLAKES = { battery: 0, balanced: 10, high: 18 };
+var CALM = { send: 0, think: 0, gust: 0, done: 0 };
 function hash(a, b) {
   let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263);
   h = Math.imul(h ^ h >>> 13, 1274126177);
@@ -6380,6 +6382,7 @@ var Surface = class {
     this.record = null;
     this.quality = "balanced";
     this.moving = true;
+    this.reactive = false;
     this.w = 0;
     this.h = 0;
     this.dpr = 1;
@@ -6405,19 +6408,27 @@ var Surface = class {
   addLedge(key, el, session) {
     this.ledges.set(key, new Ledge(el, session));
     this.dirty = true;
+    this.settle();
+  }
+  settle() {
+    if (this.moving || !this.ctx) return;
+    this.ctx.setTimeout(() => {
+      this.step(0);
+      this.draw();
+    }, 60);
   }
   removeLedge(key) {
     this.ledges.delete(key);
     this.dirty = true;
   }
   configure(record, settings, weather) {
-    const living = settings.living && settings.living !== "off";
-    const touches = living && settings.touches !== false ? touchesFor(record, weather) : null;
+    const touches = settings.touches !== false ? touchesFor(record, weather) : null;
     const changed = !this.record || !record || this.record.slug !== record.slug || Boolean(this.touches) !== Boolean(touches);
     this.record = record;
     this.touches = touches;
     this.colours = touches ? snowColours(record, touches) : null;
     this.quality = settings.quality || "balanced";
+    this.reactive = settings.living === "reactive";
     if (this.canvas) this.canvas.style.display = touches ? "" : "none";
     if (changed) {
       this.particles = [];
@@ -6447,6 +6458,10 @@ var Surface = class {
     this.frost = null;
     this.icicles = [];
     this.dirty = true;
+    this.settle();
+  }
+  cue() {
+    return this.reactive ? life.value : CALM;
   }
   active() {
     return Boolean(this.touches && this.canvas);
@@ -6532,10 +6547,10 @@ var Surface = class {
   step(dt) {
     if (!this.active()) return;
     const now = performance.now();
-    if (life.value.send > 0.97 && !this.sent) {
+    if (this.cue().send > 0.97 && !this.sent) {
       this.sent = true;
       this.react("send", life.origin);
-    } else if (life.value.send < 0.5) {
+    } else if (this.cue().send < 0.5) {
       this.sent = false;
     }
     for (const ledge of this.ledges.values()) {
@@ -6582,7 +6597,7 @@ var Surface = class {
     const flakes = ledge.flakes;
     while (flakes.length < want) flakes.push(this.newFlake(ledge, true));
     if (flakes.length > want) flakes.length = want;
-    const wind = 10 + 26 * life.value.gust;
+    const wind = 10 + 26 * this.cue().gust;
     for (const f of flakes) {
       f.ph += dt;
       f.x += (Math.sin(f.ph * 1.4 + f.seed) * 9 + wind * 0.4) * dt;
@@ -6903,7 +6918,7 @@ var Surface = class {
     const span = (right - left) / swags;
     const sag = Math.min(26, span * 0.12);
     const t2 = performance.now() / 1e3;
-    const sway = Math.sin(t2 * 0.7) * 1.2 + life.value.gust * 3;
+    const sway = Math.sin(t2 * 0.7) * 1.2 + this.cue().gust * 3;
     const at = (k, u) => {
       const x0 = left + k * span;
       return [x0 + u * span, top + 4 * sag * u * (1 - u) + sway * Math.sin(u * Math.PI)];
@@ -6940,13 +6955,13 @@ var Surface = class {
     }
     const bulbs = ["#ffcd42", "#ff6b5a", "#7fd3ff", "#fff3c4", "#9be38a"];
     const count2 = swags * 6;
-    const thinking = life.value.think > 0.25;
+    const thinking = this.cue().think > 0.25;
     for (let i = 0; i < count2; i++) {
       const k = Math.floor(i / 6);
       const u = (i % 6 + 0.5) / 6;
       const [x, y] = at(k, u);
       const on = thinking ? (i + Math.floor(t2 * 9)) % 5 < 2 : hash(i, Math.floor(t2 * 0.9 + i * 0.13)) > 0.25;
-      const flash = life.value.done;
+      const flash = this.cue().done;
       const colour = bulbs[i % bulbs.length];
       g.strokeStyle = "rgba(20,30,20,0.9)";
       g.lineWidth = 1;
@@ -11183,8 +11198,9 @@ var ScheduleEngine = class {
   onTheme(name) {
     if (!name) return;
     if (this.applying) {
-      if (name === this.applying || performance.now() > this.applyingSince + 5e3) this.applying = "";
-      return;
+      const mine = sameTheme(name, this.applying);
+      if (mine || performance.now() > this.applyingSince + 5e3) this.applying = "";
+      if (mine) return;
     }
     if (performance.now() < this.quietUntil) return;
     const now = scheduleNow();
@@ -11856,7 +11872,7 @@ var CSS2 = `
 .ae-sched { display: flex; flex-direction: column; gap: 4px; }
 .ae-sched-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; padding: 14px; border-radius: 14px;
   background: var(--ui-widget-surface-background, var(--ui-bg-elevated)); box-shadow: inset 0 0 0 1px var(--ui-stroke-secondary); }
-.ae-tl { position: relative; height: 34px; border-radius: 10px; background: var(--ui-bg-quaternary); margin-bottom: 14px; }
+.ae-tl { position: relative; direction: ltr; height: 34px; border-radius: 10px; background: var(--ui-bg-quaternary); margin-bottom: 14px; }
 .ae-tl-part { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 rgba(0,0,0,0.25); }
 .ae-tl-part:first-child { border-radius: 10px 0 0 10px; }
 .ae-tl-now { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ui-text-primary);
@@ -12117,7 +12133,7 @@ function PointerSelect() {
   const tr = useT();
   const settings = sdk.useValue($settings);
   const choice = pointerChoice(settings);
-  const pick = (id) => updateSettings({ pointer: id !== "off", pointerMode: id === "off" ? settings.pointerMode || "auto" : id });
+  const pick = (id) => updateSettings({ pointer: id !== "off", pointerSet: true, pointerMode: id === "off" ? settings.pointerMode || "auto" : id });
   if (sdk.Select && sdk.SelectTrigger && sdk.SelectContent && sdk.SelectItem && sdk.SelectValue) {
     return /* @__PURE__ */ jsxs3(sdk.Select, { onValueChange: pick, value: choice, children: [
       /* @__PURE__ */ jsx5(sdk.SelectTrigger, { "aria-label": tr("settings.pointer.title"), className: "ae-select-trigger", children: /* @__PURE__ */ jsx5(sdk.SelectValue, {}) }),
@@ -12161,7 +12177,6 @@ function SettingsPage() {
       {
         checked: settings.touches !== false,
         description: tr("settings.touches.desc"),
-        disabled: settings.living === "off",
         label: tr("settings.touches.label"),
         onChange: (value) => updateSettings({ touches: value })
       }
@@ -13297,6 +13312,9 @@ var plugin_default = {
     ctx.onDispose(unCatalog);
     ctx.register({ id: "backdrop-host", area: sdk.TITLEBAR_AREAS.center, render: () => /* @__PURE__ */ jsx11(BackdropHost, {}) });
     ctx.register({ id: "page", area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => /* @__PURE__ */ jsx11(Gallery, {}) });
+    if (typeof sdk.SIDEBAR_NAV_AREA === "string") {
+      ctx.register({ id: "nav", area: sdk.SIDEBAR_NAV_AREA, data: { codicon: "paintcan", label: "Aether", path: ROUTE } });
+    }
     let unPalette = ctx.registerMany(paletteCommands());
     ctx.onDispose(onLocaleChange(() => {
       if (typeof unPalette === "function") unPalette();
