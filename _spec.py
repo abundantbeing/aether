@@ -57,6 +57,7 @@ ENGINES: Dict[str, Tuple[str, Dict[str, float]]] = {
     "lanterns": ("gold lanterns rising over a sleeping town, a garland of lights across the sky", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
     "fireworks": ("fireworks over a city skyline at midnight", {"speed": 0.8, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
     "cabin": ("a pine grove with a cabin at its edge, its window lit, in soft ink; made for light themes", {"speed": 0.6, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "yule": ("Christmas Eve: a lit tree with a star, baubles and presents, snowy rooftops, a sleigh across the moon when you send; give it red and green", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
 }
 
 FINISHES: Dict[str, str] = {
@@ -79,7 +80,7 @@ ENGINE_WEATHER: Dict[str, Tuple[str, ...]] = {
     "aurora": ("clear", "snow"), "summit": ("clear", "snow"), "temple": ("clear", "snow"), "wings": ("clear", "snow"),
     "moonsea": ("clear", "rain", "snow"), "tides": ("clear", "rain", "storm"),
     "sakura": ("clear", "rain"), "horizon": ("clear", "rain"),
-    "pines": ("clear", "snow"), "lanterns": ("clear", "snow"), "fireworks": ("clear", "snow"), "cabin": ("clear", "snow"),
+    "pines": ("clear", "snow"), "lanterns": ("clear", "snow"), "fireworks": ("clear", "snow"), "cabin": ("clear", "snow"), "yule": ("clear", "snow"),
     "drift": ("snow",),
 }
 # Each style's default cell size in CSS pixels; a style not listed uses 2.

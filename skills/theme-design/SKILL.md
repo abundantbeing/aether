@@ -63,6 +63,7 @@ Hermes Desktop connects.
 | `lanterns` | lanterns drifting up over a sleeping town | `dither` bayer4 2px; festivals, gold on deep green or navy |
 | `fireworks` | bursts over a skyline, a gold finale | `none`, `dither` noise; celebrations, New Year |
 | `cabin` | a snowed-in cabin in a pine grove | `dither` bayer4 2px, `invert` on light themes |
+| `yule` | Christmas Eve: a lit tree with a star and presents, a sleigh across the moon on send | `dither` bayer8 2px; colours in order night, pine green, red, gold, white |
 | `svg` | your own drawing (below) | `none`, or any finish |
 
 Finishes: `none`, `dither` (Bayer or noise, crisp pixels; `pixel` 2 to 4; `pattern` bayer2, bayer4,
