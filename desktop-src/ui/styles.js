@@ -201,6 +201,7 @@ export const CSS = `
 @media (max-width: 560px) { .ae-sched-slot { grid-template-columns: 14px 1fr 6.5rem; } .ae-sched-slot > :last-child { grid-column: 2 / -1; } }
 .ae-fin-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ui-text-tertiary); min-width: 3.2em; text-align: right; }
 @media (max-width: 720px) { .ae-ed { grid-template-columns: minmax(0, 1fr); } }
+.ae-ed-foot { margin-inline: calc(-1 * var(--dialog-body-padding, 1rem)); padding-inline: var(--dialog-body-padding, 1rem); background-color: var(--ui-chat-bubble-background) !important; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 /* Desktop's redesigned shell: the gallery takes its page type (the display face for the title, the mono
    caption for section labels) and its squarer corners, from the redesign's own tokens. */
 :root[data-shell='portal'] .ae-title { font-family: var(--portal-font-display); font-size: var(--portal-type-display-xl-size);

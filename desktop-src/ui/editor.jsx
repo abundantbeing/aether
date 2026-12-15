@@ -349,7 +349,7 @@ function Editor({ base }) {
           </fieldset>
         </div>
       </div>
-      <sdk.DialogFooter>
+      <sdk.DialogFooter className="ae-ed-foot">
         <sdk.Button disabled={!changed} onClick={reset} variant="ghost">
           {tr('editor.reset')}
         </sdk.Button>
