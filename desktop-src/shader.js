@@ -1195,11 +1195,11 @@ float curtainLine(float x, float t, float i) {
   float X = x * (0.9 + 0.25 * i) + i * 1.7;
   return 0.17 - 0.06 * i + 0.09 * sin(X * 1.3 + t * 0.2 + i) + 0.12 * (fbm(vec2(X * 0.8, t * 0.05 + i * 3.0)) - 0.5);
 }
-float curtains(vec2 p, float t, float amp, float wave) {
+float curtains(vec2 p, float t, float amp) {
   float v = 0.0;
   for (int k = 0; k < 3; k++) {
     float i = float(k);
-    float d = p.y - curtainLine(p.x, t, i) - wave;
+    float d = p.y - curtainLine(p.x, t, i);
     if (d < -0.012) {
       v += exp(d * 40.0) * 0.55 * (0.85 - 0.2 * i);
       continue;
@@ -1244,12 +1244,12 @@ float engine(vec2 p, float t) {
   float aurora = step(0.35, u_density);
   float v = 0.05 + 0.08 * smoothstep(0.5, -0.2, p.y) + 0.7 * stars(p, 30.0, t, 3.0, 0.3) * smoothstep(-0.1, 0.35, p.y);
   float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
-  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
-  float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
+  float sweep = 1.0 + 0.8 * N_SEND * (0.5 + 0.5 * sin(p.x * 7.0 - t * 5.0));
+  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon * sweep;
   float ground = pinesGround(p.x, aurora);
   if (aurora > 0.5) {
-    if (p.y > ground) v += curtains(p, t, amp, wave);
-    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
+    if (p.y > ground) v += curtains(p, t, amp);
+    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp) * (0.5 + 0.9 * N_DONE);
   } else {
     v = 0.33;
     float md = length(p - vec2(0.42, 0.24));
