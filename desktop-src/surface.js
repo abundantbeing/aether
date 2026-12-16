@@ -139,6 +139,7 @@ class Ledge {
       for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
         const b = sib.getBoundingClientRect()
         if (b.height < 3 || b.width < r.width * 0.5 || b.right < r.left || b.left > r.right) continue
+        if (sib.querySelector('h1, h2, h3')) break
         if (b.bottom > box.top + 6 || b.bottom < box.top - 16 || b.height > window.innerHeight * 0.45) break
         box.left = b.left
         box.top = b.top
