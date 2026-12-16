@@ -365,6 +365,8 @@ class Backdrop {
     this.loop = null
     this.time = STILL_TIME
     this.spin = STILL_TIME
+    this.windDrift = STILL_TIME * 0.3
+    this.gustDrift = 0
     this.lastNow = 0
     this.settings = null
     this.ctx = null
@@ -562,6 +564,9 @@ class Backdrop {
     this.scene = node
     this.time = STILL_TIME
     this.spin = STILL_TIME
+    this.windDrift = STILL_TIME * 0.3
+    this.gustDrift = 0
+    if (this.renderer) this.renderer.setDrift(this.windDrift, this.gustDrift)
     this.resize()
   }
 
@@ -599,7 +604,7 @@ class Backdrop {
       this.lastNow = now
       this.time += dt * speed
       this.stepPointer(dt)
-      this.stepLife(dt)
+      this.stepLife(dt, dt * speed)
       const v = life.value
       const boost = this.settings.living === 'reactive' ? 240 * v.send * v.send + 4 * v.think + 40 * v.tool + 30 * v.done : 0
       this.spin += dt * speed * (1 + boost)
@@ -657,7 +662,7 @@ class Backdrop {
     }
   }
 
-  stepLife(dt) {
+  stepLife(dt, ds = 0) {
     if (!this.renderer || !this.settings || !this.record) return
     const living = this.settings.living || 'off'
     if (living === 'off') {
@@ -684,6 +689,9 @@ class Backdrop {
     const density = typeof own.density === 'number' ? own.density : 0.12
     const wind = 0.3 + 0.2 * Math.sin(this.time * 0.05)
     this.renderer.setWeather(WEATHER_KINDS.indexOf(this.weather), density, wind)
+    this.windDrift += ds * wind
+    if (living === 'reactive') this.gustDrift += ds * life.value.gust
+    this.renderer.setDrift(this.windDrift, this.gustDrift)
   }
 
   disposeScene() {
