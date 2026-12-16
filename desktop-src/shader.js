@@ -1251,8 +1251,14 @@ float engine(vec2 p, float t) {
   float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon * sweep;
   float ground = pinesGround(p.x, aurora);
   if (aurora > 0.5) {
-    if (p.y > ground) v += curtains(p, t, amp);
-    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp) * (0.5 + 0.9 * N_DONE);
+    vec2 m = vec2(p.x, 2.0 * ground - p.y);
+    float sky = smoothstep(ground + 0.2, ground + 0.34, p.y > ground ? p.y : m.y);
+    if (p.y > ground) {
+      if (sky > 0.0) v += curtains(p, t, amp) * sky;
+    } else {
+      v = 0.32 + 0.06 * noise(p * 16.0);
+      if (sky > 0.0) v += 0.3 * curtains(m, t, amp) * sky * (0.5 + 0.9 * N_DONE);
+    }
   } else {
     v = 0.33;
     float md = length(p - vec2(0.42, 0.24));
