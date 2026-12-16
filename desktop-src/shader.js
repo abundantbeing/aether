@@ -1211,21 +1211,21 @@ float curtains(vec2 p, float t, float amp, float wave) {
   }
   return v * amp * 0.58;
 }
-float pinesGround(float x, float aurora, float t) {
-  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+float pinesGround(float x, float aurora) {
+  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4));
 }
 float firWidth(float y, float ht) {
   float u = clamp(y / ht, 0.0, 1.0);
   return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
 }
-float fir(vec2 p, float n, float seed, float aurora, float t) {
+float fir(vec2 p, float n, float seed, float aurora) {
   float c0 = floor(p.x * n);
   float res = -1.0;
   for (int k = -1; k <= 1; k++) {
     float cell = c0 + float(k);
     float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.45 / n;
     float ht = 0.08 + 0.1 * hash(vec2(cell, seed + 2.0));
-    float y = p.y - pinesGround(cx, aurora, t);
+    float y = p.y - pinesGround(cx, aurora);
     float dx = abs(p.x - cx);
     if (y < -0.012 || y > ht) continue;
     if (y < 0.012) {
@@ -1246,7 +1246,7 @@ float engine(vec2 p, float t) {
   float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
   float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
   float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
-  float ground = pinesGround(p.x, aurora, t);
+  float ground = pinesGround(p.x, aurora);
   if (aurora > 0.5) {
     if (p.y > ground) v += curtains(p, t, amp, wave);
     else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
@@ -1254,14 +1254,14 @@ float engine(vec2 p, float t) {
     v = 0.33;
     float md = length(p - vec2(0.42, 0.24));
     if (md < 0.07) v = 1.0;
-    else if (md < 0.1 + 0.04 * N_THINK) v = 0.6;
+    else if (md < 0.1 + 0.04 * N_THINK + 0.05 * N_SEND) v = 0.6;
     if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
     if (p.y < ground) {
       v = 0.7;
       if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
     }
   }
-  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora, t);
+  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora);
   if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
   return clamp(v, 0.0, 1.0);
 }`,
