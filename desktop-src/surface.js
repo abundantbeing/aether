@@ -593,7 +593,7 @@ class Surface {
       if (depth > 5 || len < 3) return
       const x2 = x + Math.cos(a) * len
       const y2 = y + Math.sin(a) * len
-      tc.globalAlpha = 0.25 + 0.12 * (5 - depth)
+      tc.globalAlpha = 0.14 + 0.07 * (5 - depth)
       tc.beginPath()
       tc.moveTo(x, y)
       tc.lineTo(x2, y2)
@@ -859,14 +859,14 @@ class Surface {
     tc.globalCompositeOperation = 'source-over'
     tc.clearRect(0, 0, f.tmp.width, f.tmp.height)
     tc.imageSmoothingEnabled = true
-    tc.globalAlpha = this.colours.light ? 0.7 : 0.6
+    tc.globalAlpha = this.colours.light ? 0.5 : 0.4
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
     tc.globalAlpha = 1
     tc.drawImage(f.tex, 0, 0)
     tc.globalCompositeOperation = 'destination-in'
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
     tc.globalCompositeOperation = 'source-over'
-    this.g.globalAlpha = this.colours.light ? 0.9 : 0.85
+    this.g.globalAlpha = this.colours.light ? 0.8 : 0.72
     this.g.drawImage(f.tmp, f.rect.left, f.rect.top)
     this.g.globalAlpha = 1
   }
