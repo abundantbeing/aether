@@ -230,7 +230,7 @@ const CSS = `
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost, #${LAYER_ID}[data-frost] > .aether-frost { display: block; }
-:root:has(#${LAYER_ID}[data-frost]) .portal-sidebar-head { -webkit-app-region: no-drag; }
+:root[data-aether-frost] .portal-sidebar-head { -webkit-app-region: no-drag !important; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,

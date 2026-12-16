@@ -277,6 +277,7 @@ class Surface {
     this.reactive = settings.living === 'reactive'
     if (this.canvas) this.canvas.style.display = touches ? '' : 'none'
     if (this.layer) this.layer.toggleAttribute('data-frost', Boolean(touches && touches.frost))
+    document.documentElement.toggleAttribute('data-aether-frost', Boolean(this.layer && touches && touches.frost))
     if (changed) {
       this.particles = []
       this.frost = null
@@ -988,6 +989,7 @@ class Surface {
     if (this.wipeFrame) cancelAnimationFrame(this.wipeFrame)
     this.wipeFrame = 0
     if (this.canvas) this.canvas.remove()
+    document.documentElement.removeAttribute('data-aether-frost')
     this.canvas = null
     this.g = null
     this.frost = null
