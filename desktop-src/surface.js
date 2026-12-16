@@ -3,7 +3,7 @@ import { life } from './life.js'
 const COL = 3
 const FILL_SECONDS = 150
 const BLOW_SECONDS = 0.55
-const WIPE = 15
+const WIPE = 34
 const GRAVITY = 420
 const FLAKES = { battery: 0, balanced: 10, high: 18 }
 const CALM = { send: 0, think: 0, gust: 0, done: 0 }
@@ -670,11 +670,11 @@ class Surface {
         const t = len ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len)) : 0
         const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) / WIPE
         if (d >= 1) continue
-        const k = 1 - d * d * (3 - 2 * d)
+        const k = 1 - smooth(0.4, 1, d)
         const c = j * f.cols + i
         if (f.v[c] > 0.01) touched = true
-        f.v[c] *= 1 - 0.9 * k
-        f.hold[c] = Math.max(f.hold[c], 6 * Math.min(1, k * 2))
+        f.v[c] *= 1 - k
+        f.hold[c] = Math.max(f.hold[c], 10 * Math.min(1, k * 2))
       }
     }
     if (touched) this.paint()
