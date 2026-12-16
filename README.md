@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/brand/cover.jpg" width="900" alt="Aether, a Hermes Desktop plugin: a dithered marble Hermes raising the caduceus before a gold Greek-key halo of Aether scenes, over the AETHER wordmark">
+  <img src="docs/brand/cover.jpg" width="900" alt="Aether, a Hermes Desktop plugin: a dithered marble Hermes raising the caduceus before a snow-capped gold Greek-key halo of Aether scenes, between an aurora and a crescent moon, over the AETHER wordmark with snow on its letters">
 </h1>
 
 <p align="center">
@@ -14,7 +14,7 @@
   <a href="#install"><img src="https://img.shields.io/badge/Hermes_Desktop-plugin-FFCD42?style=flat" alt="A Hermes Desktop plugin"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Python-agent_half-3776AB?style=flat&logo=python&logoColor=white" alt="Python agent half"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/JavaScript-desktop_half-F7DF1E?style=flat&logo=javascript&logoColor=111" alt="JavaScript desktop half"></a>
-  <a href="#the-scenes"><img src="https://img.shields.io/badge/WebGL-30_scene_engines-0000F2?style=flat" alt="30 WebGL scene engines"></a>
+  <a href="#the-scenes"><img src="https://img.shields.io/badge/WebGL-31_scene_engines-0000F2?style=flat" alt="31 WebGL scene engines"></a>
   <a href="https://github.com/abundantbeing"><img src="https://img.shields.io/badge/by-abundantbeing-181717?style=flat&logo=github&logoColor=white" alt="by abundantbeing on GitHub"></a>
 </p>
 
