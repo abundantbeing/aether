@@ -559,34 +559,19 @@ class Surface {
     return r.width > 20 && r.height > 20 ? r : null
   }
 
-  headBand() {
-    const root = document.documentElement
-    if (root.getAttribute('data-shell') !== 'portal') return this.bandTop || 40
-    const style = getComputedStyle(root)
-    const rem = parseFloat(style.fontSize) || 16
-    const size = name => {
-      const raw = style.getPropertyValue(name).trim()
-      const n = parseFloat(raw)
-      return Number.isFinite(n) ? (raw.endsWith('rem') ? n * rem : n) : 0
-    }
-    return (size('--portal-sidebar-head-top') || 30) + (size('--portal-sidebar-head-bottom') || 24) + 40
-  }
-
   buildFrost(rect) {
     const cs = 4
     const cols = Math.ceil(rect.width / cs)
     const rows = Math.ceil(rect.height / cs)
-    const band = this.headBand()
     const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows), hold: new Float32Array(cols * rows) }
     for (let j = 0; j < rows; j++) {
-      const clear = smooth(band - 8, band + 26, (j + 0.5) * cs)
       for (let i = 0; i < cols; i++) {
         const x = i / cols
         const y = j / rows
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1)
         const grain = fbm(i * 0.23, j * 0.23) * 0.9 + 0.35
-        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6)) * clear
-        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05)) * clear
+        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6))
+        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05))
       }
     }
     f.age = 0
