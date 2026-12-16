@@ -41,6 +41,7 @@ uniform vec4 u_clock;
 uniform vec4 u_weather;
 uniform vec4 u_react;
 uniform float u_spin;
+uniform vec2 u_drift;
 #define L_SEND u_life.x
 #define L_THINK u_life.y
 #define L_TOOL u_life.z
@@ -53,6 +54,8 @@ uniform float u_spin;
 #define C_DECL u_clock.y
 #define C_OFFSET u_clock.z
 #define C_LIVING u_clock.w
+#define W_DRIFT u_drift.x
+#define G_DRIFT u_drift.y
 #define N_SEND (u_react.x < 0.5 ? L_SEND : 0.0)
 #define N_THINK (u_react.y < 0.5 ? L_THINK : 0.0)
 #define N_TOOL (u_react.z < 0.5 ? L_TOOL : 0.0)
@@ -133,9 +136,9 @@ float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 float bayer2s(vec2 a) { return bayer2(a); }
 float ign(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
 
-float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
+float flakeLayer(vec2 p, float t, float cells, float speed, float shift, float dens, float seed, float rad) {
   float yy = p.y + t * speed;
-  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
+  float xx = p.x - shift * speed + sin(yy * 4.0 + seed) * 0.03;
   vec2 g = vec2(xx, yy) * cells;
   vec2 id = floor(g);
   if (hash(id + seed) > dens) return 0.0;
@@ -1167,7 +1170,7 @@ float engine(vec2 p, float t) {
       }
     }
   }
-  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 - L_GUST * 0.4, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
+  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 * t - 0.4 * G_DRIFT, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
   if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
   return clamp(v, 0.0, 1.0);
 }`,
@@ -1183,7 +1186,7 @@ float engine(vec2 p, float t) {
   if (p.y < h1) v = 0.55 - 0.45 * smoothstep(h1 - 0.05, h1 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
   else if (p.y < h1 + 0.07 && N_THINK > 0.05 && noise(vec2(p.x * 10.0 - t * 1.8, p.y * 22.0)) > 0.62) v = max(v, 0.24 * N_THINK * (1.0 - (p.y - h1) / 0.07));
   if (p.y < h2) v = 0.82 - 0.45 * smoothstep(h2 - 0.05, h2 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
-  float w = 1.2 + 1.6 * L_GUST + u_weather.z;
+  float w = 1.2 * t + 1.6 * G_DRIFT + W_DRIFT;
   float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
   float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
   if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
@@ -1598,7 +1601,7 @@ float rainfall(vec2 p, float t, float heavy) {
 }
 
 float snowfall(vec2 p, float t, float dens) {
-  float w = u_weather.z + L_GUST * 1.6;
+  float w = W_DRIFT + 1.6 * G_DRIFT;
   float a = flakeLayer(p, t, 26.0, 0.1, w * 1.4, dens * 0.35, 5.0, 1.0);
   float b = flakeLayer(p, t, 44.0, 0.06, w, dens * 0.35, 0.0, 0.9) * 0.85;
   float c = flakeLayer(p, t, 70.0, 0.035, w * 0.6, dens * 0.25, 11.0, 0.75) * 0.6;
