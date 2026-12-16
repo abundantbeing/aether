@@ -64,6 +64,7 @@ export class SceneRenderer {
     this.clock = new Float32Array([12, 0, 0, 0])
     this.weather = new Float32Array(4)
     this.react = new Float32Array(4)
+    this.drift = new Float32Array(2)
     this.gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -113,7 +114,7 @@ export class SceneRenderer {
     const names = ['u_res', 'u_time', 'u_c0', 'u_c1', 'u_c2', 'u_c3', 'u_c4', 'u_n', 'u_scale', 'u_intensity',
       'u_density', 'u_seed', 'u_dir', 'u_cell', 'u_levels', 'u_pattern', 'u_glyphs', 'u_glyphCount', 'u_tex',
       'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3',
-      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react', 'u_spin']
+      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react', 'u_spin', 'u_drift']
     const loc = {}
     for (const n of names) loc[n] = gl.getUniformLocation(p, n)
     const entry = { program: p, loc, pos: gl.getAttribLocation(p, 'a_pos') }
@@ -231,6 +232,7 @@ export class SceneRenderer {
     gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3])
     const w = this.weather
     gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3])
+    gl.uniform2f(loc.u_drift, this.drift[0], this.drift[1])
     const r = this.react
     gl.uniform4f(loc.u_react, r[0], r[1], r[2], r[3])
     if (this.glyphTex && loc.u_glyphs) {
@@ -320,6 +322,11 @@ export class SceneRenderer {
     w[0] = kind
     w[1] = density
     w[2] = wind
+  }
+
+  setDrift(wind, gust) {
+    this.drift[0] = wind
+    this.drift[1] = gust
   }
 
   setReactions(send, think, tool, done) {
