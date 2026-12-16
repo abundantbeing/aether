@@ -1312,11 +1312,11 @@ float curtainLine(float x, float t, float i) {
   float X = x * (0.9 + 0.25 * i) + i * 1.7;
   return 0.17 - 0.06 * i + 0.09 * sin(X * 1.3 + t * 0.2 + i) + 0.12 * (fbm(vec2(X * 0.8, t * 0.05 + i * 3.0)) - 0.5);
 }
-float curtains(vec2 p, float t, float amp, float wave) {
+float curtains(vec2 p, float t, float amp) {
   float v = 0.0;
   for (int k = 0; k < 3; k++) {
     float i = float(k);
-    float d = p.y - curtainLine(p.x, t, i) - wave;
+    float d = p.y - curtainLine(p.x, t, i);
     if (d < -0.012) {
       v += exp(d * 40.0) * 0.55 * (0.85 - 0.2 * i);
       continue;
@@ -1328,21 +1328,21 @@ float curtains(vec2 p, float t, float amp, float wave) {
   }
   return v * amp * 0.58;
 }
-float pinesGround(float x, float aurora, float t) {
-  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4 + N_SEND * sin(t * 6.0) * 0.5));
+float pinesGround(float x, float aurora) {
+  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4));
 }
 float firWidth(float y, float ht) {
   float u = clamp(y / ht, 0.0, 1.0);
   return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
 }
-float fir(vec2 p, float n, float seed, float aurora, float t) {
+float fir(vec2 p, float n, float seed, float aurora) {
   float c0 = floor(p.x * n);
   float res = -1.0;
   for (int k = -1; k <= 1; k++) {
     float cell = c0 + float(k);
     float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.45 / n;
     float ht = 0.08 + 0.1 * hash(vec2(cell, seed + 2.0));
-    float y = p.y - pinesGround(cx, aurora, t);
+    float y = p.y - pinesGround(cx, aurora);
     float dx = abs(p.x - cx);
     if (y < -0.012 || y > ht) continue;
     if (y < 0.012) {
@@ -1361,24 +1361,24 @@ float engine(vec2 p, float t) {
   float aurora = step(0.35, u_density);
   float v = 0.05 + 0.08 * smoothstep(0.5, -0.2, p.y) + 0.7 * stars(p, 30.0, t, 3.0, 0.3) * smoothstep(-0.1, 0.35, p.y);
   float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
-  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon;
-  float wave = 0.035 * N_SEND * sin(p.x * 7.0 - t * 5.0);
-  float ground = pinesGround(p.x, aurora, t);
+  float sweep = 1.0 + 0.8 * N_SEND * (0.5 + 0.5 * sin(p.x * 7.0 - t * 5.0));
+  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon * sweep;
+  float ground = pinesGround(p.x, aurora);
   if (aurora > 0.5) {
-    if (p.y > ground) v += curtains(p, t, amp, wave);
-    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp, wave) * (0.5 + 0.9 * N_DONE);
+    if (p.y > ground) v += curtains(p, t, amp);
+    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp) * (0.5 + 0.9 * N_DONE);
   } else {
     v = 0.33;
     float md = length(p - vec2(0.42, 0.24));
     if (md < 0.07) v = 1.0;
-    else if (md < 0.1 + 0.04 * N_THINK) v = 0.6;
+    else if (md < 0.1 + 0.04 * N_THINK + 0.05 * N_SEND) v = 0.6;
     if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
     if (p.y < ground) {
       v = 0.7;
       if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
     }
   }
-  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora, t);
+  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora);
   if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
   return clamp(v, 0.0, 1.0);
 }`,
@@ -6478,7 +6478,7 @@ function wireLife(ctx, sdk2) {
 var COL = 3;
 var FILL_SECONDS = 150;
 var BLOW_SECONDS = 0.55;
-var WIPE = 15;
+var WIPE = 34;
 var GRAVITY = 420;
 var FLAKES = { battery: 0, balanced: 10, high: 18 };
 var CALM = { send: 0, think: 0, gust: 0, done: 0 };
@@ -6989,33 +6989,19 @@ var Surface = class {
     const r = this.frostEl.getBoundingClientRect();
     return r.width > 20 && r.height > 20 ? r : null;
   }
-  headBand() {
-    const root = document.documentElement;
-    if (root.getAttribute("data-shell") !== "portal") return this.bandTop || 40;
-    const style = getComputedStyle(root);
-    const rem = parseFloat(style.fontSize) || 16;
-    const size = (name) => {
-      const raw = style.getPropertyValue(name).trim();
-      const n = parseFloat(raw);
-      return Number.isFinite(n) ? raw.endsWith("rem") ? n * rem : n : 0;
-    };
-    return (size("--portal-sidebar-head-top") || 30) + (size("--portal-sidebar-head-bottom") || 24) + 40;
-  }
   buildFrost(rect) {
     const cs = 4;
     const cols = Math.ceil(rect.width / cs);
     const rows = Math.ceil(rect.height / cs);
-    const band = this.headBand();
     const f = { cs, cols, rows, rect, v: new Float32Array(cols * rows), target: new Float32Array(cols * rows), deep: new Float32Array(cols * rows), hold: new Float32Array(cols * rows) };
     for (let j = 0; j < rows; j++) {
-      const clear = smooth(band - 8, band + 26, (j + 0.5) * cs);
       for (let i = 0; i < cols; i++) {
         const x = i / cols;
         const y = j / rows;
         const edge = Math.min(Math.min(x, 1 - x) * 1.6, Math.min(y, 1 - y) * 1.1);
         const grain = fbm(i * 0.23, j * 0.23) * 0.9 + 0.35;
-        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6)) * clear;
-        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05)) * clear;
+        f.target[j * cols + i] = Math.min(1, Math.max(0, grain - edge * 2.6));
+        f.deep[j * cols + i] = Math.min(0.92, Math.max(0, grain - edge * 1.05));
       }
     }
     f.age = 0;
@@ -7037,7 +7023,7 @@ var Surface = class {
       if (depth > 5 || len < 3) return;
       const x2 = x + Math.cos(a) * len;
       const y2 = y + Math.sin(a) * len;
-      tc.globalAlpha = 0.25 + 0.12 * (5 - depth);
+      tc.globalAlpha = 0.14 + 0.07 * (5 - depth);
       tc.beginPath();
       tc.moveTo(x, y);
       tc.lineTo(x2, y2);
@@ -7058,6 +7044,11 @@ var Surface = class {
       else fern(Math.random() * w, 0, Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0);
     }
     tc.globalAlpha = 1;
+    tc.globalCompositeOperation = "copy";
+    tc.filter = "blur(0.6px)";
+    tc.drawImage(f.tex, 0, 0);
+    tc.filter = "none";
+    tc.globalCompositeOperation = "source-over";
     return f;
   }
   stepFrost(dt) {
@@ -7112,11 +7103,11 @@ var Surface = class {
         const t2 = len ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
         const d = Math.hypot(px - ax - dx * t2, py - ay - dy * t2) / WIPE;
         if (d >= 1) continue;
-        const k = 1 - d * d * (3 - 2 * d);
+        const k = 1 - smooth(0.4, 1, d);
         const c = j * f.cols + i;
         if (f.v[c] > 0.01) touched = true;
-        f.v[c] *= 1 - 0.9 * k;
-        f.hold[c] = Math.max(f.hold[c], 6 * Math.min(1, k * 2));
+        f.v[c] *= 1 - k;
+        f.hold[c] = Math.max(f.hold[c], 10 * Math.min(1, k * 2));
       }
     }
     if (touched) this.paint();
@@ -7250,13 +7241,33 @@ var Surface = class {
     }
     g.globalAlpha = 1;
   }
+  softFrost(f) {
+    const { cols, rows } = f;
+    const a = f.soft || (f.soft = new Float32Array(cols * rows));
+    const b = f.blur || (f.blur = new Float32Array(cols * rows));
+    for (let i = 0; i < a.length; i++) a[i] = Math.min(1, Math.max(0, f.v[i]));
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < rows; j++) {
+        const r = j * cols;
+        for (let i = 0; i < cols; i++) b[r + i] = (a[r + Math.max(0, i - 1)] + a[r + i] + a[r + Math.min(cols - 1, i + 1)]) / 3;
+      }
+      for (let j = 0; j < rows; j++) {
+        const up = Math.max(0, j - 1) * cols;
+        const r = j * cols;
+        const dn = Math.min(rows - 1, j + 1) * cols;
+        for (let i = 0; i < cols; i++) a[r + i] = (b[up + i] + b[r + i] + b[dn + i]) / 3;
+      }
+    }
+    return a;
+  }
   drawFrost() {
     const f = this.frost;
     if (!f) return;
     const d = f.image.data;
+    const soft = this.softFrost(f);
     let any = 0;
-    for (let i = 0; i < f.v.length; i++) {
-      const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255);
+    for (let i = 0; i < soft.length; i++) {
+      const a = Math.round(soft[i] * 255);
       d[i * 4] = f.tint[0];
       d[i * 4 + 1] = f.tint[1];
       d[i * 4 + 2] = f.tint[2];
@@ -7269,14 +7280,14 @@ var Surface = class {
     tc.globalCompositeOperation = "source-over";
     tc.clearRect(0, 0, f.tmp.width, f.tmp.height);
     tc.imageSmoothingEnabled = true;
-    tc.globalAlpha = this.colours.light ? 0.7 : 0.6;
+    tc.globalAlpha = this.colours.light ? 0.5 : 0.4;
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
     tc.globalAlpha = 1;
     tc.drawImage(f.tex, 0, 0);
     tc.globalCompositeOperation = "destination-in";
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
     tc.globalCompositeOperation = "source-over";
-    this.g.globalAlpha = this.colours.light ? 0.9 : 0.85;
+    this.g.globalAlpha = this.colours.light ? 0.8 : 0.72;
     this.g.drawImage(f.tmp, f.rect.left, f.rect.top);
     this.g.globalAlpha = 1;
   }
@@ -7607,7 +7618,6 @@ var CSS = `
   --aether-lamp-colour: var(--aether-film-b);
   --aether-lamp: 14%;
   --aether-lamp-rim: 80%;
-  --aether-sheen: 26%;
   --aether-film-a: #fff;
   --aether-film-b: #fff;
   --aether-film-c: #fff;
@@ -7636,7 +7646,6 @@ var CSS = `
   --aether-lamp-colour: #fff;
   --aether-lamp: 40%;
   --aether-lamp-rim: 100%;
-  --aether-sheen: 40%;
   --aether-keep-base: 14%;
   --aether-blur-base: 6px;
   --aether-glass-lift: 1.4;
@@ -7657,8 +7666,7 @@ var CSS = `
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-sheen { display: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
 /* The lit edge: a hairline of the shimmer where the glass meets the conversation, and its glow
@@ -7697,44 +7705,16 @@ var CSS = `
 }
 #${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-glint,
 #${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-lamp > i { opacity: 1; }
-/* The drifting light: a broad glow with no edge to it, wider than the pane, that rolls down the glass
-   and rests out of sight; its copy inside the rim lights the edge where it crosses. */
-#${LAYER_ID} > .aether-frost > .aether-sheen,
-#${LAYER_ID} > .aether-frost > .aether-lamp > b {
-  position: absolute; left: -35%; top: -50%; width: 170%; height: 44%; opacity: 0; pointer-events: none;
-  transform: translate3d(0, 0, 0); will-change: transform, opacity;
-}
-#${LAYER_ID} > .aether-frost > .aether-sheen {
-  background: radial-gradient(closest-side,
-    color-mix(in oklab, var(--aether-film-b) min(100%, calc(var(--aether-sheen) * var(--aether-shine-k, 1))), transparent),
-    color-mix(in oklab, var(--aether-film-a) min(100%, calc(var(--aether-sheen) * 0.4 * var(--aether-shine-k, 1))), transparent) 55%,
-    transparent);
-}
-#${LAYER_ID} > .aether-frost > .aether-lamp > b {
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
-}
-@keyframes aether-sheen {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  4% { opacity: 1; }
-  15% { opacity: 1; }
-  18%, 100% { transform: translate3d(0, 380%, 0); opacity: 0; }
-}
 @keyframes aether-edge-flow {
   from { transform: translate3d(0, -640px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
-#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; --aether-sheen-time: 17s; }
-#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; --aether-sheen-time: 34s; }
+#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; }
+#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; }
 #${LAYER_ID}[data-glass-motion] > .aether-frost::after {
   animation: aether-edge-flow var(--aether-edge-time) linear infinite;
 }
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-sheen,
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-lamp > b {
-  animation: aether-sheen var(--aether-sheen-time) cubic-bezier(0.45, 0, 0.35, 1) 4s infinite;
-}
-#${LAYER_ID}[data-paused] > .aether-frost::after,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-sheen,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-lamp > b { animation-play-state: paused; }
+#${LAYER_ID}[data-paused] > .aether-frost::after { animation-play-state: paused; }
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
@@ -7750,7 +7730,6 @@ var CSS = `
   --aether-blur-base: 24px;
   --aether-glass-lift: 1.3;
   --aether-pane-bright: 1;
-  --aether-sheen: 38%;
   --aether-rim-hi: color-mix(in oklab, var(--aether-film-b) min(100%, calc(30% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-mid: color-mix(in oklab, var(--aether-film-b) min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-lo: color-mix(in oklab, var(--aether-film-c) min(100%, calc(12% * var(--aether-shine-k, 1))), transparent);
@@ -7763,7 +7742,6 @@ var CSS = `
   --aether-blur-base: 20px;
   --aether-glass-lift: 1.3;
   --aether-pane-bright: 1.02;
-  --aether-sheen: 42%;
   --aether-rim-hi: color-mix(in oklab, #fff min(100%, calc(85% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-mid: color-mix(in oklab, #fff min(100%, calc(40% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-lo: color-mix(in oklab, #000 min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
@@ -7944,10 +7922,8 @@ var Backdrop = class {
         const lamp = document.createElement("div");
         lamp.className = "aether-lamp";
         const dot = document.createElement("i");
-        lamp.append(dot, document.createElement("b"));
-        const sheen = document.createElement("div");
-        sheen.className = "aether-sheen";
-        frost.append(sheen, glint, lamp);
+        lamp.append(dot);
+        frost.append(glint, lamp);
         this.layer.append(frost);
         this.lamps.push({ frost, glint, dot });
         if (side === "left") this.frostLeft = frost;
@@ -8259,7 +8235,7 @@ var ar_default = {
     },
     glassShine: {
       label: "\u0644\u0645\u0639\u0627\u0646 \u0627\u0644\u0632\u062C\u0627\u062C",
-      desc: "\u0627\u0644\u0636\u0648\u0621 \u0639\u0644\u0649 \u0627\u0644\u0632\u062C\u0627\u062C: \u062D\u0627\u0641\u062A\u0647 \u0648\u0644\u0645\u0639\u062A\u0647 \u0648\u0627\u0644\u0628\u0631\u064A\u0642 \u0627\u0644\u0630\u064A \u064A\u0639\u0628\u0631\u0647 \u0628\u064A\u0646 \u062D\u064A\u0646 \u0648\u0622\u062E\u0631."
+      desc: "\u0627\u0644\u0636\u0648\u0621 \u0639\u0644\u0649 \u0627\u0644\u0632\u062C\u0627\u062C: \u062D\u0627\u0641\u062A\u0647 \u0648\u0644\u0645\u0639\u062A\u0647 \u0648\u0627\u0644\u062A\u0648\u0647\u062C \u0627\u0644\u0630\u064A \u064A\u062A\u0628\u0639 \u0627\u0644\u0645\u0624\u0634\u0631."
     },
     reduced: {
       label: "\u0627\u062A\u0628\u0627\u0639 \u062A\u0642\u0644\u064A\u0644 \u0627\u0644\u062D\u0631\u0643\u0629 \u0641\u064A \u0627\u0644\u0646\u0638\u0627\u0645",
@@ -8670,7 +8646,7 @@ var de_default = {
     },
     glassShine: {
       label: "Glasglanz",
-      desc: "Das Licht auf dem Glas: sein Rand, sein Schimmer und das Glitzern, das ab und zu dar\xFCberzieht."
+      desc: "Das Licht auf dem Glas: sein Rand, sein Schimmer und das Leuchten, das dem Zeiger folgt."
     },
     reduced: {
       label: "Reduzierte Bewegung des Systems beachten",
@@ -9081,7 +9057,7 @@ var en_default = {
     },
     glassShine: {
       label: "Glass shine",
-      desc: "The light on the glass: its rim, its sheen and the glisten that crosses it now and then."
+      desc: "The light on the glass: its rim, its sheen and the glow that follows the pointer."
     },
     reduced: {
       label: "Follow the system's reduced motion",
@@ -9492,7 +9468,7 @@ var es_default = {
     },
     glassShine: {
       label: "Brillo del cristal",
-      desc: "La luz sobre el cristal: su borde, su reflejo y el destello que lo cruza de vez en cuando."
+      desc: "La luz sobre el cristal: su borde, su reflejo y el brillo que sigue al puntero."
     },
     reduced: {
       label: "Seguir la reducci\xF3n de movimiento del sistema",
@@ -9903,7 +9879,7 @@ var fr_default = {
     },
     glassShine: {
       label: "\xC9clat de la vitre",
-      desc: "La lumi\xE8re sur la vitre : son bord, son reflet et la lueur qui la traverse de temps en temps."
+      desc: "La lumi\xE8re sur la vitre : son bord, son reflet et la lueur qui suit le pointeur."
     },
     reduced: {
       label: "Suivre la r\xE9duction des animations du syst\xE8me",
@@ -10314,7 +10290,7 @@ var ja_default = {
     },
     glassShine: {
       label: "\u30AC\u30E9\u30B9\u306E\u8F1D\u304D",
-      desc: "\u30AC\u30E9\u30B9\u306B\u5F53\u305F\u308B\u5149\u3067\u3059\u3002\u7E01\u3001\u3064\u3084\u3001\u3068\u304D\u3069\u304D\u6A2A\u5207\u308B\u304D\u3089\u3081\u304D\u3002"
+      desc: "\u30AC\u30E9\u30B9\u306B\u5F53\u305F\u308B\u5149\u3067\u3059\u3002\u7E01\u3001\u3064\u3084\u3001\u30DD\u30A4\u30F3\u30BF\u30FC\u306B\u3064\u3044\u3066\u304F\u308B\u5149\u3002"
     },
     reduced: {
       label: "\u30B7\u30B9\u30C6\u30E0\u306E\u300C\u8996\u5DEE\u52B9\u679C\u3092\u6E1B\u3089\u3059\u300D\u306B\u5F93\u3046",
@@ -10725,7 +10701,7 @@ var ru_default = {
     },
     glassShine: {
       label: "\u0411\u043B\u0435\u0441\u043A \u0441\u0442\u0435\u043A\u043B\u0430",
-      desc: "\u0421\u0432\u0435\u0442 \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435: \u0435\u0433\u043E \u043A\u0440\u043E\u043C\u043A\u0430, \u043E\u0442\u0431\u043B\u0435\u0441\u043A \u0438 \u0438\u0441\u043A\u0440\u0430, \u0447\u0442\u043E \u0432\u0440\u0435\u043C\u044F \u043E\u0442 \u0432\u0440\u0435\u043C\u0435\u043D\u0438 \u043F\u0440\u043E\u0431\u0435\u0433\u0430\u0435\u0442 \u043F\u043E \u043D\u0435\u043C\u0443."
+      desc: "\u0421\u0432\u0435\u0442 \u043D\u0430 \u0441\u0442\u0435\u043A\u043B\u0435: \u0435\u0433\u043E \u043A\u0440\u043E\u043C\u043A\u0430, \u043E\u0442\u0431\u043B\u0435\u0441\u043A \u0438 \u0441\u0432\u0435\u0447\u0435\u043D\u0438\u0435, \u0447\u0442\u043E \u0441\u043B\u0435\u0434\u0443\u0435\u0442 \u0437\u0430 \u0443\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u0435\u043C."
     },
     reduced: {
       label: "\u0423\u0447\u0438\u0442\u044B\u0432\u0430\u0442\u044C \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435",
@@ -11136,7 +11112,7 @@ var zh_default = {
     },
     glassShine: {
       label: "\u73BB\u7483\u5149\u6CFD",
-      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u8FB9\u7F18\u3001\u5149\u6CFD\uFF0C\u4EE5\u53CA\u4E0D\u65F6\u5212\u8FC7\u7684\u95EA\u5149\u3002"
+      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u8FB9\u7F18\u3001\u5149\u6CFD\uFF0C\u4EE5\u53CA\u8DDF\u7740\u6307\u9488\u79FB\u52A8\u7684\u5149\u6655\u3002"
     },
     reduced: {
       label: "\u9075\u5FAA\u7CFB\u7EDF\u7684\u51CF\u5C11\u52A8\u6001\u6548\u679C",
@@ -11547,7 +11523,7 @@ var zh_hant_default = {
     },
     glassShine: {
       label: "\u73BB\u7483\u5149\u6FA4",
-      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u908A\u7DE3\u3001\u5149\u6FA4\uFF0C\u4EE5\u53CA\u4E0D\u6642\u5283\u904E\u7684\u9583\u5149\u3002"
+      desc: "\u73BB\u7483\u4E0A\u7684\u5149\uFF1A\u5B83\u7684\u908A\u7DE3\u3001\u5149\u6FA4\uFF0C\u4EE5\u53CA\u8DDF\u8457\u6307\u6A19\u79FB\u52D5\u7684\u5149\u6688\u3002"
     },
     reduced: {
       label: "\u9075\u5FAA\u7CFB\u7D71\u7684\u6E1B\u5C11\u52D5\u614B\u6548\u679C",
