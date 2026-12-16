@@ -246,7 +246,10 @@ class Surface {
     if (this.moving || !this.ctx) return
     this.ctx.setTimeout(() => {
       this.step(0)
-      if (this.frost) this.frost.v.set(this.frost.target)
+      if (this.frost) {
+        this.frost.v.set(this.frost.target)
+        this.frost.dirty = true
+      }
       this.draw()
     }, 60)
   }
@@ -575,6 +578,8 @@ class Surface {
       }
     }
     f.age = 0
+    f.dirty = true
+    f.drift = 0
     f.tint = this.colours && this.colours.light ? [196, 212, 236] : [255, 255, 255]
     if (this.touches.full) f.v.set(f.target.map(t => t * 0.85))
     f.mask = document.createElement('canvas')
@@ -642,14 +647,19 @@ class Surface {
     const down = Math.min(1, dt * 1.4)
     fr.age += dt
     const reach = Math.min(1, fr.age / 90)
+    let moved = 0
     for (let i = 0; i < fr.v.length; i++) {
       const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep
       if (fr.hold[i] > 0) {
         fr.hold[i] -= dt
         if (fr.v[i] <= target) continue
       }
-      fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down)
+      const step = (target - fr.v[i]) * (fr.v[i] < target ? up : down)
+      fr.v[i] += step
+      moved = Math.max(moved, Math.abs(step))
     }
+    fr.drift += moved
+    if (fr.drift > 0.004) fr.dirty = true
   }
 
   wipeFrost(from, x, y) {
@@ -682,7 +692,10 @@ class Surface {
         f.hold[c] = Math.max(f.hold[c], 10 * Math.min(1, k * 2))
       }
     }
-    if (touched) this.paint()
+    if (touched) {
+      f.dirty = true
+      this.paint()
+    }
   }
 
   paint() {
@@ -839,9 +852,9 @@ class Surface {
     return a
   }
 
-  drawFrost() {
-    const f = this.frost
-    if (!f) return
+  composeFrost(f) {
+    f.dirty = false
+    f.drift = 0
     const d = f.image.data
     const soft = this.softFrost(f)
     let any = 0
@@ -853,7 +866,8 @@ class Surface {
       d[i * 4 + 3] = a
       any |= a
     }
-    if (!any) return
+    f.empty = !any
+    if (f.empty) return
     f.mctx.putImageData(f.image, 0, 0)
     const tc = f.tmp.getContext('2d')
     tc.globalCompositeOperation = 'source-over'
@@ -866,6 +880,13 @@ class Surface {
     tc.globalCompositeOperation = 'destination-in'
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height)
     tc.globalCompositeOperation = 'source-over'
+  }
+
+  drawFrost() {
+    const f = this.frost
+    if (!f) return
+    if (f.dirty) this.composeFrost(f)
+    if (f.empty) return
     this.g.globalAlpha = this.colours.light ? 0.8 : 0.72
     this.g.drawImage(f.tmp, f.rect.left, f.rect.top)
     this.g.globalAlpha = 1
