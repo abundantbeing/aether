@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/brand/cover.jpg" width="900" alt="Aether, a Hermes Desktop plugin: a dithered marble Hermes raising the caduceus before a gold Greek-key halo of Aether scenes, over the AETHER wordmark">
+  <img src="docs/brand/cover.jpg" width="900" alt="Aether, a Hermes Desktop plugin: a dithered marble Hermes raising the caduceus before a snow-capped gold Greek-key halo of Aether scenes, between an aurora and a crescent moon, over the AETHER wordmark with snow on its letters">
 </h1>
 
 <p align="center">
