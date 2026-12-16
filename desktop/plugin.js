@@ -160,6 +160,7 @@ uniform vec4 u_clock;
 uniform vec4 u_weather;
 uniform vec4 u_react;
 uniform float u_spin;
+uniform vec2 u_drift;
 #define L_SEND u_life.x
 #define L_THINK u_life.y
 #define L_TOOL u_life.z
@@ -172,6 +173,8 @@ uniform float u_spin;
 #define C_DECL u_clock.y
 #define C_OFFSET u_clock.z
 #define C_LIVING u_clock.w
+#define W_DRIFT u_drift.x
+#define G_DRIFT u_drift.y
 #define N_SEND (u_react.x < 0.5 ? L_SEND : 0.0)
 #define N_THINK (u_react.y < 0.5 ? L_THINK : 0.0)
 #define N_TOOL (u_react.z < 0.5 ? L_TOOL : 0.0)
@@ -252,9 +255,9 @@ float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 float bayer2s(vec2 a) { return bayer2(a); }
 float ign(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
 
-float flakeLayer(vec2 p, float t, float cells, float speed, float wind, float dens, float seed, float rad) {
+float flakeLayer(vec2 p, float t, float cells, float speed, float shift, float dens, float seed, float rad) {
   float yy = p.y + t * speed;
-  float xx = p.x - wind * t * speed + sin(yy * 4.0 + seed) * 0.03;
+  float xx = p.x - shift * speed + sin(yy * 4.0 + seed) * 0.03;
   vec2 g = vec2(xx, yy) * cells;
   vec2 id = floor(g);
   if (hash(id + seed) > dens) return 0.0;
@@ -1284,7 +1287,7 @@ float engine(vec2 p, float t) {
       }
     }
   }
-  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 - L_GUST * 0.4, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
+  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 * t - 0.4 * G_DRIFT, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
   if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
   return clamp(v, 0.0, 1.0);
 }`,
@@ -1300,7 +1303,7 @@ float engine(vec2 p, float t) {
   if (p.y < h1) v = 0.55 - 0.45 * smoothstep(h1 - 0.05, h1 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
   else if (p.y < h1 + 0.07 && N_THINK > 0.05 && noise(vec2(p.x * 10.0 - t * 1.8, p.y * 22.0)) > 0.62) v = max(v, 0.24 * N_THINK * (1.0 - (p.y - h1) / 0.07));
   if (p.y < h2) v = 0.82 - 0.45 * smoothstep(h2 - 0.05, h2 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
-  float w = 1.2 + 1.6 * L_GUST + u_weather.z;
+  float w = 1.2 * t + 1.6 * G_DRIFT + W_DRIFT;
   float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
   float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
   if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
@@ -1365,8 +1368,14 @@ float engine(vec2 p, float t) {
   float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon * sweep;
   float ground = pinesGround(p.x, aurora);
   if (aurora > 0.5) {
-    if (p.y > ground) v += curtains(p, t, amp);
-    else v = 0.32 + 0.06 * noise(p * 16.0) + 0.3 * curtains(vec2(p.x, -0.4 - p.y), t, amp) * (0.5 + 0.9 * N_DONE);
+    vec2 m = vec2(p.x, 2.0 * ground - p.y);
+    float sky = smoothstep(ground + 0.2, ground + 0.34, p.y > ground ? p.y : m.y);
+    if (p.y > ground) {
+      if (sky > 0.0) v += curtains(p, t, amp) * sky;
+    } else {
+      v = 0.32 + 0.06 * noise(p * 16.0);
+      if (sky > 0.0) v += 0.3 * curtains(m, t, amp) * sky * (0.5 + 0.9 * N_DONE);
+    }
   } else {
     v = 0.33;
     float md = length(p - vec2(0.42, 0.24));
@@ -1375,7 +1384,7 @@ float engine(vec2 p, float t) {
     if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
     if (p.y < ground) {
       v = 0.7;
-      if (N_DONE > 0.05 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
+      if (N_DONE > 0.05 && p.y < ground - 0.04 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
     }
   }
   float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora);
@@ -1714,7 +1723,7 @@ float rainfall(vec2 p, float t, float heavy) {
 }
 
 float snowfall(vec2 p, float t, float dens) {
-  float w = u_weather.z + L_GUST * 1.6;
+  float w = W_DRIFT + 1.6 * G_DRIFT;
   float a = flakeLayer(p, t, 26.0, 0.1, w * 1.4, dens * 0.35, 5.0, 1.0);
   float b = flakeLayer(p, t, 44.0, 0.06, w, dens * 0.35, 0.0, 0.9) * 0.85;
   float c = flakeLayer(p, t, 70.0, 0.035, w * 0.6, dens * 0.25, 11.0, 0.75) * 0.6;
@@ -1994,6 +2003,7 @@ var SceneRenderer = class {
     this.clock = new Float32Array([12, 0, 0, 0]);
     this.weather = new Float32Array(4);
     this.react = new Float32Array(4);
+    this.drift = new Float32Array(2);
     this.gl = canvas.getContext("webgl", {
       alpha: false,
       antialias: false,
@@ -2071,7 +2081,8 @@ var SceneRenderer = class {
       "u_clock",
       "u_weather",
       "u_react",
-      "u_spin"
+      "u_spin",
+      "u_drift"
     ];
     const loc = {};
     for (const n of names) loc[n] = gl.getUniformLocation(p, n);
@@ -2183,6 +2194,7 @@ var SceneRenderer = class {
     gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3]);
     const w = this.weather;
     gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3]);
+    gl.uniform2f(loc.u_drift, this.drift[0], this.drift[1]);
     const r = this.react;
     gl.uniform4f(loc.u_react, r[0], r[1], r[2], r[3]);
     if (this.glyphTex && loc.u_glyphs) {
@@ -2265,6 +2277,10 @@ var SceneRenderer = class {
     w[0] = kind;
     w[1] = density;
     w[2] = wind;
+  }
+  setDrift(wind, gust) {
+    this.drift[0] = wind;
+    this.drift[1] = gust;
   }
   setReactions(send, think, tool, done) {
     const r = this.react;
@@ -6699,7 +6715,10 @@ var Surface = class {
     if (this.moving || !this.ctx) return;
     this.ctx.setTimeout(() => {
       this.step(0);
-      if (this.frost) this.frost.v.set(this.frost.target);
+      if (this.frost) {
+        this.frost.v.set(this.frost.target);
+        this.frost.dirty = true;
+      }
       this.draw();
     }, 60);
   }
@@ -7005,6 +7024,8 @@ var Surface = class {
       }
     }
     f.age = 0;
+    f.dirty = true;
+    f.drift = 0;
     f.tint = this.colours && this.colours.light ? [196, 212, 236] : [255, 255, 255];
     if (this.touches.full) f.v.set(f.target.map((t2) => t2 * 0.85));
     f.mask = document.createElement("canvas");
@@ -7071,14 +7092,19 @@ var Surface = class {
     const down = Math.min(1, dt * 1.4);
     fr.age += dt;
     const reach = Math.min(1, fr.age / 90);
+    let moved = 0;
     for (let i = 0; i < fr.v.length; i++) {
       const target = (fr.target[i] + (fr.deep[i] - fr.target[i]) * reach) * keep;
       if (fr.hold[i] > 0) {
         fr.hold[i] -= dt;
         if (fr.v[i] <= target) continue;
       }
-      fr.v[i] += (target - fr.v[i]) * (fr.v[i] < target ? up : down);
+      const step = (target - fr.v[i]) * (fr.v[i] < target ? up : down);
+      fr.v[i] += step;
+      moved = Math.max(moved, Math.abs(step));
     }
+    fr.drift += moved;
+    if (fr.drift > 4e-3) fr.dirty = true;
   }
   wipeFrost(from, x, y) {
     const f = this.frost;
@@ -7110,7 +7136,10 @@ var Surface = class {
         f.hold[c] = Math.max(f.hold[c], 10 * Math.min(1, k * 2));
       }
     }
-    if (touched) this.paint();
+    if (touched) {
+      f.dirty = true;
+      this.paint();
+    }
   }
   paint() {
     if (this.wipeFrame) return;
@@ -7260,9 +7289,9 @@ var Surface = class {
     }
     return a;
   }
-  drawFrost() {
-    const f = this.frost;
-    if (!f) return;
+  composeFrost(f) {
+    f.dirty = false;
+    f.drift = 0;
     const d = f.image.data;
     const soft = this.softFrost(f);
     let any = 0;
@@ -7274,7 +7303,8 @@ var Surface = class {
       d[i * 4 + 3] = a;
       any |= a;
     }
-    if (!any) return;
+    f.empty = !any;
+    if (f.empty) return;
     f.mctx.putImageData(f.image, 0, 0);
     const tc = f.tmp.getContext("2d");
     tc.globalCompositeOperation = "source-over";
@@ -7287,6 +7317,12 @@ var Surface = class {
     tc.globalCompositeOperation = "destination-in";
     tc.drawImage(f.mask, 0, 0, f.tmp.width, f.tmp.height);
     tc.globalCompositeOperation = "source-over";
+  }
+  drawFrost() {
+    const f = this.frost;
+    if (!f) return;
+    if (f.dirty) this.composeFrost(f);
+    if (f.empty) return;
     this.g.globalAlpha = this.colours.light ? 0.8 : 0.72;
     this.g.drawImage(f.tmp, f.rect.left, f.rect.top);
     this.g.globalAlpha = 1;
@@ -7662,6 +7698,7 @@ var CSS = `
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost, #${LAYER_ID}[data-frost] > .aether-frost { display: block; }
+:root:has(#${LAYER_ID}[data-frost]) .portal-sidebar-head { -webkit-app-region: no-drag; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
@@ -7796,6 +7833,8 @@ var Backdrop = class {
     this.loop = null;
     this.time = STILL_TIME;
     this.spin = STILL_TIME;
+    this.windDrift = STILL_TIME * 0.3;
+    this.gustDrift = 0;
     this.lastNow = 0;
     this.settings = null;
     this.ctx = null;
@@ -7977,6 +8016,9 @@ var Backdrop = class {
     this.scene = node;
     this.time = STILL_TIME;
     this.spin = STILL_TIME;
+    this.windDrift = STILL_TIME * 0.3;
+    this.gustDrift = 0;
+    if (this.renderer) this.renderer.setDrift(this.windDrift, this.gustDrift);
     this.resize();
   }
   resize() {
@@ -8010,7 +8052,7 @@ var Backdrop = class {
       this.lastNow = now;
       this.time += dt * speed;
       this.stepPointer(dt);
-      this.stepLife(dt);
+      this.stepLife(dt, dt * speed);
       const v = life.value;
       const boost = this.settings.living === "reactive" ? 240 * v.send * v.send + 4 * v.think + 40 * v.tool + 30 * v.done : 0;
       this.spin += dt * speed * (1 + boost);
@@ -8067,7 +8109,7 @@ var Backdrop = class {
       this.renderer.setClick(i, this.clickX[i], this.clickY[i], at ? (now - at) / 1e3 : 99, w, h);
     }
   }
-  stepLife(dt) {
+  stepLife(dt, ds = 0) {
     if (!this.renderer || !this.settings || !this.record) return;
     const living = this.settings.living || "off";
     if (living === "off") {
@@ -8094,6 +8136,9 @@ var Backdrop = class {
     const density = typeof own.density === "number" ? own.density : 0.12;
     const wind = 0.3 + 0.2 * Math.sin(this.time * 0.05);
     this.renderer.setWeather(WEATHER_KINDS.indexOf(this.weather), density, wind);
+    this.windDrift += ds * wind;
+    if (living === "reactive") this.gustDrift += ds * life.value.gust;
+    this.renderer.setDrift(this.windDrift, this.gustDrift);
   }
   disposeScene() {
     if (this.loop) this.loop.dispose();
