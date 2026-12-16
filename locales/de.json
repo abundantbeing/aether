@@ -1,0 +1,409 @@
+{
+  "common": {
+    "on": "An",
+    "off": "Aus",
+    "undo": "Rückgängig",
+    "apply": "Anwenden",
+    "gallery": "Galerie",
+    "cancel": "Abbrechen",
+    "resume": "Fortsetzen",
+    "settings": "Einstellungen",
+    "customise": "Anpassen",
+    "onNow": "Jetzt aktiv",
+    "delete": "Löschen"
+  },
+  "parts": {
+    "morning": "Morgen",
+    "evening": "Abend",
+    "night": "Nacht"
+  },
+  "chip": {
+    "aria": "Aether-Theme: {name}",
+    "allSettings": "Alle Aether-Einstellungen",
+    "paused": "Zeitplan pausiert bis {time}",
+    "next": "{part}-Theme um {time}"
+  },
+  "notice": {
+    "isOn": "{name} ist aktiv",
+    "motion": "Bewegung: {mode}",
+    "inComposer": "Deine Anfrage steht im Eingabefeld: Drücke Enter, um sie an Hermes zu senden."
+  },
+  "appearance": {
+    "title": "Lebendige Themes",
+    "isOn": "{name} ist aktiv.",
+    "desc": "Animierte Szenen von Aether, oder lass Hermes dein eigenes malen.",
+    "open": "Galerie öffnen",
+    "motion": "Bewegung"
+  },
+  "palette": {
+    "gallery": "Aether: Theme-Galerie öffnen",
+    "off": "Aether: Hintergrund ausschalten",
+    "motion": "Aether: Bewegung wechseln (voll, ruhig, still)",
+    "schedule": "Aether: Theme-Zeitplan...",
+    "resume": "Aether: Theme-Zeitplan fortsetzen",
+    "describe": "Aether: Neues Theme beschreiben..."
+  },
+  "prompt": {
+    "make": "Erstelle mir ein Aether-Theme für Hermes Desktop: {want}",
+    "draft": "Erstelle mir ein Aether-Theme für Hermes Desktop: "
+  },
+  "settings": {
+    "motion": {
+      "title": "Bewegung",
+      "desc": "Voll animiert in der unten gewählten Qualität. Ruhig ist langsamer und leichter. Still malt ein Bild und hält an.",
+      "full": "Voll",
+      "calm": "Ruhig",
+      "still": "Still"
+    },
+    "living": {
+      "title": "Lebendige Szenen",
+      "desc": "Aus lässt die Szenen genau so, wie sie sind. Umgebung fügt Wetter hinzu und folgt deiner Uhr. Reaktiv antwortet außerdem darauf, was Hermes tut: ein Windstoß beim Senden, ein Aufwallen beim Nachdenken, ein Aufleuchten, wenn die Antwort ankommt.",
+      "off": "Aus",
+      "ambient": "Umgebung",
+      "reactive": "Reaktiv"
+    },
+    "touches": {
+      "label": "Schnee und Frost in der App",
+      "desc": "Schnee, der sich auf dem Eingabefeld türmt, Frost auf dem Glas der Seitenleiste und Eiszapfen unter der Titelleiste, bei Themes, die sie haben. Klicke auf den Schnee, um ihn herunterzustoßen, oder wische darüber, um ihn wegzuwischen."
+    },
+    "chatSnow": {
+      "label": "Schnee auf dem Eingabefeld bei jedem Theme",
+      "desc": "Lässt bei jedem Theme Schnee auf das Eingabefeld fallen und sich dort türmen. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
+    "frostAll": {
+      "label": "Frost auf der Seitenleiste bei jedem Theme",
+      "desc": "Auf dem Glas der Seitenleiste bildet sich bei jedem Theme Frost, den du mit dem Zeiger wegwischen kannst. Jedes Theme kann ihn unter Anpassen trotzdem ausschalten."
+    },
+    "seasonal": {
+      "label": "Wetter nach Jahreszeit",
+      "desc": "Von Dezember bis Februar schneit es an manchen Tagen in Szenen, zu denen es passt."
+    },
+    "strength": {
+      "title": "Stärke der Szene",
+      "desc": "Ausgewogen hält den Textkontrast jedes Themes ein. Kräftig lässt mehr von der Szene durch, sodass Text über den hellsten Stellen (ein Mond, eine Sonne) schwerer zu lesen sein kann. Ruhig eignet sich für langes Lesen.",
+      "calm": "Ruhig",
+      "balanced": "Ausgewogen",
+      "vivid": "Kräftig"
+    },
+    "glass": {
+      "label": "Milchglas hinter der Seitenleiste",
+      "desc": "Mattiert die Szene hinter der Seitenleiste, damit ihr Text auf hellen Themes gut lesbar bleibt. Es folgt der Stärke der Szene: dicker bei Ruhig, klarer bei Kräftig."
+    },
+    "glassTint": {
+      "label": "Glastönung",
+      "desc": "Wie viel von der Farbe des Themes das Glas trägt. Weniger lässt mehr von der Szene durch."
+    },
+    "glassBlur": {
+      "label": "Glasunschärfe",
+      "desc": "Wie weich das Glas die Szene dahinter verschwimmen lässt."
+    },
+    "glassShine": {
+      "label": "Glasglanz",
+      "desc": "Das Licht auf dem Glas: sein Rand, sein Schimmer und das Leuchten, das dem Zeiger folgt."
+    },
+    "reduced": {
+      "label": "Reduzierte Bewegung des Systems beachten",
+      "on": "Dein System bittet um reduzierte Bewegung, daher stehen die Szenen still.",
+      "off": "Szenen anhalten, wann immer dein System um reduzierte Bewegung bittet."
+    },
+    "pause": {
+      "label": "Pausieren, wenn Hermes im Hintergrund ist",
+      "desc": "Szenen ruhen immer, solange Hermes versteckt oder minimiert ist. Damit pausieren sie auch, während eine andere App im Fokus ist."
+    },
+    "pointer": {
+      "title": "Reaktion auf den Zeiger",
+      "desc": "Wie die Szene reagiert, während sich dein Zeiger bewegt, und wie sie zur Ruhe kommt, wenn du zum Lesen anhältst. Automatisch wählt für jede Szene eine Art: {modes}. Aus lässt die Szene still.",
+      "mode": "{name} ({note})",
+      "auto": "Automatisch",
+      "off": "Aus",
+      "lens": "Linse",
+      "ripples": "Wellen",
+      "well": "Schwerkraft",
+      "repel": "Abstoßen",
+      "wind": "Wind",
+      "lensNote": "die Szene biegt sich wie Glas um den Zeiger",
+      "ripplesNote": "eine Spur folgt dem Zeiger und Klicks senden Ringe aus",
+      "wellNote": "die Szene wird angezogen und wirbelt zum Zeiger hin",
+      "repelNote": "der Zeiger schiebt die Szene beiseite und Klicks senden eine Druckwelle aus",
+      "windNote": "der bewegte Zeiger weht die Szene mit"
+    },
+    "quality": {
+      "title": "Qualität",
+      "desc": "Bildrate und Auflösung für glatte Szenen. Gerasterte und Pixel-Szenen sind auf jeder Stufe scharf.",
+      "battery": "Akku",
+      "balanced": "Ausgewogen",
+      "high": "Hoch"
+    },
+    "toast": {
+      "label": "Theme-Wechsel ankündigen",
+      "desc": "Ein kurzer Hinweis mit Rückgängig, wenn Hermes oder /aether dein Theme ändert."
+    },
+    "gallery": {
+      "title": "Theme-Galerie",
+      "desc": "Voreinstellungen, Themes, die Hermes für dich gemacht hat, installierte Themes anderer Kreativer und ein Feld, um ein neues zu beschreiben.",
+      "open": "Galerie öffnen"
+    },
+    "section": {
+      "look": "Aussehen",
+      "speed": "Leistung",
+      "more": "Weitere"
+    }
+  },
+  "schedule": {
+    "toggle": "Theme nach Tageszeit wechseln",
+    "toggleDesc": "Wechselt die Themes im Laufe des Tages von selbst, in deiner Zeitzone. Eine laufende Antwort wird zuerst beendet, dann geht die Szene in die nächste über. Wählst du selbst ein Theme, pausiert der Zeitplan bis zum nächsten Wechsel.",
+    "two": "Tag und Nacht",
+    "three": "Morgen, Abend, Nacht",
+    "parts": "Tagesabschnitte",
+    "partsDesc": "Zwei Tagesabschnitte oder drei.",
+    "keep": "Aktuelles Theme behalten",
+    "computer": "Dieser Computer",
+    "computerZone": "Dieser Computer ({zone})",
+    "paused": "Pausiert, weil du {name} gewählt hast. Er geht um {time} weiter.",
+    "until": "{part}: {name} bis {time}.",
+    "keeps": "{part} behält das aktive Theme bis {time}.",
+    "resumeNow": "Jetzt fortsetzen",
+    "startsAt": "{part} beginnt um",
+    "hours": "Stunden",
+    "minutes": "Minuten",
+    "themeOf": "{part}-Theme",
+    "slot": "{part}: {name}",
+    "zone": "Zeitzone",
+    "zoneDesc": "Folgt der Uhr dieses Computers, sofern du keine Zeitzone wählst."
+  },
+  "gallery": {
+    "sub": "Lebendige Themes für Hermes. Wähle eines aus, oder beschreibe den Look, den du willst, und Hermes malt eine Palette und eine bewegte Szene hinter deine Chats.",
+    "canPaint": "Hermes kann Themes malen",
+    "presetsOnly": "Nur Voreinstellungen in diesem Profil",
+    "connecting": "Verbinde",
+    "settingsAria": "Aether-Einstellungen",
+    "describe": "Ein Theme beschreiben",
+    "placeholder": "Beschreibe ein Theme und Hermes malt es. Eine Stimmung, ein Ort, eine Palette, eine Textur...",
+    "make": "Erstellen",
+    "noAgent": "Die Agenten-Hälfte ist für dieses Profil nicht aktiviert, daher kann Hermes noch keine neuen Themes malen. Voreinstellungen funktionieren trotzdem.",
+    "ideas": {
+      "sunset": "ein langsamer, gerasterter Sonnenuntergang über dem Meer",
+      "terminal": "mein Terminal, aber bernsteinfarben und mit Regen",
+      "space": "tiefer Weltraum, stille Sterne, Cyanotypie-Blau",
+      "gold": "Blattgold auf schwarzem Marmor",
+      "tokyo": "regnerisches Tokio bei Nacht, Neonspiegelungen",
+      "forest": "ein ruhiger Wald im Morgengrauen, weicher Halbton"
+    },
+    "yours": "Deine Themes",
+    "yoursEmpty": "Noch nichts. Beschreibe oben ein Theme, sag Hermes in einem Chat, was du willst, oder ändere die Farben einer Voreinstellung.",
+    "community": "Von anderen Kreativen",
+    "communityNote": "Themes aus anderen Plugins, die du installiert hast. Klicke auf eines, um dorthin zu wechseln, oder färbe seinen Akzent um. Sie bleiben das Werk ihrer Kreativen: Szenen und Stile gehören ihnen.",
+    "winter": "Winter",
+    "presets": "Voreinstellungen",
+    "turnOff": "Hintergrund ausschalten",
+    "motionSettings": "Einstellungen für Bewegung und Zeiger",
+    "motionNote": "Die Bewegung pausiert, solange Hermes verborgen ist, und folgt der Einstellung deines Systems für reduzierte Bewegung.",
+    "applyTitle": "{name} anwenden",
+    "customiseAria": "{name} anpassen",
+    "customiseTitle": "Farben und Oberfläche anpassen",
+    "deleteAria": "{name} löschen",
+    "switchTo": "Zu {name} wechseln",
+    "yourAccent": "Dein Akzent",
+    "by": "von {name}",
+    "byRecoloured": "von {name}, umgefärbt",
+    "byRecolouredYou": "von {name}, von dir umgefärbt",
+    "recolourAria": "{name} umfärben",
+    "recolourTitle": "Akzent umfärben",
+    "pageAria": "Seite von {by} für {plugin} öffnen",
+    "pageTitle": "Seite von {by}",
+    "deleteRecolour": "Diese Umfärbung löschen"
+  },
+  "editor": {
+    "title": "Anpassen: {name}",
+    "desc": "Ändere jede Farbe oder die Oberfläche. Aether hält Text über der bewegten Szene lesbar und sagt dir, was es dafür verschieben musste.",
+    "needsAgent": "Zum Speichern braucht dieses Profil die Agenten-Hälfte von Aether (Hermes Market oder Fähigkeiten, dann Plugins, Aether). Farben kannst du schon ausprobieren; zum Speichern schalte sie ein.",
+    "checkFailed": "Diese Farben konnten nicht geprüft werden.",
+    "saveFailed": "Das Theme konnte nicht gespeichert werden.",
+    "readable": "So lesbar, wie es ist: Nichts musste verschoben werden.",
+    "extras": "In diesem Theme",
+    "extraSnow": "Schnee und Frost",
+    "extraChatSnow": "Schnee auf dem Eingabefeld",
+    "extraFrost": "Frost auf der Seitenleiste",
+    "extraWeather": "Wetter",
+    "extraReactions": "Reaktionen",
+    "extraReactionsNote": "Reagiert beim Senden, auf Werkzeugaufrufe und Antworten",
+    "extrasNote": "Gilt sofort",
+    "checking": "Lesbarkeit wird geprüft...",
+    "name": "Name",
+    "rollTitle": "Neue Farben für {name} aus einer Farbharmonie, mit gleichem Hell und Dunkel",
+    "roll": "Farben würfeln",
+    "harmonyNote": "{harmony} Farben rund um {hue}.",
+    "theme": "Theme",
+    "background": "Hintergrund",
+    "accent": "Akzent",
+    "text": "Text",
+    "textAuto": "Text (automatisch)",
+    "scene": "Szene, ruhig bis hell",
+    "sceneColour": "Szenenfarbe {n}",
+    "addScene": "Szenenfarbe hinzufügen",
+    "pick": "{label}: Farbe wählen",
+    "hue": "{label}: Farbton",
+    "hex": "{label}: Hex-Wert",
+    "remove": "{label} entfernen",
+    "reset": "Zurücksetzen",
+    "saving": "Wird gespeichert...",
+    "update": "Aktualisieren und anwenden",
+    "save": "Speichern und anwenden",
+    "custom": "{name} (angepasst)",
+    "withFinish": "{name}, {finish}",
+    "finish": "Oberfläche",
+    "size": "Größe",
+    "finishSize": "Größe der Oberfläche",
+    "pattern": "Muster",
+    "ditherPattern": "Rastermuster",
+    "finishes": {
+      "none": "Glatt",
+      "dither": "Raster",
+      "halftone": "Halbton",
+      "ascii": "ASCII",
+      "braille": "Braille",
+      "grain": "Körnung",
+      "scanlines": "Scanlines",
+      "crt": "CRT",
+      "glitch": "Glitch",
+      "pixel": "Pixel"
+    },
+    "finishWords": {
+      "none": "glatt",
+      "dither": "Raster",
+      "halftone": "Halbton",
+      "ascii": "ASCII",
+      "braille": "Braille",
+      "grain": "Körnung",
+      "scanlines": "Scanlines",
+      "crt": "CRT",
+      "glitch": "Glitch",
+      "pixel": "Pixel"
+    },
+    "finishNotes": {
+      "none": "Glatte Farbe.",
+      "dither": "Geordnetes (Bayer-)Raster in den Szenenfarben, scharfe Pixel.",
+      "halftone": "Gedruckte Punkte, nach Helligkeit bemessen.",
+      "ascii": "Die Szene aus Textzeichen gezeichnet.",
+      "grain": "Glatte Farbe mit Filmkorn.",
+      "braille": "Die Szene aus Braillepunkten gezeichnet, gerastert.",
+      "scanlines": "Glatte Farbe mit Scanlines.",
+      "crt": "Ein alter Monitor: Scanlines, Phosphormaske, Farbsäume, gewölbtes Glas.",
+      "glitch": "Sauber, mit kurzen Signalaussetzern alle paar Sekunden.",
+      "pixel": "Grobe Mosaikpixel ohne Raster."
+    },
+    "patterns": {
+      "bayer2": "Bayer 2",
+      "bayer4": "Bayer 4",
+      "bayer8": "Bayer 8",
+      "noise": "Blaues Rauschen"
+    },
+    "harmonies": {
+      "analogous": "Analoge",
+      "complementary": "Komplementäre",
+      "split": "Geteilt komplementäre",
+      "triadic": "Triadische",
+      "monochrome": "Monochrome"
+    },
+    "hues": {
+      "pink": "Rosa",
+      "red": "Rot",
+      "orange": "Orange",
+      "gold": "Gold",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "teal": "Petrol",
+      "cyan": "Cyan",
+      "blue": "Blau",
+      "violet": "Violett",
+      "magenta": "Magenta"
+    }
+  },
+  "recolour": {
+    "title": "Umfärben: {name}",
+    "experimental": "Experimentell",
+    "experimentalTitle": "Themes anderer Kreativer umzufärben ist experimentell",
+    "desc": "Wähle einen neuen Akzent für Schaltflächen, Links und Hervorhebungen. Alles andere bleibt so, wie es seine Kreativen gemacht haben, und die Umfärbung wird nur auf diesem Computer gespeichert. Themes anderer Kreativer umzufärben ist experimentell: Wenn etwas komisch aussieht, lösche die Umfärbung, um zum Original zurückzukehren.",
+    "accents": "Akzentfarben",
+    "any": "Beliebige Farbe",
+    "chooseAny": "Eine beliebige Akzentfarbe wählen",
+    "button": "Schaltfläche",
+    "link": "Ein hervorgehobener Link",
+    "own": "Das ist der eigene Akzent von {name}.",
+    "showing": "Das Fenster dahinter zeigt {name} mit {colour} als Akzent.",
+    "pickToSee": "Wähle eine Farbe, um {name} damit zu sehen.",
+    "save": "Speichern und wechseln",
+    "swatches": {
+      "mono": "Mono",
+      "green": "GitHub-Grün",
+      "cyan": "Cyber-Cyan",
+      "blue": "Nous-Blau",
+      "violet": "Ultraviolett",
+      "pink": "Barbie-Pink",
+      "red": "Elektrisches Rot",
+      "orange": "Signalorange"
+    }
+  },
+  "agent": {
+    "applied": "Im Hermes-Desktop-Fenster angewendet, das diesen Chat zeigt.",
+    "pending": "Gespeichert. Kein Hermes-Desktop-Fenster zeigt diesen Chat, daher wendet Hermes Desktop es an, wenn es sich das nächste Mal mit diesem Profil verbindet.",
+    "list": "Aether-Themes (anwenden mit /aether <name> oder /aether off):",
+    "offChoice": "Zurück zum vorherigen Theme",
+    "pick": "Wähle ein lebendiges Theme",
+    "usage": "Verwendung: /aether <name> | /aether off | /aether list | /aether schedule. Oder bitte Hermes einfach um den Look, den du willst.",
+    "scheduleUsage": "Verwendung: /aether schedule [on | off | resume]",
+    "scheduleNeedsDesktop": "Öffne diesen Chat in Hermes Desktop, um den Theme-Zeitplan zu ändern.",
+    "scheduleOpen": "Theme-Zeitplan in den Aether-Einstellungen geöffnet.",
+    "scheduleOn": "Theme-Zeitplan an.",
+    "scheduleOff": "Theme-Zeitplan aus.",
+    "scheduleResume": "Theme-Zeitplan fortgesetzt.",
+    "offLive": "Aether-Hintergrund aus.",
+    "offPending": "Hermes Desktop schaltet den Hintergrund aus, sobald es sich verbindet.",
+    "unknown": "Kein Aether-Theme namens {name}. Versuche /aether list.",
+    "themeSet": "Aether: {name}.",
+    "notes": {
+      "text": "Text",
+      "mutedText": "Nebentext",
+      "accentName": "Akzent",
+      "lightened": "{name} von {old} auf {new} aufgehellt, damit er auf dem Hintergrund lesbar bleibt ({ratio}:1).",
+      "darkened": "{name} von {old} auf {new} abgedunkelt, damit er auf dem Hintergrund lesbar bleibt ({ratio}:1).",
+      "accentLightened": "{name} von {old} auf {new} aufgehellt, damit er auf dem Hintergrund sichtbar bleibt ({ratio}:1).",
+      "accentDarkened": "{name} von {old} auf {new} abgedunkelt, damit er auf dem Hintergrund sichtbar bleibt ({ratio}:1).",
+      "backgroundDarker": "Hintergrund von {old} auf {new} dunkler gemacht: Auf einem Mittelton kann Text nicht lesbar bleiben. Sein Farbton bleibt erhalten.",
+      "backgroundLighter": "Hintergrund von {old} auf {new} heller gemacht: Auf einem Mittelton kann Text nicht lesbar bleiben. Sein Farbton bleibt erhalten.",
+      "glass": "Das Glas über der Szene ist etwas dicker ({old} auf {new}), damit Text über ihrer hellsten Stelle lesbar bleibt ({ratio}:1).",
+      "softened": "Die Szene ist zu hell, um Text darüber lesbar zu halten, daher ist das Glas am dicksten und die Szenenfarben wurden um {percent} % zum Hintergrund hin abgeschwächt.",
+      "presetName": "Als {name} gespeichert: {preset} ist eine Voreinstellung, und Voreinstellungen behalten ihre eigenen Namen.",
+      "textPicked": "Textfarbe für den neuen Hintergrund gewählt.",
+      "calmest": "Die ruhigste Farbe der Szene passt jetzt zum neuen Hintergrund."
+    }
+  },
+  "presets": {
+    "aether-olympus": "Ein Tempel über den Wolken, sein Dach vom Licht einer gravierten Sonne gehoben, in Nous-Blau und Gold",
+    "aether-cyanotype": "Nous-blaue Tinte, durch Papier getupft, treibend wie ein Abzug, der sich noch entwickelt",
+    "aether-aether": "Ein Polarlicht im Bogen über verschneiten Gipfeln, gespiegelt in einem stillen Bergsee",
+    "aether-alpenglow": "Bergketten, die in eine violette Dämmerung verblassen, Talnebel treibt zwischen ihnen",
+    "aether-event-horizon": "Ein Schwarzes Loch, das sein eigenes Licht trägt: die Scheibe zu einem brennenden Ring gebogen",
+    "aether-earthrise": "Morgendämmerung über dem Rand der Welt, Stadtlichter auf der Nachtseite",
+    "aether-selene": "Ein Vollmond legt eine Straße aus Licht über ein stilles nächtliches Meer",
+    "aether-mirage": "Dünen in der goldenen Stunde, Sand weht im Wind von ihren Kämmen",
+    "aether-above-the-clouds": "Ein Wolkenmeer im ersten Licht, vom Fensterplatz aus gesehen",
+    "aether-after-hours": "Eine Neonstadt im Regen, ihre Fenster doppelt in der nassen Straße",
+    "aether-hanami": "Kirschzweige über dir und Blütenblätter, die durch Frühlingslicht herabtreiben",
+    "aether-helios": "Eine gestreifte Sonne über einem endlosen Gitter, gerastert wie ein alter Arcade-Automat",
+    "aether-talaria": "Silberne Flügel in voller Fahrt über einem Wolkenmeer, Federn vom Wind gelöst",
+    "aether-styx": "Dunkle Flusskonturen treiben langsam, Hermes weist den Weg hinüber",
+    "aether-phosphor": "Das klassische bernsteinfarbene Hermes-Terminal, regnend in Textzeichen",
+    "aether-caduceus-gold": "Funken steigen im Gold bis Bronze des Hermes-Banners auf, pixelgerastert",
+    "aether-folio": "Berge in Ein-Bit-Tinte auf Papier, wie eine Seite aus einem alten Feldtagebuch",
+    "aether-pocket": "Mondbeschienenes Meer in vier Tönen Handheld-Grün, grob und nostalgisch",
+    "aether-solstice": "Die längste Nacht auf dem Olymp in Hermes-Marineblau: Schnee auf dem Tempel, das erste Gold der Sonne kehrt zurück",
+    "aether-hestia": "Das Feuer der Herdgöttin in einem steinernen Herd, warmes Licht auf dem Backstein, Frost auf den Scheiben",
+    "aether-boreas": "Der Nordwind über den Bergketten: ein Schneesturm in Tinte und Blassblau auf Papier",
+    "aether-hyperborea": "Das Land jenseits des Nordwinds: ein Polarlicht in drei Vorhängen über einem Schneefeld und einem Kamm aus Kiefern",
+    "aether-saturnalia": "Heiligabend: ein leuchtender Baum mit Stern und Geschenken, verschneite Dächer und ein Schlitten vor dem Mond, wenn du sendest",
+    "aether-kairos": "Mitternacht über der Tempelstadt, Feuerwerk für den richtigen Moment, für Silvester",
+    "aether-pocket-winter": "Schnee in vier Tönen Handheld-Grün, Kiefern und ein tiefer Mond",
+    "aether-evergreen-folio": "Ein Kiefernhain in weicher grüner Tinte auf warmem Papier, eine Hütte an seinem Rand, wie ein winterliches Feldtagebuch"
+  }
+}

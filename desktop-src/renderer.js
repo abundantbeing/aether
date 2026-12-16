@@ -3,6 +3,7 @@
 // 2D canvas), so the app never holds more than two GL contexts for Aether however many cards show.
 
 import { CLICK_SLOTS } from './pointer.js'
+import { earthPixels } from './earth.js'
 import { fragmentSource, finishSizing, VERTEX } from './shader.js'
 
 export const GLYPHS = ' .:-=+*xo#%@'
@@ -59,6 +60,11 @@ export class SceneRenderer {
     this.pvel = [0, 0] // eased pointer velocity, field units per second
     this.clicks = new Float32Array(CLICK_SLOTS * 3).fill(0) // x, y, age (seconds) per slot
     for (let i = 0; i < CLICK_SLOTS; i++) this.clicks[i * 3 + 2] = 99
+    this.life = new Float32Array(8)
+    this.clock = new Float32Array([12, 0, 0, 0])
+    this.weather = new Float32Array(4)
+    this.react = new Float32Array(4)
+    this.drift = new Float32Array(2)
     this.gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
@@ -107,7 +113,8 @@ export class SceneRenderer {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`aether link ${key}: ${gl.getProgramInfoLog(p)}`)
     const names = ['u_res', 'u_time', 'u_c0', 'u_c1', 'u_c2', 'u_c3', 'u_c4', 'u_n', 'u_scale', 'u_intensity',
       'u_density', 'u_seed', 'u_dir', 'u_cell', 'u_levels', 'u_pattern', 'u_glyphs', 'u_glyphCount', 'u_tex',
-      'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3']
+      'u_invert', 'u_pointer', 'u_pmode', 'u_pvel', 'u_click0', 'u_click1', 'u_click2', 'u_click3',
+      'u_life', 'u_life2', 'u_clock', 'u_weather', 'u_react', 'u_spin', 'u_drift']
     const loc = {}
     for (const n of names) loc[n] = gl.getUniformLocation(p, n)
     const entry = { program: p, loc, pos: gl.getAttribLocation(p, 'a_pos') }
@@ -136,6 +143,20 @@ export class SceneRenderer {
     this.entry = this.program(scene.engine, finish)
     if (finish === 'ascii' && !this.glyphTex) this.glyphTex = this.texture(buildGlyphAtlas(), false)
     if (scene.engine === 'svg') this.loadSvg(scene.svg)
+    if (scene.engine === 'planet' && !this.earthTex) this.earthTex = this.earthTexture()
+  }
+
+  earthTexture() {
+    const gl = this.gl
+    const { width, height, data } = earthPixels()
+    const tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    return tex
   }
 
   loadSvg(svg) {
@@ -162,7 +183,7 @@ export class SceneRenderer {
     return this.size
   }
 
-  draw(time) {
+  draw(time, spin = time) {
     if (!this.ok || !this.entry || !this.scene) return false
     const gl = this.gl
     const { program, loc, pos } = this.entry
@@ -181,6 +202,7 @@ export class SceneRenderer {
     gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
     gl.uniform2f(loc.u_res, this.canvas.width, this.canvas.height)
     gl.uniform1f(loc.u_time, time)
+    gl.uniform1f(loc.u_spin, spin)
     for (let i = 0; i < 5; i++) {
       const c = rgb[Math.min(i, rgb.length - 1)]
       gl.uniform3f(loc[`u_c${i}`], c[0], c[1], c[2])
@@ -203,11 +225,26 @@ export class SceneRenderer {
     gl.uniform3f(loc.u_click1, k[3], k[4], k[5])
     gl.uniform3f(loc.u_click2, k[6], k[7], k[8])
     gl.uniform3f(loc.u_click3, k[9], k[10], k[11])
+    const l = this.life
+    gl.uniform4f(loc.u_life, l[0], l[1], l[2], l[3])
+    gl.uniform4f(loc.u_life2, l[4], l[5], l[6], l[7])
+    const c = this.clock
+    gl.uniform4f(loc.u_clock, c[0], c[1], c[2], c[3])
+    const w = this.weather
+    gl.uniform4f(loc.u_weather, w[0], w[1], w[2], w[3])
+    gl.uniform2f(loc.u_drift, this.drift[0], this.drift[1])
+    const r = this.react
+    gl.uniform4f(loc.u_react, r[0], r[1], r[2], r[3])
     if (this.glyphTex && loc.u_glyphs) {
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, this.glyphTex)
       gl.uniform1i(loc.u_glyphs, 0)
       gl.uniform1f(loc.u_glyphCount, GLYPHS.length)
+    }
+    if (scene.engine === 'planet' && this.earthTex && loc.u_tex) {
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, this.earthTex)
+      gl.uniform1i(loc.u_tex, 1)
     }
     if (scene.engine === 'svg' && loc.u_tex) {
       if (!this.rasterizeSvg()) return false
@@ -258,6 +295,46 @@ export class SceneRenderer {
     this.clicks[i] = (x - cssW / 2) / h
     this.clicks[i + 1] = (cssH - y - cssH / 2) / h
     this.clicks[i + 2] = age
+  }
+
+  setLife(v, toolX) {
+    const l = this.life
+    l[0] = v.send
+    l[1] = v.think
+    l[2] = v.tool
+    l[3] = v.done
+    l[4] = v.stream
+    l[5] = v.gust
+    l[6] = v.flash
+    l[7] = toolX
+  }
+
+  setClock(hour, declination, offset, living) {
+    const c = this.clock
+    c[0] = hour
+    c[1] = declination
+    c[2] = offset
+    c[3] = living ? 1 : 0
+  }
+
+  setWeather(kind, density, wind) {
+    const w = this.weather
+    w[0] = kind
+    w[1] = density
+    w[2] = wind
+  }
+
+  setDrift(wind, gust) {
+    this.drift[0] = wind
+    this.drift[1] = gust
+  }
+
+  setReactions(send, think, tool, done) {
+    const r = this.react
+    r[0] = send
+    r[1] = think
+    r[2] = tool
+    r[3] = done
   }
 
   dispose() {

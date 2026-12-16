@@ -6,6 +6,9 @@
 // watching (the pending slot) exactly once.
 
 import { sdk } from './sdk.js'
+import { describe, t } from './i18n.js'
+import { sameTheme } from './names.js'
+import { runScheduleCommand } from './schedule.js'
 
 import {
   $catalog,
@@ -75,11 +78,11 @@ export function applyRecord(record, { origin = 'user', toast = true } = {}) {
       kind: 'info',
       icon: 'sparkle',
       title: 'Aether',
-      message: `${record.label} is on`,
-      meta: record.description,
+      message: t('notice.isOn', { name: record.label }),
+      meta: describe(record, t),
       durationMs: 7000,
-      action: { label: 'Undo', onClick: () => request(back) },
-      secondaryAction: { label: 'Gallery', onClick: () => sdk.host.navigate('/aether') }
+      action: { label: t('common.undo'), onClick: () => request(back) },
+      secondaryAction: { label: t('common.gallery'), onClick: () => sdk.host.navigate('/aether') }
     })
   }
 }
@@ -96,7 +99,7 @@ export function turnOff() {
 
 export async function deleteSaved(slug) {
   if (!slug || !$catalog.get()[slug] || $catalog.get()[slug].source === 'preset') return
-  if ($themeName.get() === slug) turnOff()
+  if (sameTheme($themeName.get(), slug)) turnOff()
   forgetRecord(slug)
   registerThemes($catalog.get())
   try {
@@ -122,14 +125,16 @@ function handleEvent(event) {
   const payload = (event && event.payload) || {}
   if (payload.action === 'apply' && payload.record) applyRecord(payload.record, { origin: payload.origin || 'agent' })
   else if (payload.action === 'off') turnOff()
+  else if (payload.action === 'schedule') runScheduleCommand(payload.mode, openSettings)
 }
 
 let syncing = null
-// A plugin RPC can fail for a moment right after the window reloads or reconnects. Retry a few times, further
-// apart each time, before treating the agent half as missing (the editor is read-only without it).
+// A plugin RPC can fail for a while after the window reloads or reconnects, or while the gateway starts. Keep
+// retrying, further apart each time up to 15 seconds; until it answers the agent half counts as missing (the
+// editor is read-only without it).
 let retryCtx = null
 let retries = 0
-const MAX_RETRIES = 6
+let retrying = false
 
 export function sync() {
   if (syncing) return syncing
@@ -152,9 +157,13 @@ export function sync() {
     } catch {
       // Method not found: the agent half is not enabled for this profile. Presets still work.
       $agentHalf.set(false)
-      if (retryCtx && retries < MAX_RETRIES) {
+      if (retryCtx && !retrying) {
         retries += 1
-        retryCtx.setTimeout(() => sync(), 700 * retries)
+        retrying = true
+        retryCtx.setTimeout(() => {
+          retrying = false
+          sync()
+        }, Math.min(15000, 700 * retries))
       }
     } finally {
       syncing = null

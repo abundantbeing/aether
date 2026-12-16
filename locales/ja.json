@@ -1,0 +1,409 @@
+{
+  "common": {
+    "on": "オン",
+    "off": "オフ",
+    "undo": "元に戻す",
+    "apply": "適用",
+    "gallery": "ギャラリー",
+    "cancel": "キャンセル",
+    "resume": "再開",
+    "settings": "設定",
+    "customise": "カスタマイズ",
+    "onNow": "適用中",
+    "delete": "削除"
+  },
+  "parts": {
+    "morning": "朝",
+    "evening": "夕方",
+    "night": "夜"
+  },
+  "chip": {
+    "aria": "Aether のテーマ: {name}",
+    "allSettings": "Aether のすべての設定",
+    "paused": "スケジュールは {time} まで一時停止中",
+    "next": "{time} から{part}のテーマ"
+  },
+  "notice": {
+    "isOn": "{name} を適用しました",
+    "motion": "動き: {mode}",
+    "inComposer": "リクエストを入力欄に入れました。Enter を押すと Hermes に送信されます。"
+  },
+  "appearance": {
+    "title": "ライブテーマ",
+    "isOn": "{name} を適用中。",
+    "desc": "Aether のアニメーションシーン。Hermes に自分だけのテーマを描いてもらうこともできます。",
+    "open": "ギャラリーを開く",
+    "motion": "動き"
+  },
+  "palette": {
+    "gallery": "Aether: テーマギャラリーを開く",
+    "off": "Aether: 背景をオフにする",
+    "motion": "Aether: 動きを切り替える(フル、穏やか、静止)",
+    "schedule": "Aether: テーマのスケジュール...",
+    "resume": "Aether: テーマのスケジュールを再開",
+    "describe": "Aether: 新しいテーマを説明する..."
+  },
+  "prompt": {
+    "make": "Hermes Desktop 用の Aether テーマを作って: {want}",
+    "draft": "Hermes Desktop 用の Aether テーマを作って: "
+  },
+  "settings": {
+    "motion": {
+      "title": "動き",
+      "desc": "フルは下の画質でアニメーションします。穏やかはゆっくり軽めに動きます。静止は 1 フレームだけ描いて止まります。",
+      "full": "フル",
+      "calm": "穏やか",
+      "still": "静止"
+    },
+    "living": {
+      "title": "ライブシーン",
+      "desc": "オフはシーンをそのままにします。アンビエントは天気を加え、時計に合わせて変わります。リアクティブは Hermes の動きにも反応します。送信すると風が吹き、考えている間は高まり、返信が届くと光ります。",
+      "off": "オフ",
+      "ambient": "アンビエント",
+      "reactive": "リアクティブ"
+    },
+    "touches": {
+      "label": "アプリに雪と霜",
+      "desc": "対応するテーマでは、入力欄に雪が積もり、サイドバーのガラスに霜が付き、タイトルバーの下につららが下がります。雪をクリックすると落とせて、なぞると払えます。"
+    },
+    "chatSnow": {
+      "label": "どのテーマでも入力欄に雪",
+      "desc": "どのテーマを使っていても、入力欄に雪が降って積もります。テーマごとにカスタマイズからオフにできます。"
+    },
+    "frostAll": {
+      "label": "どのテーマでもサイドバーに霜",
+      "desc": "どのテーマを使っていても、サイドバーのガラスに霜が付き、ポインターでなぞると払えます。テーマごとにカスタマイズからオフにできます。"
+    },
+    "seasonal": {
+      "label": "季節の天気",
+      "desc": "12 月から 2 月まで、合うシーンでは雪の日があります。"
+    },
+    "strength": {
+      "title": "シーンの強さ",
+      "desc": "バランスは各テーマの文字のコントラストを保証します。ビビッドはシーンをより多く見せるため、月や太陽など最も明るい部分の上の文字は読みにくくなることがあります。穏やかは長く読むのに向いています。",
+      "calm": "穏やか",
+      "balanced": "バランス",
+      "vivid": "ビビッド"
+    },
+    "glass": {
+      "label": "サイドバーの後ろをすりガラスに",
+      "desc": "サイドバーの後ろのシーンをすりガラスにして、明るいテーマでも文字を読みやすくします。シーンの強さに合わせて、穏やかでは厚く、ビビッドでは薄くなります。"
+    },
+    "glassTint": {
+      "label": "ガラスの色味",
+      "desc": "ガラスに乗せるテーマの色の量です。少ないほど背景の景色が透けて見えます。"
+    },
+    "glassBlur": {
+      "label": "ガラスのぼかし",
+      "desc": "ガラスの奥の景色をどれだけ柔らかくぼかすかです。"
+    },
+    "glassShine": {
+      "label": "ガラスの輝き",
+      "desc": "ガラスに当たる光です。縁、つや、ポインターについてくる光。"
+    },
+    "reduced": {
+      "label": "システムの「視差効果を減らす」に従う",
+      "on": "システムが動きを減らすよう求めているため、シーンは静止しています。",
+      "off": "システムが動きを減らすよう求めたときにシーンを止めます。"
+    },
+    "pause": {
+      "label": "Hermes がバックグラウンドのときは一時停止",
+      "desc": "Hermes が非表示または最小化されている間、シーンは常に休みます。これをオンにすると、ほかのアプリを使っている間も一時停止します。"
+    },
+    "pointer": {
+      "title": "ポインターへの反応",
+      "desc": "ポインターを動かしている間のシーンの反応と、読むために止まったときの落ち着き方です。自動ではシーンごとに選ばれます: {modes}。オフはシーンを動かしません。",
+      "mode": "{name}({note})",
+      "auto": "自動",
+      "off": "オフ",
+      "lens": "レンズ",
+      "ripples": "波紋",
+      "well": "重力",
+      "repel": "反発",
+      "wind": "風",
+      "lensNote": "シーンがガラスのようにポインターの周りで曲がる",
+      "ripplesNote": "ポインターの後に航跡が続き、クリックで波紋が広がる",
+      "wellNote": "シーンが引き寄せられ、ポインターに向かって渦を巻く",
+      "repelNote": "ポインターがシーンを押しのけ、クリックで衝撃波が出る",
+      "windNote": "ポインターを動かすとシーンが流される"
+    },
+    "quality": {
+      "title": "画質",
+      "desc": "なめらかなシーンのフレームレートと解像度です。ディザやピクセルのシーンはどの設定でもくっきり表示されます。",
+      "battery": "省電力",
+      "balanced": "バランス",
+      "high": "高"
+    },
+    "toast": {
+      "label": "テーマの変更を通知",
+      "desc": "Hermes や /aether がテーマを変えたときに、元に戻すボタン付きの短い通知を表示します。"
+    },
+    "gallery": {
+      "title": "テーマギャラリー",
+      "desc": "プリセット、Hermes が作ったテーマ、インストール済みのほかの作者のテーマ、新しいテーマを説明する入力欄があります。",
+      "open": "ギャラリーを開く"
+    },
+    "section": {
+      "look": "外観",
+      "speed": "パフォーマンス",
+      "more": "その他"
+    }
+  },
+  "schedule": {
+    "toggle": "時間帯でテーマを切り替える",
+    "toggleDesc": "あなたのタイムゾーンで、一日の中で自動的にテーマを切り替えます。進行中の返信が終わってから、シーンが次のシーンへ溶け込みます。自分でテーマを選ぶと、次の切り替えまでスケジュールは一時停止します。",
+    "two": "昼と夜",
+    "three": "朝、夕方、夜",
+    "parts": "時間帯",
+    "partsDesc": "時間帯を 2 つか 3 つに分けます。",
+    "keep": "現在のテーマのまま",
+    "computer": "このコンピューター",
+    "computerZone": "このコンピューター({zone})",
+    "paused": "{name} を選んだため一時停止中です。{time} に再開します。",
+    "until": "{part}: {time} まで {name}。",
+    "keeps": "{part}: {time} まで今のテーマのままです。",
+    "resumeNow": "今すぐ再開",
+    "startsAt": "{part}の開始時刻",
+    "hours": "時",
+    "minutes": "分",
+    "themeOf": "{part}のテーマ",
+    "slot": "{part}: {name}",
+    "zone": "タイムゾーン",
+    "zoneDesc": "タイムゾーンを選ばない場合は、このコンピューターの時計に従います。"
+  },
+  "gallery": {
+    "sub": "Hermes のためのライブテーマ。好きなものを選ぶか、欲しい雰囲気を伝えると、Hermes がチャットの後ろにパレットと動くシーンを描きます。",
+    "canPaint": "Hermes はテーマを描けます",
+    "presetsOnly": "このプロフィールではプリセットのみ",
+    "connecting": "接続中",
+    "settingsAria": "Aether の設定",
+    "describe": "テーマを説明",
+    "placeholder": "テーマを説明すると Hermes が描きます。雰囲気、場所、パレット、質感...",
+    "make": "作る",
+    "noAgent": "このプロフィールではエージェント側が有効になっていないため、Hermes はまだ新しいテーマを描けません。プリセットはどちらでも使えます。",
+    "ideas": {
+      "sunset": "海に沈むゆっくりとしたディザの夕日",
+      "terminal": "琥珀色で雨が降るターミナル",
+      "space": "深宇宙、静かな星、サイアノタイプの青",
+      "gold": "黒大理石に金箔",
+      "tokyo": "雨の夜の東京、ネオンの映り込み",
+      "forest": "夜明けの静かな森、やわらかな網点"
+    },
+    "yours": "あなたのテーマ",
+    "yoursEmpty": "まだありません。上でテーマを説明するか、どのチャットでも Hermes に希望を伝えるか、プリセットの色を変えてみてください。",
+    "community": "ほかの作者から",
+    "communityNote": "インストール済みのほかのプラグインのテーマです。クリックで切り替えたり、アクセントの色を変えたりできます。テーマは作者の作品であり、シーンとスタイルは作者のものです。",
+    "winter": "冬",
+    "presets": "プリセット",
+    "turnOff": "背景をオフにする",
+    "motionSettings": "動きとポインターの設定",
+    "motionNote": "Hermes が非表示の間は動きが止まり、システムの「視差効果を減らす」設定に従います。",
+    "applyTitle": "{name} を適用",
+    "customiseAria": "{name} をカスタマイズ",
+    "customiseTitle": "色と仕上げをカスタマイズ",
+    "deleteAria": "{name} を削除",
+    "switchTo": "{name} に切り替え",
+    "yourAccent": "あなたのアクセント",
+    "by": "作者: {name}",
+    "byRecoloured": "作者: {name}、色変更済み",
+    "byRecolouredYou": "作者: {name}、あなたが色を変更",
+    "recolourAria": "{name} の色を変える",
+    "recolourTitle": "アクセントの色を変える",
+    "pageAria": "{plugin} の {by} のページを開く",
+    "pageTitle": "{by} のページ",
+    "deleteRecolour": "この色変更を削除"
+  },
+  "editor": {
+    "title": "カスタマイズ: {name}",
+    "desc": "どの色も仕上げも変えられます。Aether は動くシーンの上でも文字を読みやすく保ち、調整した内容を知らせます。",
+    "needsAgent": "保存するには、このプロフィールで Aether のエージェント側が必要です(Hermes Market または機能、プラグイン、Aether の順)。色は今すぐ試せます。保存するにはオンにしてください。",
+    "checkFailed": "これらの色を確認できませんでした。",
+    "saveFailed": "テーマを保存できませんでした。",
+    "readable": "このままで読みやすいです。調整は不要でした。",
+    "extras": "このテーマで",
+    "extraSnow": "雪と霜",
+    "extraChatSnow": "入力欄に雪",
+    "extraFrost": "サイドバーに霜",
+    "extraWeather": "天気",
+    "extraReactions": "リアクション",
+    "extraReactionsNote": "送信、ツール呼び出し、返信に反応する",
+    "extrasNote": "すぐに反映",
+    "checking": "読みやすさを確認しています...",
+    "name": "名前",
+    "rollTitle": "{name} の明暗を保ったまま、1 つの配色から新しい色を作ります",
+    "roll": "色をランダムに",
+    "harmonyNote": "{hue}を中心にした{harmony}の配色。",
+    "theme": "テーマ",
+    "background": "背景",
+    "accent": "アクセント",
+    "text": "文字",
+    "textAuto": "文字(自動)",
+    "scene": "シーン、穏やかから明るく",
+    "sceneColour": "シーンの色 {n}",
+    "addScene": "シーンの色を追加",
+    "pick": "{label}: 色を選ぶ",
+    "hue": "{label}: 色相",
+    "hex": "{label}: 16 進値",
+    "remove": "{label}を削除",
+    "reset": "リセット",
+    "saving": "保存中...",
+    "update": "更新して適用",
+    "save": "保存して適用",
+    "custom": "{name}(カスタム)",
+    "withFinish": "{name}、{finish}",
+    "finish": "仕上げ",
+    "size": "サイズ",
+    "finishSize": "仕上げのサイズ",
+    "pattern": "パターン",
+    "ditherPattern": "ディザのパターン",
+    "finishes": {
+      "none": "なめらか",
+      "dither": "ディザ",
+      "halftone": "網点",
+      "ascii": "ASCII",
+      "braille": "点字",
+      "grain": "粒子",
+      "scanlines": "走査線",
+      "crt": "CRT",
+      "glitch": "グリッチ",
+      "pixel": "ピクセル"
+    },
+    "finishWords": {
+      "none": "なめらか",
+      "dither": "ディザ",
+      "halftone": "網点",
+      "ascii": "ASCII",
+      "braille": "点字",
+      "grain": "粒子",
+      "scanlines": "走査線",
+      "crt": "CRT",
+      "glitch": "グリッチ",
+      "pixel": "ピクセル"
+    },
+    "finishNotes": {
+      "none": "なめらかな色。",
+      "dither": "シーンの色で組織的(Bayer)ディザ、くっきりしたピクセル。",
+      "halftone": "明るさで大きさが変わる印刷の網点。",
+      "ascii": "文字で描いたシーン。",
+      "grain": "フィルムの粒子が乗ったなめらかな色。",
+      "braille": "点字の点で描いたシーン、ディザ付き。",
+      "scanlines": "走査線の入ったなめらかな色。",
+      "crt": "古いモニター: 走査線、蛍光体マスク、色にじみ、曲面ガラス。",
+      "glitch": "きれいな画面に、数秒ごとに短い信号の乱れ。",
+      "pixel": "ディザなしの大きなモザイクのピクセル。"
+    },
+    "patterns": {
+      "bayer2": "Bayer 2",
+      "bayer4": "Bayer 4",
+      "bayer8": "Bayer 8",
+      "noise": "ブルーノイズ"
+    },
+    "harmonies": {
+      "analogous": "類似色",
+      "complementary": "補色",
+      "split": "分裂補色",
+      "triadic": "トライアド",
+      "monochrome": "単色"
+    },
+    "hues": {
+      "pink": "ピンク",
+      "red": "赤",
+      "orange": "オレンジ",
+      "gold": "金色",
+      "yellow": "黄色",
+      "green": "緑",
+      "teal": "ティール",
+      "cyan": "シアン",
+      "blue": "青",
+      "violet": "紫",
+      "magenta": "マゼンタ"
+    }
+  },
+  "recolour": {
+    "title": "色を変える: {name}",
+    "experimental": "試験的",
+    "experimentalTitle": "ほかの作者のテーマの色変更は試験的な機能です",
+    "desc": "ボタン、リンク、ハイライトの新しいアクセントを選びます。それ以外は作者が作ったままで、色変更はこのコンピューターにだけ保存されます。ほかの作者のテーマの色変更は試験的な機能です。おかしく見えるときは、色変更を削除すると元に戻ります。",
+    "accents": "アクセントカラー",
+    "any": "任意の色",
+    "chooseAny": "任意のアクセントカラーを選ぶ",
+    "button": "ボタン",
+    "link": "ハイライトされたリンク",
+    "own": "これは {name} 本来のアクセントです。",
+    "showing": "後ろのウィンドウに、アクセントを{colour}にした {name} が表示されています。",
+    "pickToSee": "色を選ぶと、その色の {name} が見られます。",
+    "save": "保存して切り替え",
+    "swatches": {
+      "mono": "モノ",
+      "green": "GitHub グリーン",
+      "cyan": "サイバーシアン",
+      "blue": "Nous ブルー",
+      "violet": "ウルトラバイオレット",
+      "pink": "バービーピンク",
+      "red": "エレクトリックレッド",
+      "orange": "セーフティオレンジ"
+    }
+  },
+  "agent": {
+    "applied": "このチャットを表示している Hermes Desktop のウィンドウに適用しました。",
+    "pending": "保存しました。このチャットを表示している Hermes Desktop のウィンドウがないため、次にこのプロフィールに接続したときに Hermes Desktop が適用します。",
+    "list": "Aether のテーマ(/aether <name> で適用、/aether off でオフ):",
+    "offChoice": "前のテーマに戻す",
+    "pick": "ライブテーマを選ぶ",
+    "usage": "使い方: /aether <name> | /aether off | /aether list | /aether schedule。欲しい雰囲気を Hermes に伝えるだけでも大丈夫です。",
+    "scheduleUsage": "使い方: /aether schedule [on | off | resume]",
+    "scheduleNeedsDesktop": "テーマのスケジュールを変えるには、このチャットを Hermes Desktop で開いてください。",
+    "scheduleOpen": "Aether の設定でテーマのスケジュールを開きました。",
+    "scheduleOn": "テーマのスケジュールをオンにしました。",
+    "scheduleOff": "テーマのスケジュールをオフにしました。",
+    "scheduleResume": "テーマのスケジュールを再開しました。",
+    "offLive": "Aether の背景をオフにしました。",
+    "offPending": "Hermes Desktop は接続したときに背景をオフにします。",
+    "unknown": "{name} という Aether のテーマはありません。/aether list を試してください。",
+    "themeSet": "Aether: {name}。",
+    "notes": {
+      "text": "文字",
+      "mutedText": "補助テキスト",
+      "accentName": "アクセント",
+      "lightened": "{name}を {old} から {new} に明るくし、背景の上でも読みやすくしました({ratio}:1)。",
+      "darkened": "{name}を {old} から {new} に暗くし、背景の上でも読みやすくしました({ratio}:1)。",
+      "accentLightened": "{name}を {old} から {new} に明るくし、背景の上でも見えるようにしました({ratio}:1)。",
+      "accentDarkened": "{name}を {old} から {new} に暗くし、背景の上でも見えるようにしました({ratio}:1)。",
+      "backgroundDarker": "背景を {old} から {new} に暗くしました。中間の明るさでは文字が読みやすく保てないためです。色相はそのままです。",
+      "backgroundLighter": "背景を {old} から {new} に明るくしました。中間の明るさでは文字が読みやすく保てないためです。色相はそのままです。",
+      "glass": "シーンの最も明るい部分の上でも文字が読めるよう、シーンを覆うガラスを少し厚くしました({old} から {new}、{ratio}:1)。",
+      "softened": "シーンが明るすぎて文字を読みやすく保てないため、ガラスを最も厚くし、シーンの色を背景の方へ {percent}% 和らげました。",
+      "presetName": "{name} として保存しました。{preset} はプリセットで、プリセットは名前を変えません。",
+      "textPicked": "新しい背景に合わせて文字の色を選びました。",
+      "calmest": "シーンの最も穏やかな色が新しい背景に合うようになりました。"
+    }
+  },
+  "presets": {
+    "aether-olympus": "雲の上の神殿。刻まれた太陽の光が屋根を持ち上げる、Nous ブルーと金",
+    "aether-cyanotype": "紙ににじむ Nous ブルーのインクの点描。まだ現像中のプリントのように漂う",
+    "aether-aether": "雪の峰の上に弧を描くオーロラ。静かな山の湖に映り込む",
+    "aether-alpenglow": "紫の夕暮れに溶けていく山並み。谷の霧がその間を漂う",
+    "aether-event-horizon": "自らの光をまとうブラックホール。円盤が燃える輪にゆがむ",
+    "aether-earthrise": "世界の縁から昇る夜明け。夜の側には街の灯り",
+    "aether-selene": "静かな夜の海に光の道を敷く満月",
+    "aether-mirage": "黄金の時間の砂丘。風が稜線から砂を吹き流す",
+    "aether-above-the-clouds": "夜明けの雲海。窓側の席から見た眺め",
+    "aether-after-hours": "雨のネオンの街。窓の明かりが濡れた通りに映る",
+    "aether-hanami": "頭上の桜の枝と、春の光の中を舞い落ちる花びら",
+    "aether-helios": "果てしないグリッドの上の縞模様の太陽。古いアーケード筐体のようなディザ",
+    "aether-talaria": "雲海の上を全速力で飛ぶ銀の翼。風が羽を引きちぎる",
+    "aether-styx": "ゆっくり流れる暗い川の等高線。Hermes が向こう岸へ導く",
+    "aether-phosphor": "おなじみの Hermes の琥珀色ターミナル。文字が雨のように降る",
+    "aether-caduceus-gold": "Hermes の旗の金から銅色の中を立ちのぼる火花。ピクセルのディザ",
+    "aether-folio": "紙に 1 ビットのインクで描いた山々。古いフィールドノートの 1 ページのよう",
+    "aether-pocket": "携帯ゲーム機の 4 色の緑で描いた月夜の海。粗く懐かしい",
+    "aether-solstice": "Hermes ネイビーで描くオリュンポスの最も長い夜。神殿に雪、太陽の最初の金色が戻ってくる",
+    "aether-hestia": "石のかまどに燃える炉の女神の火。レンガに暖かな光、窓ガラスに霜",
+    "aether-boreas": "山並みを越える北風。紙にインクと淡い青で描いた吹雪",
+    "aether-hyperborea": "北風の向こうの地。雪原と松の稜線の上に三重のカーテンのオーロラ",
+    "aether-saturnalia": "クリスマスイブ。星と贈り物のある光るツリー、雪の屋根、送信するとそりが月を横切る",
+    "aether-kairos": "神殿の街の真夜中。ちょうどその瞬間の花火、大晦日のために",
+    "aether-pocket-winter": "携帯ゲーム機の 4 色の緑で描いた雪、松と低い月",
+    "aether-evergreen-folio": "あたたかな紙にやわらかな緑のインクで描いた松林と、その縁の山小屋。冬のフィールドノートのよう"
+  }
+}

@@ -1,26 +1,24 @@
 import { sdk } from '../sdk.js'
+import { describe, t, useT } from '../i18n.js'
 import { useMemo, useState } from 'react'
 
 import { PRESETS } from '../presets.generated.js'
 import { $communityThemes, deleteRecolour, openCreator, openRecolour, switchTo } from '../community.js'
-import { $agentHalf, $paintedName, $saved, $themeName, openEditor } from '../state.js'
+import { slugIn } from '../names.js'
+import { $agentHalf, $catalog, $paintedName, $saved, $themeName, openEditor } from '../state.js'
 import { applyRecord, deleteSaved, later, openSettings, turnOff } from '../sync.js'
 import { ScenePreview } from './preview.jsx'
 import { Styles } from './styles.js'
 
-const IDEAS = [
-  'a slow dithered sunset over the sea',
-  'my terminal, but amber and raining',
-  'deep space, quiet stars, cyanotype blue',
-  'gold leaf on black marble',
-  'rainy Tokyo at night, neon reflections',
-  'a calm forest at dawn, soft halftone'
-]
+const WINTER = PRESETS.filter(record => record.collection === 'winter')
+const YEAR_ROUND = PRESETS.filter(record => record.collection !== 'winter')
+
+const IDEAS = ['sunset', 'terminal', 'space', 'gold', 'tokyo', 'forest']
 
 export function askHermes(text) {
   const want = String(text || '').trim()
   if (!want) return false
-  const prompt = `Make me an Aether theme for Hermes Desktop: ${want}`
+  const prompt = t('prompt.make', { want })
   // A chat already visible beside the gallery takes it directly.
   if (sdk.host.composer.submit(null, prompt)) return true
   // Otherwise open a fresh chat and hand it the request once its composer is mounted.
@@ -33,13 +31,14 @@ export function askHermes(text) {
       return
     }
     if (sdk.host.composer.setDraft) sdk.host.composer.setDraft(null, prompt)
-    sdk.host.notify({ kind: 'info', title: 'Aether', message: 'Your request is in the composer: press Enter to send it to Hermes.' })
+    sdk.host.notify({ kind: 'info', title: 'Aether', message: t('notice.inComposer') })
   }
   later(attempt, 150)
   return true
 }
 
 function ThemeCard({ record, active, onDelete }) {
+  const tr = useT()
   const [hover, setHover] = useState(false)
   const scene = record.scene
   return (
@@ -55,16 +54,16 @@ function ThemeCard({ record, active, onDelete }) {
         className="ae-card"
         data-active={active ? '' : undefined}
         onClick={() => applyRecord(record, { origin: 'user' })}
-        title={`Apply ${record.label}`}
+        title={tr('gallery.applyTitle', { name: record.label })}
         type="button"
       >
         <ScenePreview animate={hover || active} record={record} />
         <div className="ae-card-body">
           <div className="ae-card-title">
             {sdk.DecodeText ? <sdk.DecodeText active={hover} key={hover ? 'on' : 'off'} text={record.label} /> : <span>{record.label}</span>}
-            {active ? <span className="ae-on">On</span> : null}
+            {active ? <span className="ae-on">{tr('common.on')}</span> : null}
           </div>
-          <div className="ae-card-desc">{record.description}</div>
+          <div className="ae-card-desc">{describe(record, tr)}</div>
           <div className="ae-tags">
             <span className="ae-tag">{scene.engine}</span>
             {scene.finish.style !== 'none' ? <span className="ae-tag">{scene.finish.style}</span> : null}
@@ -73,11 +72,11 @@ function ThemeCard({ record, active, onDelete }) {
         </div>
       </button>
       <div className="ae-card-actions">
-        <button aria-label={`Customise ${record.label}`} className="ae-act" onClick={() => openEditor(record.slug)} title="Customise colours and finish" type="button">
+        <button aria-label={tr('gallery.customiseAria', { name: record.label })} className="ae-act" onClick={() => openEditor(record.slug)} title={tr('gallery.customiseTitle')} type="button">
           <sdk.Codicon name="symbol-color" />
         </button>
         {onDelete ? (
-          <button aria-label={`Delete ${record.label}`} className="ae-act" onClick={() => onDelete(record)} title="Delete" type="button">
+          <button aria-label={tr('gallery.deleteAria', { name: record.label })} className="ae-act" onClick={() => onDelete(record)} title={tr('common.delete')} type="button">
             <sdk.Codicon name="close" />
           </button>
         ) : null}
@@ -88,6 +87,7 @@ function ThemeCard({ record, active, onDelete }) {
 
 /** A theme from another creator's plugin: their picture, their name, one click to switch to it. */
 function CommunityCard({ entry, active, current }) {
+  const tr = useT()
   const { name, label, description, plugin, hex, mine } = entry
   const by = plugin.author || plugin.name
   return (
@@ -97,7 +97,7 @@ function CommunityCard({ entry, active, current }) {
         className="ae-card"
         data-active={active ? '' : undefined}
         onClick={() => switchTo(name)}
-        title={`Switch to ${label}`}
+        title={tr('gallery.switchTo', { name: label })}
         type="button"
       >
         <div className="ae-shot">
@@ -105,45 +105,44 @@ function CommunityCard({ entry, active, current }) {
           {hex ? (
             <span className="ae-shot-accent">
               <span className="ae-shot-dot" style={{ background: hex }} />
-              Your accent
+              {tr('gallery.yourAccent')}
             </span>
           ) : null}
         </div>
         <div className="ae-card-body">
           <div className="ae-card-title">
             <span>{label}</span>
-            {active ? <span className="ae-on">On</span> : null}
+            {active ? <span className="ae-on">{tr('common.on')}</span> : null}
           </div>
           <div className="ae-card-by">
-            by {by}
-            {hex ? (mine ? ', recoloured by you' : ', recoloured') : ''}
+            {tr(hex ? (mine ? 'gallery.byRecolouredYou' : 'gallery.byRecoloured') : 'gallery.by', { name: by })}
           </div>
           <div className="ae-card-desc">{description}</div>
         </div>
       </button>
       <div className="ae-card-actions">
         <button
-          aria-label={`Recolour ${label}`}
+          aria-label={tr('gallery.recolourAria', { name: label })}
           className="ae-act"
           onClick={() => openRecolour(entry.base || name, hex || null)}
-          title="Recolour the accent"
+          title={tr('gallery.recolourTitle')}
           type="button"
         >
           <sdk.Codicon name="symbol-color" />
         </button>
         {plugin.repo ? (
           <button
-            aria-label={`Open ${by}'s page for ${plugin.name}`}
+            aria-label={tr('gallery.pageAria', { by, plugin: plugin.name })}
             className="ae-act"
             onClick={() => openCreator(plugin.repo)}
-            title={`${by}'s page`}
+            title={tr('gallery.pageTitle', { by })}
             type="button"
           >
             <sdk.Codicon name="link-external" />
           </button>
         ) : null}
         {mine ? (
-          <button aria-label={`Delete ${label}`} className="ae-act" onClick={() => deleteRecolour(name, current)} title="Delete this recolour" type="button">
+          <button aria-label={tr('gallery.deleteAria', { name: label })} className="ae-act" onClick={() => deleteRecolour(name, current)} title={tr('gallery.deleteRecolour')} type="button">
             <sdk.Codicon name="close" />
           </button>
         ) : null}
@@ -153,6 +152,7 @@ function CommunityCard({ entry, active, current }) {
 }
 
 function Ask() {
+  const tr = useT()
   const [text, setText] = useState('')
   const agent = sdk.useValue($agentHalf)
   const submit = value => {
@@ -162,7 +162,7 @@ function Ask() {
     <div className="ae-ask">
       <div className="ae-ask-row">
         <sdk.Textarea
-          aria-label="Describe a theme"
+          aria-label={tr('gallery.describe')}
           onChange={event => setText(event.target.value)}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey) {
@@ -170,16 +170,16 @@ function Ask() {
               submit(text)
             }
           }}
-          placeholder="Describe a theme and Hermes will paint it. A mood, a place, a palette, a texture..."
+          placeholder={tr('gallery.placeholder')}
           rows={1}
           value={text}
         />
         <sdk.Button disabled={!text.trim()} onClick={() => submit(text)}>
-          Make it
+          {tr('gallery.make')}
         </sdk.Button>
       </div>
       <div className="ae-ideas">
-        {IDEAS.map(idea => (
+        {IDEAS.map(id => tr(`gallery.ideas.${id}`)).map(idea => (
           <button className="ae-idea" key={idea} onClick={() => submit(idea)} type="button">
             {idea}
           </button>
@@ -187,7 +187,7 @@ function Ask() {
       </div>
       {agent === false ? (
         <div className="ae-empty">
-          The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way.
+          {tr('gallery.noAgent')}
         </div>
       ) : null}
     </div>
@@ -195,12 +195,15 @@ function Ask() {
 }
 
 export function Gallery() {
+  const tr = useT()
   const saved = sdk.useValue($saved)
   const committed = sdk.useValue($themeName)
   const painted = sdk.useValue($paintedName)
   const agent = sdk.useValue($agentHalf)
   const community = sdk.useValue($communityThemes)
-  const active = painted || committed
+  const catalog = sdk.useValue($catalog)
+  const shown = painted || committed
+  const active = slugIn(catalog, shown) || shown
   const mine = useMemo(() => Object.values(saved).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)), [saved])
   const onDelete = record => deleteSaved(record.slug)
 
@@ -212,23 +215,23 @@ export function Gallery() {
           <div>
             <h1 className="ae-title">Aether</h1>
             <p className="ae-sub">
-              Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats.
+              {tr('gallery.sub')}
             </p>
           </div>
           <div className="ae-head-side">
             <span className="ae-status">
               <span className="ae-dot" data-on={agent ? '' : undefined} />
-              {agent ? 'Hermes can paint themes' : agent === false ? 'Presets only on this profile' : 'Connecting'}
+              {tr(agent ? 'gallery.canPaint' : agent === false ? 'gallery.presetsOnly' : 'gallery.connecting')}
             </span>
-            <sdk.Button aria-label="Aether settings" onClick={openSettings} size="sm" variant="secondary">
-              <sdk.Codicon name="settings-gear" /> Settings
+            <sdk.Button aria-label={tr('gallery.settingsAria')} onClick={openSettings} size="sm" variant="secondary">
+              <sdk.Codicon name="settings-gear" /> {tr('common.settings')}
             </sdk.Button>
           </div>
         </div>
         <Ask />
         <section className="ae-section">
           <div className="ae-section-head">
-            <h2 className="ae-h2">Your themes</h2>
+            <h2 className="ae-h2">{tr('gallery.yours')}</h2>
           </div>
           {mine.length ? (
             <div className="ae-grid">
@@ -238,18 +241,17 @@ export function Gallery() {
             </div>
           ) : (
             <div className="ae-empty">
-              Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours.
+              {tr('gallery.yoursEmpty')}
             </div>
           )}
         </section>
         {community.length ? (
           <section className="ae-section">
             <div className="ae-section-head">
-              <h2 className="ae-h2">From other creators</h2>
+              <h2 className="ae-h2">{tr('gallery.community')}</h2>
             </div>
             <p className="ae-note">
-              Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay
-              their creators' work: the scenes and styles are theirs.
+              {tr('gallery.communityNote')}
             </p>
             <div className="ae-grid">
               {community.map(entry => (
@@ -260,22 +262,32 @@ export function Gallery() {
         ) : null}
         <section className="ae-section">
           <div className="ae-section-head">
-            <h2 className="ae-h2">Presets</h2>
+            <h2 className="ae-h2">{tr('gallery.winter')}</h2>
           </div>
           <div className="ae-grid">
-            {PRESETS.map(record => (
+            {WINTER.map(record => (
+              <ThemeCard active={active === record.slug} key={record.slug} record={record} />
+            ))}
+          </div>
+        </section>
+        <section className="ae-section">
+          <div className="ae-section-head">
+            <h2 className="ae-h2">{tr('gallery.presets')}</h2>
+          </div>
+          <div className="ae-grid">
+            {YEAR_ROUND.map(record => (
               <ThemeCard active={active === record.slug} key={record.slug} record={record} />
             ))}
           </div>
         </section>
         <div className="ae-foot">
           <sdk.Button onClick={() => turnOff()} size="sm" variant="secondary">
-            Turn the backdrop off
+            {tr('gallery.turnOff')}
           </sdk.Button>
           <sdk.Button onClick={openSettings} size="sm" variant="ghost">
-            Motion and pointer settings
+            {tr('gallery.motionSettings')}
           </sdk.Button>
-          <span>Motion pauses while Hermes is hidden and follows your system's reduced-motion setting.</span>
+          <span>{tr('gallery.motionNote')}</span>
         </div>
       </div>
     </div>

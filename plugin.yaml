@@ -1,12 +1,14 @@
 name: aether
-version: "0.2.0"
+version: "0.3.0"
 manifest_version: 2
 description: >-
   Living themes for Hermes Desktop. Ask Hermes for any look ("a slow dithered sunset over the sea",
   "a black hole, but gold") and it paints a full palette plus an animated scene behind the chat, or
-  pick one of eighteen scenes: auroras over still lakes, dawn over the edge of the world, a neon
-  city in the rain, a temple above the clouds. Dither, braille, halftone, ascii and CRT finishes, a
-  readability floor on every theme, and motion that reacts to you and sleeps when you are away.
+  pick one of twenty-six scenes: auroras over still lakes, the real Earth under your own sun, a neon
+  city in the rain, a temple above the clouds, and a winter collection with snow on the chat box.
+  Opt-in living scenes that answer what Hermes is doing, a time of day theme schedule, dither,
+  braille, halftone, ascii and CRT finishes, and a readability floor on every theme. Speaks the
+  language Hermes is set to, in nine languages.
 author: abundantbeing
 license: MIT
 homepage: https://github.com/abundantbeing/aether

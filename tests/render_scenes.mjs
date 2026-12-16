@@ -28,12 +28,16 @@ try {
     c.width = w; c.height = h
     const g = c.getContext('2d')
     const out = []
-    for (const { name, scene } of scenes) {
+    const kinds = ['clear', 'snow', 'rain', 'storm']
+    for (const { name, scene, life, clock, weather, time } of scenes) {
       const s = { speed: 1, scale: 1, intensity: 1, density: 0.5, direction: 0, seed: 7, finish: { style: 'none' }, ...scene }
       try {
         r.setScene(s)
         r.resize(w, h, 0.75)
-        r.draw(t)
+        r.setLife({ send: 0, think: 0, tool: 0, done: 0, stream: 0, gust: 0, flash: 0, ...(life || {}) }, (life && life.toolX) || 0)
+        r.setClock(...(clock ? [clock[0], clock[1] || 0, clock[2] || 0, true] : [12, 0, 0, false]))
+        r.setWeather(weather ? kinds.indexOf(weather[0]) : 0, weather ? weather[1] ?? 0.12 : 0, weather ? weather[2] ?? 0.3 : 0)
+        r.draw(time ?? t)
         g.imageSmoothingEnabled = !['dither', 'pixel'].includes(s.finish.style)
         g.drawImage(gl, 0, 0, w, h)
         out.push({ name, data: c.toDataURL('image/png') })

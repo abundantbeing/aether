@@ -3,10 +3,12 @@
 // registered across restarts and profile switches, and so the gallery works before the gateway is up.
 
 import { sdk } from './sdk.js'
+import { accentParts, slugIn } from './names.js'
 
 import { PRESETS } from './presets.generated.js'
 
 export const SETTINGS_KEY = 'settings.v1'
+const SEEN_KEY = 'seen.v1'
 export const SAVED_KEY = 'saved.v1'
 export const PREVIOUS_KEY = 'previous.v1'
 export const SEEN_PENDING_KEY = 'pending-seen.v1'
@@ -17,12 +19,16 @@ export const DEFAULT_SETTINGS = {
   motion: 'full', // full | calm | still
   followReducedMotion: true,
   pauseUnfocused: false,
-  pointer: true, // false keeps meaning Off (older saves)
+  pointer: false, // false keeps meaning Off (older saves)
   pointerMode: 'auto', // auto | lens | ripples | well | repel | wind | off: how the scene reacts to the pointer
   strength: 'balanced', // calm | balanced | vivid: how much the glass veil covers the scene
   sidebarGlass: true, // frosted glass behind the side panels
   quality: 'balanced', // battery | balanced | high
-  toast: true
+  toast: true,
+  living: 'reactive',
+  touches: true,
+  seasonal: true,
+  schedule: null
 }
 
 const presetMap = Object.fromEntries(PRESETS.map(r => [r.slug, r]))
@@ -56,27 +62,43 @@ export function closeEditor() {
 }
 
 export const $catalog = sdk.computed($saved, saved => ({ ...presetMap, ...saved }))
-export const $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[name] || null)
+export const $active = sdk.computed([$catalog, $paintedName], (catalog, name) => catalog[slugIn(catalog, name)] || null)
 
 let storage = null
 
+export const LIVING = ['off', 'ambient', 'reactive']
+
+export const $seenColours = sdk.atom({})
+
+function readSettings(saved) {
+  const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) }
+  if (merged.livingSet !== true || !LIVING.includes(merged.living)) merged.living = DEFAULT_SETTINGS.living
+  if (merged.pointerSet !== true) merged.pointer = false
+  return merged
+}
+
 export function bindStorage(ctxStorage) {
   storage = ctxStorage
-  const settings = storage.get(SETTINGS_KEY, null)
-  $settings.set({ ...DEFAULT_SETTINGS, ...(settings && typeof settings === 'object' ? settings : {}) })
+  $settings.set(readSettings(storage.get(SETTINGS_KEY, null)))
   const saved = storage.get(SAVED_KEY, {})
   $saved.set(saved && typeof saved === 'object' ? sanitizeSaved(saved) : {})
   const recolours = storage.get(RECOLOURS_KEY, {})
   $recolours.set(recolours && typeof recolours === 'object' ? sanitizeRecolours(recolours) : {})
+  const seen = storage.get(SEEN_KEY, {})
+  $seenColours.set(seen && typeof seen === 'object' ? seen : {})
 }
 
-const ACCENT_NAME = /^(.+)-accent-([0-9a-f]{6})$/
-
-/** `{ base, hex }` for a saved accent's name (`<base>-accent-<hex>`, Hermes's own naming), else null. */
-export function accentParts(name) {
-  const match = ACCENT_NAME.exec(typeof name === 'string' ? name : '')
-  return match ? { base: match[1], hex: `#${match[2]}` } : null
+export function rememberColours(name, colors) {
+  if (!name || !colors || typeof colors.background !== 'string') return
+  const next = { background: colors.background, foreground: colors.foreground, primary: colors.primary }
+  const had = $seenColours.get()[name]
+  if (had && had.background === next.background && had.foreground === next.foreground && had.primary === next.primary) return
+  const all = { ...$seenColours.get(), [name]: next }
+  $seenColours.set(all)
+  if (storage) storage.set(SEEN_KEY, all)
 }
+
+export { accentParts }
 
 function isRecolour(theme) {
   const parts = theme && accentParts(theme.name)
@@ -124,6 +146,24 @@ export function updateSettings(patch) {
   if (storage) storage.set(SETTINGS_KEY, next)
 }
 
+export function themeSettings(settings, slug) {
+  const own = (settings.perTheme && settings.perTheme[slug]) || {}
+  return {
+    ...settings,
+    touches: settings.touches !== false && own.touches !== false,
+    chatSnow: typeof own.chatSnow === 'boolean' ? own.chatSnow : settings.chatSnowAll === true ? true : null,
+    frost: typeof own.frost === 'boolean' ? own.frost : settings.frostAll === true ? true : null,
+    weather: own.weather !== false,
+    living: own.reactions === false && settings.living === 'reactive' ? 'ambient' : settings.living
+  }
+}
+
+export function updateThemeSettings(slug, patch) {
+  const all = { ...($settings.get().perTheme || {}) }
+  all[slug] = { ...(all[slug] || {}), ...patch }
+  updateSettings({ perTheme: all })
+}
+
 export function rememberRecords(records) {
   const next = { ...$saved.get() }
   let changed = false
@@ -151,7 +191,7 @@ export function forgetRecord(slug) {
 }
 
 export function isAetherName(name) {
-  return typeof name === 'string' && Boolean($catalog.get()[name])
+  return Boolean(slugIn($catalog.get(), name))
 }
 
 export function previousTheme() {

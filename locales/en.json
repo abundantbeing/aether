@@ -1,0 +1,409 @@
+{
+  "common": {
+    "on": "On",
+    "off": "Off",
+    "undo": "Undo",
+    "apply": "Apply",
+    "gallery": "Gallery",
+    "cancel": "Cancel",
+    "resume": "Resume",
+    "settings": "Settings",
+    "customise": "Customise",
+    "onNow": "On now",
+    "delete": "Delete"
+  },
+  "parts": {
+    "morning": "Morning",
+    "evening": "Evening",
+    "night": "Night"
+  },
+  "chip": {
+    "aria": "Aether theme: {name}",
+    "allSettings": "All Aether settings",
+    "paused": "Schedule paused until {time}",
+    "next": "{part} theme at {time}"
+  },
+  "notice": {
+    "isOn": "{name} is on",
+    "motion": "Motion: {mode}",
+    "inComposer": "Your request is in the composer: press Enter to send it to Hermes."
+  },
+  "appearance": {
+    "title": "Living themes",
+    "isOn": "{name} is on.",
+    "desc": "Animated scenes from Aether, or ask Hermes to paint your own.",
+    "open": "Open gallery",
+    "motion": "Motion"
+  },
+  "palette": {
+    "gallery": "Aether: Open theme gallery",
+    "off": "Aether: Turn the backdrop off",
+    "motion": "Aether: Cycle motion (full, calm, still)",
+    "schedule": "Aether: Theme schedule...",
+    "resume": "Aether: Resume the theme schedule",
+    "describe": "Aether: Describe a new theme..."
+  },
+  "prompt": {
+    "make": "Make me an Aether theme for Hermes Desktop: {want}",
+    "draft": "Make me an Aether theme for Hermes Desktop: "
+  },
+  "settings": {
+    "motion": {
+      "title": "Motion",
+      "desc": "Full animates at the quality below. Calm is slower and lighter. Still paints one frame and stops.",
+      "full": "Full",
+      "calm": "Calm",
+      "still": "Still"
+    },
+    "living": {
+      "title": "Living scenes",
+      "desc": "Off keeps scenes exactly as they are. Ambient adds weather and follows your clock. Reactive also answers what Hermes is doing: a gust when you send, a surge while it thinks, a flare when the reply lands.",
+      "off": "Off",
+      "ambient": "Ambient",
+      "reactive": "Reactive"
+    },
+    "touches": {
+      "label": "Snow and frost on the app",
+      "desc": "Snow that piles up on the chat box, frost on the sidebar glass and icicles under the title bar, on themes that have them. Click the snow to knock it off, or swipe across it to wipe it clean."
+    },
+    "chatSnow": {
+      "label": "Snow on the chat box for every theme",
+      "desc": "Lets snow fall and pile up on the chat box whatever theme is on. Each theme can still turn it off in Customise."
+    },
+    "frostAll": {
+      "label": "Frost on the sidebar for every theme",
+      "desc": "Frost forms on the sidebar glass whatever theme is on, and you can wipe it away with the pointer. Each theme can still turn it off in Customise."
+    },
+    "seasonal": {
+      "label": "Seasonal weather",
+      "desc": "From December to February, scenes that suit it get snow some days."
+    },
+    "strength": {
+      "title": "Scene strength",
+      "desc": "Balanced keeps every theme's text contrast guarantee. Vivid lets more of the scene through, so text over the brightest spots (a moon, a sun) can be harder to read. Calm suits long reading.",
+      "calm": "Calm",
+      "balanced": "Balanced",
+      "vivid": "Vivid"
+    },
+    "glass": {
+      "label": "Frosted glass behind the sidebar",
+      "desc": "Frosts the scene behind the sidebar so its text stays easy to read on bright themes. It follows Scene strength: thicker on Calm, clearer on Vivid."
+    },
+    "glassTint": {
+      "label": "Glass tint",
+      "desc": "How much of the theme's colour the glass holds. Lower lets more of the scene through."
+    },
+    "glassBlur": {
+      "label": "Glass blur",
+      "desc": "How softly the glass blurs the scene behind it."
+    },
+    "glassShine": {
+      "label": "Glass shine",
+      "desc": "The light on the glass: its rim, its sheen and the glow that follows the pointer."
+    },
+    "reduced": {
+      "label": "Follow the system's reduced motion",
+      "on": "Your system asks for reduced motion, so scenes are held still.",
+      "off": "Hold scenes still whenever your system asks for reduced motion."
+    },
+    "pause": {
+      "label": "Pause when Hermes is in the background",
+      "desc": "Scenes always sleep while Hermes is hidden or minimised. This also pauses them while another app has focus."
+    },
+    "pointer": {
+      "title": "Pointer reaction",
+      "desc": "How the scene reacts while your pointer moves, then settles when you stop to read. Auto picks one for each scene: {modes}. Off keeps the scene still.",
+      "mode": "{name} ({note})",
+      "auto": "Auto",
+      "off": "Off",
+      "lens": "Lens",
+      "ripples": "Ripples",
+      "well": "Gravity well",
+      "repel": "Repel",
+      "wind": "Wind",
+      "lensNote": "the scene bends around the pointer like glass",
+      "ripplesNote": "a wake follows the pointer and clicks send out rings",
+      "wellNote": "the scene is drawn in and swirls toward the pointer",
+      "repelNote": "the pointer pushes the scene aside and clicks send out a shock",
+      "windNote": "moving the pointer blows the scene along"
+    },
+    "quality": {
+      "title": "Quality",
+      "desc": "Frame rate and render resolution for smooth scenes. Dithered and pixel scenes are crisp at every level.",
+      "battery": "Battery",
+      "balanced": "Balanced",
+      "high": "High"
+    },
+    "toast": {
+      "label": "Announce theme changes",
+      "desc": "A short notice with Undo when Hermes or /aether changes your theme."
+    },
+    "gallery": {
+      "title": "Theme gallery",
+      "desc": "Presets, themes Hermes made for you, themes from other creators you have installed, and a box to describe a new one.",
+      "open": "Open gallery"
+    },
+    "section": {
+      "look": "Look",
+      "speed": "Performance",
+      "more": "More"
+    }
+  },
+  "schedule": {
+    "toggle": "Change theme by time of day",
+    "toggleDesc": "Switch themes on their own through the day, in your time zone. A reply in progress finishes first, then the scene dissolves into the next one. Picking a theme yourself pauses the schedule until the next change.",
+    "two": "Day and night",
+    "three": "Morning, evening, night",
+    "parts": "Parts of the day",
+    "partsDesc": "Two parts of the day, or three.",
+    "keep": "Keep the current theme",
+    "computer": "This computer",
+    "computerZone": "This computer ({zone})",
+    "paused": "Paused because you picked {name}. It picks up again at {time}.",
+    "until": "{part}: {name} until {time}.",
+    "keeps": "{part} keeps whatever theme is on until {time}.",
+    "resumeNow": "Resume now",
+    "startsAt": "{part} starts at",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "themeOf": "{part} theme",
+    "slot": "{part}: {name}",
+    "zone": "Time zone",
+    "zoneDesc": "Follows this computer's clock unless you pick a time zone."
+  },
+  "gallery": {
+    "sub": "Living themes for Hermes. Pick one, or describe the look you want and Hermes paints a palette and a moving scene behind your chats.",
+    "canPaint": "Hermes can paint themes",
+    "presetsOnly": "Presets only on this profile",
+    "connecting": "Connecting",
+    "settingsAria": "Aether settings",
+    "describe": "Describe a theme",
+    "placeholder": "Describe a theme and Hermes will paint it. A mood, a place, a palette, a texture...",
+    "make": "Make it",
+    "noAgent": "The agent half is not enabled for this profile, so Hermes cannot paint new themes yet. Presets work either way.",
+    "ideas": {
+      "sunset": "a slow dithered sunset over the sea",
+      "terminal": "my terminal, but amber and raining",
+      "space": "deep space, quiet stars, cyanotype blue",
+      "gold": "gold leaf on black marble",
+      "tokyo": "rainy Tokyo at night, neon reflections",
+      "forest": "a calm forest at dawn, soft halftone"
+    },
+    "yours": "Your themes",
+    "yoursEmpty": "Nothing yet. Describe a theme above, tell Hermes what you want in any chat, or change a preset's colours.",
+    "community": "From other creators",
+    "communityNote": "Themes from other plugins you have installed. Click one to switch to it, or recolour its accent. They stay their creators' work: the scenes and styles are theirs.",
+    "winter": "Winter",
+    "presets": "Presets",
+    "turnOff": "Turn the backdrop off",
+    "motionSettings": "Motion and pointer settings",
+    "motionNote": "Motion pauses while Hermes is hidden and follows your system's reduced-motion setting.",
+    "applyTitle": "Apply {name}",
+    "customiseAria": "Customise {name}",
+    "customiseTitle": "Customise colours and finish",
+    "deleteAria": "Delete {name}",
+    "switchTo": "Switch to {name}",
+    "yourAccent": "Your accent",
+    "by": "by {name}",
+    "byRecoloured": "by {name}, recoloured",
+    "byRecolouredYou": "by {name}, recoloured by you",
+    "recolourAria": "Recolour {name}",
+    "recolourTitle": "Recolour the accent",
+    "pageAria": "Open {by}'s page for {plugin}",
+    "pageTitle": "{by}'s page",
+    "deleteRecolour": "Delete this recolour"
+  },
+  "editor": {
+    "title": "Customise: {name}",
+    "desc": "Change any colour or the finish. Aether keeps text readable over the moving scene and tells you what it had to move.",
+    "needsAgent": "Saving needs the Agent half of Aether on this profile (Hermes Market or Capabilities, then Plugins, Aether). You can try colours now; turn it on to save.",
+    "checkFailed": "These colours could not be checked.",
+    "saveFailed": "The theme could not be saved.",
+    "readable": "Readable as it is: nothing had to move.",
+    "extras": "In this theme",
+    "extraSnow": "Snow and frost",
+    "extraChatSnow": "Snow on the chat box",
+    "extraFrost": "Frost on the sidebar",
+    "extraWeather": "Weather",
+    "extraReactions": "Reactions",
+    "extraReactionsNote": "Reacts when you send, on tool calls and replies",
+    "extrasNote": "Applies right away",
+    "checking": "Checking readability...",
+    "name": "Name",
+    "rollTitle": "New colours for {name} from one colour harmony, keeping its light and dark",
+    "roll": "Randomize colours",
+    "harmonyNote": "{harmony} colours around {hue}.",
+    "theme": "Theme",
+    "background": "Background",
+    "accent": "Accent",
+    "text": "Text",
+    "textAuto": "Text (automatic)",
+    "scene": "Scene, calm to bright",
+    "sceneColour": "Scene colour {n}",
+    "addScene": "Add a scene colour",
+    "pick": "{label}: pick a colour",
+    "hue": "{label}: hue",
+    "hex": "{label}: hex value",
+    "remove": "Remove {label}",
+    "reset": "Reset",
+    "saving": "Saving...",
+    "update": "Update and apply",
+    "save": "Save and apply",
+    "custom": "{name} (custom)",
+    "withFinish": "{name}, {finish}",
+    "finish": "Finish",
+    "size": "Size",
+    "finishSize": "Finish size",
+    "pattern": "Pattern",
+    "ditherPattern": "Dither pattern",
+    "finishes": {
+      "none": "Smooth",
+      "dither": "Dither",
+      "halftone": "Halftone",
+      "ascii": "ASCII",
+      "braille": "Braille",
+      "grain": "Grain",
+      "scanlines": "Scanlines",
+      "crt": "CRT",
+      "glitch": "Glitch",
+      "pixel": "Pixel"
+    },
+    "finishWords": {
+      "none": "smooth",
+      "dither": "dither",
+      "halftone": "halftone",
+      "ascii": "ASCII",
+      "braille": "braille",
+      "grain": "grain",
+      "scanlines": "scanlines",
+      "crt": "CRT",
+      "glitch": "glitch",
+      "pixel": "pixel"
+    },
+    "finishNotes": {
+      "none": "Smooth colour.",
+      "dither": "Ordered (Bayer) dithering to the scene colours, crisp pixels.",
+      "halftone": "Printed dots sized by brightness.",
+      "ascii": "The scene drawn in text characters.",
+      "grain": "Smooth colour with film grain.",
+      "braille": "The scene drawn in braille dots, dithered.",
+      "scanlines": "Smooth colour with scanlines.",
+      "crt": "An old monitor: scanlines, phosphor mask, colour fringing, curved glass.",
+      "glitch": "Clean, with brief signal-loss bursts every few seconds.",
+      "pixel": "Chunky mosaic pixels without dithering."
+    },
+    "patterns": {
+      "bayer2": "Bayer 2",
+      "bayer4": "Bayer 4",
+      "bayer8": "Bayer 8",
+      "noise": "Blue noise"
+    },
+    "harmonies": {
+      "analogous": "Analogous",
+      "complementary": "Complementary",
+      "split": "Split complementary",
+      "triadic": "Triadic",
+      "monochrome": "Monochrome"
+    },
+    "hues": {
+      "pink": "pink",
+      "red": "red",
+      "orange": "orange",
+      "gold": "gold",
+      "yellow": "yellow",
+      "green": "green",
+      "teal": "teal",
+      "cyan": "cyan",
+      "blue": "blue",
+      "violet": "violet",
+      "magenta": "magenta"
+    }
+  },
+  "recolour": {
+    "title": "Recolour: {name}",
+    "experimental": "Experimental",
+    "experimentalTitle": "Recolouring other creators' themes is experimental",
+    "desc": "Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks off, delete the recolour to go back to the original.",
+    "accents": "Accent colours",
+    "any": "Any colour",
+    "chooseAny": "Choose any accent colour",
+    "button": "Button",
+    "link": "A highlighted link",
+    "own": "That is {name}'s own accent.",
+    "showing": "The window behind shows {name} with {colour} as its accent.",
+    "pickToSee": "Pick a colour to see {name} with it.",
+    "save": "Save and switch",
+    "swatches": {
+      "mono": "Mono",
+      "green": "GitHub green",
+      "cyan": "Cyber cyan",
+      "blue": "Nous blue",
+      "violet": "Ultraviolet",
+      "pink": "Barbie pink",
+      "red": "Electric red",
+      "orange": "Safety orange"
+    }
+  },
+  "agent": {
+    "applied": "Applied in the Hermes Desktop window viewing this chat.",
+    "pending": "Saved. No Hermes Desktop window is viewing this chat, so Hermes Desktop will apply it the next time it connects to this profile.",
+    "list": "Aether themes (apply with /aether <name>, or /aether off):",
+    "offChoice": "Back to the previous theme",
+    "pick": "Pick a living theme",
+    "usage": "Usage: /aether <name> | /aether off | /aether list | /aether schedule. Or just ask Hermes for the look you want.",
+    "scheduleUsage": "Usage: /aether schedule [on | off | resume]",
+    "scheduleNeedsDesktop": "Open Hermes Desktop on this chat to change the theme schedule.",
+    "scheduleOpen": "Opened the theme schedule in Aether's settings.",
+    "scheduleOn": "Theme schedule on.",
+    "scheduleOff": "Theme schedule off.",
+    "scheduleResume": "Theme schedule resumed.",
+    "offLive": "Aether backdrop off.",
+    "offPending": "Hermes Desktop will turn the backdrop off when it connects.",
+    "unknown": "No Aether theme called {name}. Try /aether list.",
+    "themeSet": "Aether: {name}.",
+    "notes": {
+      "text": "Text",
+      "mutedText": "Secondary text",
+      "accentName": "Accent",
+      "lightened": "{name} lightened from {old} to {new} so it stays readable on the background ({ratio}:1).",
+      "darkened": "{name} darkened from {old} to {new} so it stays readable on the background ({ratio}:1).",
+      "accentLightened": "{name} lightened from {old} to {new} so it stays visible on the background ({ratio}:1).",
+      "accentDarkened": "{name} darkened from {old} to {new} so it stays visible on the background ({ratio}:1).",
+      "backgroundDarker": "Background moved darker from {old} to {new}: text cannot stay readable on a mid-tone. Its hue is kept.",
+      "backgroundLighter": "Background moved lighter from {old} to {new}: text cannot stay readable on a mid-tone. Its hue is kept.",
+      "glass": "The glass over the scene is a little thicker ({old} to {new}) so text stays readable over its brightest part ({ratio}:1).",
+      "softened": "The scene is too bright to keep text readable over it, so the glass is at its thickest and the scene colours were softened {percent}% toward the background.",
+      "presetName": "Saved as {name}: {preset} is a preset, and presets keep their own names.",
+      "textPicked": "Text colour picked for the new background.",
+      "calmest": "The scene's calmest colour now matches the new background."
+    }
+  },
+  "presets": {
+    "aether-olympus": "A temple above the clouds, its roof lifted on the light of an engraved sun, in Nous blue and gold",
+    "aether-cyanotype": "Nous blue ink stippled through paper, drifting like a print still developing",
+    "aether-aether": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
+    "aether-alpenglow": "Ranges fading into a violet dusk, valley fog drifting between them",
+    "aether-event-horizon": "A black hole wearing its own light: the disk bent into a burning ring",
+    "aether-earthrise": "Dawn breaking over the edge of the world, city lights on the night side",
+    "aether-selene": "A full moon laying a road of light across a quiet night sea",
+    "aether-mirage": "Golden-hour dunes, sand streaming off their crests in the wind",
+    "aether-above-the-clouds": "A sea of cloud at first light, seen from the window seat",
+    "aether-after-hours": "A neon city in the rain, its windows doubled in the wet street",
+    "aether-hanami": "Cherry boughs overhead and petals drifting down through spring light",
+    "aether-helios": "A striped sun over an endless grid, dithered like an old arcade cabinet",
+    "aether-talaria": "Silver wings at full speed over a sea of cloud, feathers torn loose by the wind",
+    "aether-styx": "Dark river contours drifting slowly, Hermes guiding the way across",
+    "aether-phosphor": "The classic Hermes amber terminal, raining in text characters",
+    "aether-caduceus-gold": "Sparks rising in the gold-to-bronze of the Hermes banner, pixel dithered",
+    "aether-folio": "Mountains in one-bit ink on paper, like a page from an old field journal",
+    "aether-pocket": "Moonlit sea in four shades of handheld green, chunky and nostalgic",
+    "aether-solstice": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+    "aether-hestia": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+    "aether-boreas": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+    "aether-hyperborea": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+    "aether-saturnalia": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
+    "aether-kairos": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+    "aether-pocket-winter": "Snow in four shades of handheld green, pines and a low moon",
+    "aether-evergreen-folio": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal"
+  }
+}

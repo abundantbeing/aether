@@ -6,22 +6,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { sdk } from '../sdk.js'
+import { t, useT } from '../i18n.js'
 
 import { closeRecolour, saveRecolour } from '../community.js'
 import { $recolouring, $themeList } from '../state.js'
 import { request } from '../sync.js'
+import { ColourButton } from './controls.jsx'
 import { Styles } from './styles.js'
 
 // Hermes's own accent swatches, with the names its accent picker uses.
 const SWATCHES = [
-  { name: 'Mono', light: '#000000', dark: '#ffffff' },
-  { name: 'GitHub green', light: '#2ea043', dark: '#2ea043' },
-  { name: 'Cyber cyan', light: '#00d5ff', dark: '#00d5ff' },
-  { name: 'Nous blue', light: '#0053fd', dark: '#0053fd' },
-  { name: 'Ultraviolet', light: '#8a2be2', dark: '#8a2be2' },
-  { name: 'Barbie pink', light: '#e0218a', dark: '#e0218a' },
-  { name: 'Electric red', light: '#ff073a', dark: '#ff073a' },
-  { name: 'Safety orange', light: '#ff6a00', dark: '#ff6a00' }
+  { id: 'mono', light: '#000000', dark: '#ffffff' },
+  { id: 'green', light: '#2ea043', dark: '#2ea043' },
+  { id: 'cyan', light: '#00d5ff', dark: '#00d5ff' },
+  { id: 'blue', light: '#0053fd', dark: '#0053fd' },
+  { id: 'violet', light: '#8a2be2', dark: '#8a2be2' },
+  { id: 'pink', light: '#e0218a', dark: '#e0218a' },
+  { id: 'red', light: '#ff073a', dark: '#ff073a' },
+  { id: 'orange', light: '#ff6a00', dark: '#ff6a00' }
 ]
 
 const normalize = value => {
@@ -35,15 +37,15 @@ const baseOf = name => String(name || '').replace(/-(light|dark)$/, '')
 
 function swatchName(hex) {
   const found = SWATCHES.find(s => s.light === hex || s.dark === hex)
-  return found ? found.name : hex
+  return found ? t(`recolour.swatches.${found.id}`) : hex
 }
 
 function Recolour({ name, start }) {
+  const tr = useT()
   const { theme, themeName, previewTheme, clearThemePreview } = sdk.useTheme()
   const list = sdk.useValue($themeList)
   const base = list.find(t => t.name === name) || { name, label: name, description: '' }
   const [hex, setHex] = useState(start)
-  const [text, setText] = useState(start || '')
   const [own, setOwn] = useState(null)
   const [phase, setPhase] = useState('idle') // idle | capture | done
   const previous = useRef(themeName)
@@ -108,7 +110,6 @@ function Recolour({ name, start }) {
     const next = normalize(value)
     if (!next) return
     setHex(next)
-    setText(next)
   }
 
   const dark = mode === 'dark'
@@ -125,81 +126,63 @@ function Recolour({ name, start }) {
       <Styles />
       <sdk.DialogHeader>
         <sdk.DialogTitle className="ae-rc-title">
-          Recolour: {base.label}
-          <span className="ae-rc-exp" title="Recolouring other creators' themes is experimental">
-            Experimental
+          {tr('recolour.title', { name: base.label })}
+          <span className="ae-rc-exp" title={tr('recolour.experimentalTitle')}>
+            {tr('recolour.experimental')}
           </span>
         </sdk.DialogTitle>
         <sdk.DialogDescription>
-          Pick a new accent for buttons, links and highlights. Everything else stays as its creator made it, and the
-          recolour is saved only on this computer. Recolouring other creators' themes is experimental: if anything looks
-          off, delete the recolour to go back to the original.
+          {tr('recolour.desc')}
         </sdk.DialogDescription>
       </sdk.DialogHeader>
       <div className="ae-rc">
-        <div aria-label="Accent colours" className="ae-rc-swatches" role="radiogroup">
+        <div aria-label={tr('recolour.accents')} className="ae-rc-swatches" role="radiogroup">
           {SWATCHES.map(s => {
             const value = dark ? s.dark : s.light
             const on = hex === value
+            const label = tr(`recolour.swatches.${s.id}`)
             return (
               <button
                 aria-checked={on}
-                aria-label={s.name}
+                aria-label={label}
                 className="ae-rc-sw"
                 data-on={on ? '' : undefined}
-                key={s.name}
+                key={s.id}
                 onClick={() => pick(value)}
                 role="radio"
                 style={{ background: value }}
-                title={s.name}
+                title={label}
                 type="button"
               />
             )
           })}
         </div>
         <div className="ae-rc-custom">
-          <span className="ae-ed-legend">Any colour</span>
-          <div className="ae-sw" style={{ gridTemplateColumns: '28px 96px' }}>
-            <input
-              aria-label="Choose any accent colour"
-              className="ae-sw-pick"
-              onChange={event => pick(event.target.value)}
-              type="color"
-              value={hex || own || '#ffffff'}
-            />
-            <sdk.Input
-              aria-label="Accent hex value"
-              className="ae-sw-hex"
-              maxLength={7}
-              onBlur={() => pick(text)}
-              onChange={event => {
-                setText(event.target.value)
-                if (normalize(event.target.value)) pick(event.target.value)
-              }}
-              placeholder={own || '#rrggbb'}
-              value={text}
-            />
-          </div>
+          <span className="ae-ed-legend">{tr('recolour.any')}</span>
+          <ColourButton className="ae-rc-any" label={tr('recolour.chooseAny')} onChange={pick} value={hex || own || '#ffffff'}>
+            <span className="ae-rc-any-sw" style={{ backgroundColor: hex || own || '#ffffff' }} />
+            <span className="ae-rc-any-hex">{hex || own || '#rrggbb'}</span>
+          </ColourButton>
         </div>
         <div className="ae-rc-sample" aria-hidden>
-          <span className="ae-rc-btn">Button</span>
-          <span className="ae-rc-link">A highlighted link</span>
-          <span className="ae-on">On</span>
+          <span className="ae-rc-btn">{tr('recolour.button')}</span>
+          <span className="ae-rc-link">{tr('recolour.link')}</span>
+          <span className="ae-on">{tr('common.on')}</span>
         </div>
         <div className="ae-ed-note" data-tone="quiet">
           {hex && hex === own
-            ? `That is ${base.label}'s own accent.`
+            ? tr('recolour.own', { name: base.label })
             : hex
-              ? `The window behind shows ${base.label} with ${swatchName(hex)} as its accent.`
-              : `Pick a colour to see ${base.label} with it.`}
+              ? tr('recolour.showing', { name: base.label, colour: swatchName(hex) })
+              : tr('recolour.pickToSee', { name: base.label })}
         </div>
       </div>
       <sdk.DialogFooter>
         <sdk.Button onClick={cancel} variant="secondary">
-          Cancel
+          {tr('common.cancel')}
         </sdk.Button>
         <sdk.Button disabled={!ready} onClick={save}>
-          Save and switch
+          {tr('recolour.save')}
         </sdk.Button>
       </sdk.DialogFooter>
     </sdk.DialogContent>

@@ -51,6 +51,13 @@ ENGINES: Dict[str, Tuple[str, Dict[str, float]]] = {
     "marble": ("veined stone that slowly flows", {"speed": 0.4, "scale": 1.0, "intensity": 0.75, "density": 0.5}),
     "plasma": ("interfering colour waves, psychedelic", {"speed": 0.7, "scale": 1.0, "intensity": 0.8, "density": 0.5}),
     "svg": ("your own SVG scene animated with CSS (see the skill)", {"speed": 1.0, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "hearth": ("a fire in a stone hearth, warm light on the brick, embers rising", {"speed": 0.8, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "drift": ("a blizzard over layered ranges, made for light ink-on-paper themes", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "pines": ("a pine ridge over a snowfield under an aurora; density under 0.35 swaps the aurora for a low moon", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.6}),
+    "lanterns": ("gold lanterns rising over a sleeping town, a garland of lights across the sky", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "fireworks": ("fireworks over a city skyline at midnight", {"speed": 0.8, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "cabin": ("a pine grove with a cabin at its edge, its window lit, in soft ink; made for light themes", {"speed": 0.6, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
+    "yule": ("Christmas Eve: a lit tree with a star, baubles and presents, snowy rooftops, a sleigh across the moon when you send; give it red and green", {"speed": 0.7, "scale": 1.0, "intensity": 1.0, "density": 0.5}),
 }
 
 FINISHES: Dict[str, str] = {
@@ -66,6 +73,16 @@ FINISHES: Dict[str, str] = {
     "pixel": "chunky mosaic pixels without dithering",
 }
 PATTERNS = ("bayer4", "bayer8", "bayer2", "noise")
+
+WEATHER = ("clear", "snow", "rain", "storm")
+ENGINE_WEATHER: Dict[str, Tuple[str, ...]] = {
+    "planet": WEATHER, "skyline": WEATHER, "clouds": WEATHER,
+    "aurora": ("clear", "snow"), "summit": ("clear", "snow"), "temple": ("clear", "snow"), "wings": ("clear", "snow"),
+    "moonsea": ("clear", "rain", "snow"), "tides": ("clear", "rain", "storm"),
+    "sakura": ("clear", "rain"), "horizon": ("clear", "rain"),
+    "pines": ("clear", "snow"), "lanterns": ("clear", "snow"), "fireworks": ("clear", "snow"), "cabin": ("clear", "snow"), "yule": ("clear", "snow"),
+    "drift": ("snow",),
+}
 # Each style's default cell size in CSS pixels; a style not listed uses 2.
 FINISH_PIXEL: Dict[str, int] = {"dither": 3, "pixel": 6, "halftone": 7, "ascii": 12, "braille": 12, "scanlines": 3, "crt": 3}
 
@@ -223,6 +240,89 @@ def _scene(raw: Any, appearance: str, colors: Dict[str, str], second: str,
     return scene
 
 
+def _weather(raw: Any, engine: str, notes: List[str]) -> Optional[Dict[str, Any]]:
+    if raw is None or raw is False:
+        return None
+    if isinstance(raw, str):
+        raw = {"default": raw}
+    if not isinstance(raw, dict):
+        raise SpecError("weather must be a kind like \"snow\" or an object like {\"default\": \"snow\", \"allow\": [\"snow\", \"clear\"]}")
+    suits = ENGINE_WEATHER.get(engine, ("clear",))
+    allow_raw = raw.get("allow")
+    allow = [str(k).strip().lower() for k in allow_raw] if isinstance(allow_raw, list) else list(suits)
+    kept = [k for k in allow if k in suits]
+    dropped = [k for k in allow if k not in suits]
+    if dropped:
+        notes.append(f"weather {', '.join(dropped)} dropped: the {engine} engine shows {', '.join(suits)}")
+    if not kept:
+        kept = list(suits)
+    default = str(raw.get("default") or "auto").strip().lower()
+    if default != "auto" and default not in kept:
+        notes.append(f"weather.default {default!r} is not shown by the {engine} engine; it picks a day's weather instead")
+        default = "auto"
+    out: Dict[str, Any] = {"default": default, "allow": kept}
+    if raw.get("density") is not None:
+        out["density"] = round(_num(raw.get("density"), 0.12, 0.02, 0.4, "weather.density", notes), 3)
+    return out
+
+
+REACTIONS: Dict[str, str] = {
+    "auto": "the engine's own reaction",
+    "gust": "a gust of wind pushes the scene sideways",
+    "surge": "the whole scene brightens and holds",
+    "ripple": "a ring of ripples spreads from the bottom",
+    "flare": "a bloom of light high in the sky",
+    "glint": "a band of light sweeps across",
+    "spark": "a scatter of sparkles",
+    "bloom": "a soft overall glow",
+    "breathe": "the scene slowly swells and settles",
+    "flicker": "the light flickers like a flame",
+    "wave": "a wave of light rises up the scene",
+}
+LIVING_EVENTS = ("send", "thinking", "tool", "done")
+
+
+def _living(raw: Any, notes: List[str]) -> Optional[Dict[str, str]]:
+    if raw is None or raw is False:
+        return None
+    if not isinstance(raw, dict):
+        raise SpecError("living must be an object like {\"send\": \"gust\", \"done\": \"flare\"}")
+    out: Dict[str, str] = {}
+    for event in LIVING_EVENTS:
+        value = str(raw.get(event) or "auto").strip().lower()
+        if value not in REACTIONS:
+            notes.append(f"living.{event} {value!r} is not a reaction; kept the engine's own (reactions: {', '.join(REACTIONS)})")
+            value = "auto"
+        out[event] = value
+    return None if all(v == "auto" for v in out.values()) else out
+
+
+TOUCHES = ("chatbox_snow", "frost", "icicles", "garland")
+SCHEDULE_HINTS = ("morning", "evening", "night")
+
+
+def _on(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "yes", "on", "1")
+    return bool(value)
+
+
+def _touches(raw: Any, notes: List[str]) -> Optional[Dict[str, Any]]:
+    if raw is None or raw is False:
+        return None
+    if raw is True:
+        raw = {"chatbox_snow": True, "frost": True, "icicles": True}
+    if not isinstance(raw, dict):
+        raise SpecError("touches must be an object like {\"chatbox_snow\": true, \"frost\": true}")
+    out: Dict[str, Any] = {key: _on(raw.get(key, False)) for key in TOUCHES}
+    unknown = [k for k in raw if k not in TOUCHES and k != "snow_color"]
+    if unknown:
+        notes.append(f"touches {', '.join(map(str, unknown))} ignored: the app touches are {', '.join(TOUCHES)} and snow_color")
+    if raw.get("snow_color"):
+        out["snow_color"] = _hex(raw.get("snow_color"), "touches.snow_color")
+    return out if any(out.get(k) for k in TOUCHES) else None
+
+
 def _glass(raw: Any, scene: Dict[str, Any], finish: Dict[str, Any], colors: Dict[str, str],
            notes: List[str]) -> Dict[str, float]:
     if raw is None:
@@ -303,6 +403,19 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     scene = _scene(spec.get("scene"), derived.appearance, colors, secondary or colors["primary"], notes)
     scene["finish"] = finish
     scene["glass"] = _glass(spec.get("glass"), scene, finish, colors, notes)
+    weather = _weather(spec.get("weather"), scene["engine"], notes)
+    if weather:
+        scene["weather"] = weather
+    hint = str(spec.get("schedule_hint") or "").strip().lower()
+    if hint and hint not in SCHEDULE_HINTS:
+        notes.append(f"schedule_hint {hint!r} ignored: use morning, evening or night")
+        hint = ""
+    living = _living(spec.get("living"), notes)
+    if living:
+        scene["living"] = living
+    touches = _touches(spec.get("touches"), notes)
+    if touches:
+        scene["touches"] = touches
 
     slug = slugify(label)
     engine_label = scene["engine"]
@@ -324,9 +437,11 @@ def normalize(spec: Any, *, source: str = "agent", now: Optional[float] = None) 
     if typography:
         theme["typography"] = typography
 
+    if hint:
+        scene["schedule_hint"] = hint
     stamp = now if now is not None else time.time()
     stored_spec = {k: spec[k] for k in ("name", "description", "background", "accent", "foreground",
-                                        "secondary", "scene", "finish", "glass", "font", "appearance")
+                                        "secondary", "scene", "finish", "glass", "font", "appearance", "weather", "touches", "living", "schedule_hint")
                    if k in spec}
     return {
         "slug": slug,

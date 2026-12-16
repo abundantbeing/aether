@@ -9,7 +9,7 @@ import { CLICK_LIFE } from './pointer.js'
 export const ENGINES = [
   'radiance', 'temple', 'summit', 'aurora', 'clouds', 'moonsea', 'dunes', 'blackhole', 'planet', 'skyline', 'sakura',
   'gradient', 'nebula', 'tides', 'starfield', 'embers', 'streaks', 'wings', 'horizon', 'rain', 'constellation',
-  'marble', 'plasma', 'svg'
+  'marble', 'plasma', 'svg', 'hearth', 'drift', 'pines', 'lanterns', 'fireworks', 'cabin', 'yule'
 ]
 export const FINISHES = ['none', 'dither', 'halftone', 'ascii', 'braille', 'grain', 'scanlines', 'crt', 'glitch', 'pixel']
 
@@ -35,6 +35,31 @@ uniform vec3 u_pointer;
 uniform float u_pmode;
 uniform vec2 u_pvel;
 uniform vec3 u_click0, u_click1, u_click2, u_click3;
+uniform vec4 u_life;
+uniform vec4 u_life2;
+uniform vec4 u_clock;
+uniform vec4 u_weather;
+uniform vec4 u_react;
+uniform float u_spin;
+uniform vec2 u_drift;
+#define L_SEND u_life.x
+#define L_THINK u_life.y
+#define L_TOOL u_life.z
+#define L_DONE u_life.w
+#define L_STREAM u_life2.x
+#define L_GUST u_life2.y
+#define L_FLASH u_life2.z
+#define L_TOOLX u_life2.w
+#define C_HOUR u_clock.x
+#define C_DECL u_clock.y
+#define C_OFFSET u_clock.z
+#define C_LIVING u_clock.w
+#define W_DRIFT u_drift.x
+#define G_DRIFT u_drift.y
+#define N_SEND (u_react.x < 0.5 ? L_SEND : 0.0)
+#define N_THINK (u_react.y < 0.5 ? L_THINK : 0.0)
+#define N_TOOL (u_react.z < 0.5 ? L_TOOL : 0.0)
+#define N_DONE (u_react.w < 0.5 ? L_DONE : 0.0)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -110,6 +135,17 @@ float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 float bayer2s(vec2 a) { return bayer2(a); }
 float ign(vec2 a) { return fract(52.9829189 * fract(dot(a, vec2(0.06711056, 0.00583715)))); }
+
+float flakeLayer(vec2 p, float t, float cells, float speed, float shift, float dens, float seed, float rad) {
+  float yy = p.y + t * speed;
+  float xx = p.x - shift * speed + sin(yy * 4.0 + seed) * 0.03;
+  vec2 g = vec2(xx, yy) * cells;
+  vec2 id = floor(g);
+  if (hash(id + seed) > dens) return 0.0;
+  vec2 c = vec2(0.2) + 0.6 * vec2(hash(id + seed + 3.1), hash(id + seed + 7.7));
+  float r = (0.08 + 0.1 * hash(id + seed + 1.3)) * rad;
+  return smoothstep(r, r * 0.55, length(fract(g) - c));
+}
 `
 
 // Each engine: float engine(vec2 p, float t). p is centred, y spans -0.5..0.5, already divided by scale.
@@ -236,13 +272,13 @@ float engine(vec2 p, float t) {
   float k = (a + t * 0.01) / 6.28318 * 180.0;
   float id = floor(k);
   float h = hash(vec2(id, 3.7));
-  float len = 0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3);
+  float len = (0.15 + 0.75 * pow(hash(vec2(id, 9.1)), 1.3)) * (1.0 + 0.45 * N_THINK);
   float line = 1.0 - smoothstep(0.05 + 0.05 * h, 0.14 + 0.06 * h, abs(fract(k) - 0.5));
   float r0 = R + 0.06;
   float reach = smoothstep(r0, r0 + 0.02, r) * (1.0 - smoothstep(r0 + len * 0.7, r0 + len, r));
   float sheaf = 0.4 + 0.9 * smoothstep(0.45, 0.95, noise(vec2(a * 2.6, 1.7 + t * 0.02)));
   float shimmer = 0.6 + 0.4 * sin(t * (0.4 + h) + h * 30.0);
-  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h), 0.74);
+  v = min(v + 0.75 * line * reach * sheaf * shimmer * (0.45 + 0.55 * h) * (1.0 + 0.8 * N_THINK), 0.74 + 0.14 * N_THINK);
 
   // An astrolabe circle with fine ticks, two small bodies on slow orbits.
   float rO = R + 0.19;
@@ -308,7 +344,7 @@ float engine(vec2 p, float t) {
     cov = max(cov, c);
   }
   // Entablature and pediment, lifted on the light.
-  float L = 0.034 + 0.006 * sin(t * 0.4);
+  float L = 0.034 + 0.006 * sin(t * 0.4) + 0.016 * N_SEND;
   float yA = 0.078 + L;
   float c = 1.0 - smoothstep(-px, px, tBox(q, vec2(0.0, yA + 0.011), vec2(0.225, 0.011)));
   stone = mix(stone, 0.08 + 0.5 * exp(-abs(q.y - yA) * 900.0) + 0.4 * exp(-abs(q.y - yA - 0.022) * 900.0) + 0.2 * exp(-abs(q.y - yA - 0.011) * 900.0), c);
@@ -330,10 +366,11 @@ float engine(vec2 p, float t) {
   float emblem = length(q - vec2(0.0, yP + 0.024));
   float pedVal = 0.08 + 0.1 * smoothstep(0.7, 1.0, 0.5 + 0.5 * sin((q.x + q.y) * 640.0)) + 0.5 * exp(-abs(inner) * 800.0)
     + 0.6 * (1.0 - smoothstep(0.007, 0.0085, emblem)) + 0.4 * exp(-abs(emblem - 0.012) * 1600.0);
+  pedVal += N_TOOL * 0.7 * exp(-abs(q.x + 0.26 - 0.52 * fract(t * 0.45)) * 70.0) * exp(-abs(inner) * 300.0);
   stone = mix(stone, pedVal, c);
   cov = max(cov, c);
   v = mix(v, stone, cov);
-  v += 0.1 * exp(-r * 4.0);
+  v += 0.1 * exp(-r * 4.0) + 0.32 * N_DONE * exp(-r * 5.0);
 
   // Feathers drifting down past the temple, swaying as they fall.
   for (int f = 0; f < 5; f++) {
@@ -480,7 +517,9 @@ float disk(vec2 q, float t) {
   float swirl = fbm(vec2(rd * 10.0, a * 2.0 + t * 0.9 / (rd + 0.15)));
   float lanes = 0.5 + 0.5 * sin(rd * 120.0 + swirl * 7.0);
   float heat = pow(1.0 - clamp((rd - inner) / (outer - inner), 0.0, 1.0), 1.7);
-  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes);
+  float arms = pow(0.5 + 0.5 * sin(a * 2.0 - log(rd + 0.02) * 7.0 - t * 2.4), 6.0);
+  float hot = exp(-length(q - vec2(cos(t * 1.9), sin(t * 1.9)) * (inner + 0.07)) * 16.0);
+  return band * (0.18 + 0.82 * heat) * (0.5 + 0.5 * swirl) * (0.7 + 0.3 * lanes) * (1.0 + 0.85 * N_THINK * arms) + band * 1.8 * N_TOOL * hot;
 }
 float engine(vec2 p, float t) {
   vec2 c = vec2(0.3, 0.04);
@@ -489,7 +528,7 @@ float engine(vec2 p, float t) {
   float la = atan(q.y, q.x);
   float rs = 0.12;
   vec2 bent = q * (1.0 + rs * rs * 1.8 / max(r * r, 0.0004));
-  float v = 0.03 + 0.6 * stars(bent + c, 36.0, t, 6.0, 0.3);
+  float v = mix(0.03, 0.0, step(0.5, C_LIVING)) + 0.6 * stars(bent + c, 36.0, t, 6.0, mix(0.3, 0.2, step(0.5, C_LIVING)));
   // The far side of the disk, bent by gravity into a thin ring over and under the shadow.
   float ringR = 0.15 + max(r - rs * 1.12, 0.0) * 3.2;
   float ring = disk(vec2(cos(la), sin(la)) * ringR, t);
@@ -503,40 +542,109 @@ float engine(vec2 p, float t) {
   float visible = q.y < 0.0 ? 1.0 : step(rs * 1.02, r);
   v = max(v, front * visible * 1.15);
   v += 0.1 * exp(-r * 5.0) * (1.0 - smoothstep(rs * 0.98, rs * 1.02, r) * 0.0);
+  float wave = rs * 1.1 + (1.0 - N_DONE) * 0.9;
+  v += 0.4 * N_DONE * exp(-abs(r - wave) * 38.0) * smoothstep(rs, rs * 1.2, r);
+  if (N_SEND > 0.001) {
+    vec2 head = c + vec2(-0.9, 0.35) * pow(N_SEND, 1.6);
+    v += smoothstep(0.0, 0.2, N_SEND) * (exp(-length(p - head) * 160.0) + 0.3 * exp(-length(p - head) * 40.0));
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   planet: `
+#define NO_WEATHER_LAYER
+vec2 earthAt(vec2 ll) {
+  vec2 uv = vec2(fract(ll.x / 6.2831853 + 0.5), clamp(0.5 - ll.y / 3.1415927, 0.002, 0.998));
+  return texture2D(u_tex, uv).rg;
+}
+
 float engine(vec2 p, float t) {
   vec2 c = vec2(-0.12, -1.06);
   float R = 0.93;
   vec2 q = (p - c) / R;
   float d = length(q);
+  float tilt = -0.32;
+  float cA = cos(tilt);
+  float sA = sin(tilt);
+  float living = step(0.5, C_LIVING);
+  float k = u_weather.x;
+  float lon0 = mix(0.26, radians(C_OFFSET * 15.0), living) + (u_spin + u_seed * 7.31) * 0.012;
   vec3 L = normalize(vec3(0.72, 0.58, 0.32));
-  float v = 0.03 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.2, d);
-  float side = dot(normalize(vec3(q, 0.0001)), L);
-  v += exp(-(d - 1.0) * 26.0) * step(1.0, d) * (0.2 + 0.8 * smoothstep(-0.3, 0.6, side)) * 0.95;
-  if (d < 1.0) {
-    vec3 n = vec3(q, sqrt(1.0 - d * d));
-    float rot = t * 0.01;
-    vec3 s = vec3(n.x * cos(rot) + n.z * sin(rot), n.y, -n.x * sin(rot) + n.z * cos(rot));
-    vec2 uv = vec2(atan(s.x, s.z), asin(s.y)) * 1.6;
-    float land = smoothstep(0.48, 0.56, fbm(uv * 1.3 + 3.0));
-    float cloud = smoothstep(0.5, 0.8, fbm(uv * 2.2 + vec2(t * 0.012, 0.0)));
-    float light = dot(n, L);
-    float day = smoothstep(-0.05, 0.25, light);
-    float surface = mix(0.16, 0.3, land) + 0.45 * cloud;
-    float lit = surface * (0.3 + 0.7 * max(light, 0.0)) * day;
-    vec2 cell = floor(uv * 60.0);
-    float city = land * step(0.82, hash(cell)) * smoothstep(0.1, -0.15, light) * (0.6 + 0.4 * sin(t + hash(cell) * 9.0));
-    float rim = pow(1.0 - n.z, 3.0) * (0.35 + 0.65 * smoothstep(-0.2, 0.5, light));
-    v = lit + city * 0.7 + rim * 0.6 + 0.02;
+  if (living > 0.5) {
+    float ls = radians((12.0 - (C_HOUR - C_OFFSET)) * 15.0) - lon0;
+    vec3 sw = vec3(cos(C_DECL) * sin(ls), sin(C_DECL), cos(C_DECL) * cos(ls));
+    L = vec3(sw.x, sw.y * cA - sw.z * sA, sw.y * sA + sw.z * cA);
+    float lz = max(L.z, -0.42);
+    vec2 lxy = L.xy / max(length(L.xy), 0.0001);
+    if (length(L.xy) < 0.0001) lxy = vec2(0.6, 0.8);
+    L = vec3(lxy * sqrt(1.0 - lz * lz), lz);
   }
-  vec2 fp = c + normalize(L.xy) * R;
+  float v = 0.02 + 0.5 * stars(p, 30.0, t, 9.0, 0.32) * smoothstep(1.0, 1.18, d);
+  float side = dot(normalize(vec3(q, 0.0001)), L);
+  v += exp(-(d - 1.0) * 24.0) * step(1.0, d) * (0.3 + 0.7 * smoothstep(-0.35, 0.55, side)) * 0.92 * (1.0 + 0.3 * N_THINK + 1.1 * N_DONE);
+  if (d < 1.0) {
+    float nz = sqrt(1.0 - d * d);
+    vec3 n = vec3(q, nz);
+    float wy = q.y * cA + nz * sA;
+    float wz = -q.y * sA + nz * cA;
+    float lat = asin(clamp(wy, -1.0, 1.0));
+    float lon = atan(q.x, wz) + lon0;
+    vec3 w3 = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+    vec2 jitter = (vec2(noise(w3.xz * 60.0 + w3.y * 9.0), noise(w3.zx * 60.0 - w3.y * 7.0)) - 0.5) * 0.003;
+    vec2 e = earthAt(vec2(lon, lat) + jitter);
+    float land = smoothstep(0.42, 0.58, e.x);
+    float light = dot(n, L);
+    float day = smoothstep(-0.08, 0.22, light);
+    float relief = 0.55 * fbm(w3.xz * 7.0 + w3.y * 4.0) + 0.45 * fbm(w3.zx * 23.0 - w3.y * 11.0);
+    float ice = smoothstep(1.12, 1.22, abs(lat));
+    if (k > 0.5 && k < 1.5) ice = max(ice, smoothstep(0.88, 1.02, abs(lat)) * mix(0.55, 1.0, land));
+    float arid = smoothstep(0.2, 0.32, abs(lat)) * smoothstep(0.66, 0.52, abs(lat));
+    float shelf = smoothstep(0.02, 0.4, e.x) * (1.0 - land);
+    float coast = (1.0 - abs(land * 2.0 - 1.0)) * 0.12;
+    float ground = mix(0.05 + 0.02 * noise(w3.xz * 14.0) + 0.05 * shelf, 0.24 + 0.34 * relief * relief + 0.14 * arid, land) + coast;
+    ground = mix(ground, 0.72, ice);
+    float cov = k > 2.5 ? 0.16 : (k > 1.5 ? 0.1 : -0.06);
+    float cn = fbm(vec2(w3.x * 2.6 + w3.y * 1.3 + t * 0.008, w3.z * 2.6 - w3.y * 2.1)) + 0.04;
+    if (k > 1.5) {
+      vec2 cy = vec2(w3.x - 0.25, w3.y - 0.52);
+      float r = length(cy);
+      float an = atan(cy.y, cy.x);
+      cn = max(cn, (0.4 + 0.3 * sin(an * 2.0 - r * 16.0 + t * 0.4)) * exp(-r * (k > 2.5 ? 5.0 : 7.0)) + 0.35 * exp(-r * 9.0));
+    }
+    float cloud = smoothstep(0.52 - cov, 0.8 - cov, cn);
+    vec3 h = normalize(L + vec3(0.0, 0.0, 1.0));
+    float glint = (1.0 - land) * (1.0 - ice) * (1.0 - cloud) * pow(max(dot(n, h), 0.0), 70.0) * 0.45;
+    float surface = max(ground * (1.0 - 0.3 * cloud), 0.84 * cloud) + glint;
+    float lit = surface * ((0.32 + 0.68 * max(light, 0.0)) * day + 0.2 * (1.0 - day));
+    float dusk = exp(-light * light * 140.0) * (1.0 - 0.6 * cloud) * 0.07;
+    float night = smoothstep(0.08, -0.14, light);
+    float wave = N_TOOL * exp(-pow((lon - lon0 + 1.3 - fract(t * 0.32) * 2.6) * 2.6, 2.0));
+    float twinkle = 0.78 + 0.22 * sin(t * 1.3 + hash(floor(w3.xz * 90.0)) * 40.0);
+    float cities = e.y * night * (1.0 - 0.75 * cloud) * twinkle * (1.25 + 0.35 * N_THINK + 0.9 * wave) + 0.18 * smoothstep(0.2, 0.9, e.y) * night * exp(-d * d * 1.5);
+    float bolt = k > 2.5 ? L_FLASH * smoothstep(0.66, 0.8, cn) * smoothstep(0.78, 0.92, noise(w3.xz * 46.0 + floor(t * 7.0) * 3.1)) : 0.0;
+    float rim = pow(1.0 - nz, 3.0) * (0.45 + 0.55 * smoothstep(-0.2, 0.5, light)) * (1.0 + 1.6 * N_DONE);
+    float sweep = wave * (0.24 + 0.36 * land + 0.8 * smoothstep(0.15, 0.8, e.y)) * (1.0 - 0.45 * cloud);
+    v = lit + dusk + cities + sweep + bolt * 0.6 + rim * 0.55 + 0.02;
+  }
+  vec2 dir = normalize(L.xy + vec2(0.0001));
+  vec2 fp = c + dir * R;
   float fd = length(p - fp);
-  v += 0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0);
+  float graze = mix(1.0, exp(-abs(L.z) * 3.0) * smoothstep(-0.2, 0.1, dir.y + 0.3), living);
+  float flare = graze + (1.5 + graze) * N_DONE;
+  v += flare * (0.9 * exp(-fd * 26.0) + 0.22 * exp(-fd * 5.0) + 0.12 * exp(-abs(p.y - fp.y) * 60.0) * exp(-abs(p.x - fp.x) * 2.0));
+  if (N_SEND > 0.001) {
+    float a = 1.0 - N_SEND;
+    vec2 head = vec2(-1.1 + a * 2.6, 0.44 - a * 0.22);
+    vec2 back = normalize(vec2(-2.6, 0.22));
+    vec2 rel = p - head;
+    float along = dot(rel, back);
+    float across = abs(rel.x * back.y - rel.y * back.x);
+    float tail = step(0.0, along) * exp(-along * 7.0) * exp(-across * 260.0 / (1.0 + max(along, 0.0) * 6.0));
+    v += (exp(-length(rel) * 180.0) + 0.55 * tail) * smoothstep(0.0, 0.15, N_SEND);
+  }
   return clamp(v, 0.0, 1.0);
 }`,
   skyline: `
+#define SNOW_V 0.42
 float engine(vec2 p, float t) {
   float street = -0.3;
   float y = p.y;
@@ -548,6 +656,21 @@ float engine(vec2 p, float t) {
   float md = length(vec2(x, y) - mp);
   v = max(v, 0.5 * smoothstep(0.13, 0.125, md) * (0.85 + 0.15 * step(0.5, fract(y * 38.0))));
   v += 0.12 * exp(-md * 4.0);
+  float strike = smoothstep(0.35, 0.75, N_SEND) * (0.6 + 0.4 * step(0.3, fract(t * 9.0 + N_SEND * 4.0)));
+  if (strike > 0.001) {
+    float seed = floor(u_spin * 0.05);
+    float bx = -0.45 + 0.5 * hash(vec2(seed, 4.0));
+    float path = bx + 0.06 * (noise(vec2(y * 8.0, seed)) - 0.5) + 0.022 * (noise(vec2(y * 37.0, seed + 2.0)) - 0.5);
+    float sky = smoothstep(street + 0.12, street + 0.22, y) * step(y, 0.62);
+    float fy = 0.12 + 0.18 * hash(vec2(seed, 7.0));
+    float arm = bx + (fy - y) * (0.45 * hash(vec2(seed, 8.0)) - 0.22) + 0.015 * (noise(vec2(y * 41.0, seed + 5.0)) - 0.5);
+    float branch = step(y, fy) * smoothstep(fy - 0.2, fy - 0.05, y);
+    float d = abs(x - path);
+    float db = abs(x - arm - (path - bx));
+    float core = exp(-d * 380.0) + 0.75 * branch * exp(-db * 520.0);
+    v = max(v, strike * sky * min(1.0, 1.1 * core + 0.42 * exp(-d * 28.0)));
+    v += strike * 0.3 * smoothstep(street, 0.55, y);
+  }
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float w = 0.07 + 0.035 * fi;
@@ -556,6 +679,9 @@ float engine(vec2 p, float t) {
     float fx = fract(bx);
     float h = street + 0.07 + 0.05 * (2.0 - fi) + (0.42 - fi * 0.09) * pow(hash(vec2(bid, fi)), 1.2);
     float spire = step(0.8, hash(vec2(bid, fi + 9.0))) * step(abs(fx - 0.5), 0.06) * 0.08;
+    float tipY = h + 0.08 * step(0.8, hash(vec2(bid, fi + 9.0)));
+    float beacon = (N_TOOL * step(0.5, fract(t * 1.6 + hash(vec2(bid, fi)) * 0.5)) + N_DONE) * step(1.5, fi + step(0.8, hash(vec2(bid, fi + 9.0))) * 2.0);
+    v = max(v, beacon * 0.95 * exp(-length(vec2((fx - 0.5) * w * 1.2, y - tipY - 0.006)) * 260.0));
     if (y < h + spire) {
       float tone = 0.2 - fi * 0.075;
       vec2 wc = vec2(fx * 4.0, (y - street) * (60.0 + fi * 18.0));
@@ -563,6 +689,7 @@ float engine(vec2 p, float t) {
       vec2 wf = fract(wc);
       float win = step(0.22, wf.x) * step(wf.x, 0.78) * step(0.28, wf.y) * step(wf.y, 0.78) * step(y, h - 0.01);
       float on = step(0.66, hash(wid + bid * 13.0 + fi));
+      on = max(on, N_THINK * step(wid.y, mod(t * 7.0 + hash(vec2(bid, fi)) * 8.0, 34.0)) * step(0.45, hash(wid + bid * 5.0 + fi)));
       float warm = step(0.5, hash(wid + bid * 7.0));
       float flick = 0.9 + 0.1 * sin(t * 0.4 + hash(wid) * 40.0);
       float lit = win * on * flick * mix(0.62, 0.72, warm) * (0.75 + 0.12 * fi);
@@ -570,7 +697,8 @@ float engine(vec2 p, float t) {
       float sy = street + 0.04 + 0.12 * hash(vec2(bid, 3.0));
       float tube = (1.0 - smoothstep(0.02, 0.05, abs(fx - 0.82))) * step(abs(y - sy - 0.07), 0.07);
       float pulse = 0.75 + 0.25 * step(0.25, fract(t * 0.25 + hash(vec2(bid, 1.0))));
-      v = max(tone + lit, sign * tube * pulse * 0.95);
+      float sweep = N_DONE * exp(-abs(y - street - (1.0 - N_DONE) * 0.75) * 22.0) * win * 0.85;
+      v = max(tone + lit + sweep, sign * tube * max(pulse, N_SEND) * 0.95);
       v *= 0.55 + 0.45 * step(0.04, fx) * step(fx, 0.96);
     }
   }
@@ -655,38 +783,89 @@ float engine(vec2 p, float t) {
   return smoothstep(0.1, 1.15, v);
 }`,
   aurora: `
-float curtains(vec2 p, float t) {
-  float v = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float fi = float(i);
-    float x = p.x * (0.9 + 0.25 * fi) + fi * 1.7;
-    float y0 = 0.17 - 0.06 * fi + 0.09 * sin(x * 1.3 + t * 0.2 + fi) + 0.12 * (fbm(vec2(x * 0.8, t * 0.05 + fi * 3.0)) - 0.5);
-    float d = p.y - y0;
-    float curtain = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.0 + fi * 1.2));
-    float rays = 0.45 + 0.55 * noise(vec2(x * 18.0 + fi * 7.0, t * 0.3));
-    float edge = exp(-abs(d) * 40.0) * 0.55;
-    v += (curtain * rays + edge) * (0.85 - 0.2 * fi);
-  }
-  return v;
+float darkness() {
+  if (C_LIVING < 0.5) return 1.0;
+  float h = C_HOUR;
+  return clamp(max(smoothstep(15.5, 18.5, h), smoothstep(9.0, 6.5, h)), 0.0, 1.0);
+}
+float ribbonY(float x, float t, float fi) {
+  float rise = 0.3 * smoothstep(1.0, -0.9, x - 0.25 * fi);
+  float sway = 0.045 * N_SEND * sin(x * 5.0 - t * 4.0);
+  return -0.03 + 0.12 * fi + rise + 0.055 * sin(x * 2.2 + t * 0.11 + fi * 2.1) + 0.035 * sin(x * 5.3 - t * 0.17 + fi) + 0.05 * (fbm(vec2(x * 0.9 + fi * 6.0, t * 0.03)) - 0.5) + sway;
+}
+float curtain(vec2 p, float t, float fi) {
+  float xw = p.x + 0.05 * sin(p.y * 6.0 + t * 0.2 + fi);
+  float d = p.y - ribbonY(xw, t, fi);
+  float strength = 0.35 + 0.65 * smoothstep(0.28, 0.7, fbm(vec2(xw * 1.4 + fi * 9.0, t * 0.05 + fi)));
+  float speed = 0.2 * (1.0 + 2.0 * N_THINK);
+  float rays = 0.25 + 0.75 * pow(noise(vec2(xw * 38.0 + fi * 13.0, t * speed)), 1.6);
+  float fine = 0.8 + 0.2 * noise(vec2(xw * 120.0, t * speed * 1.7));
+  float reach = 0.22 + 0.22 * noise(vec2(xw * 5.0 + fi * 3.0, t * 0.08));
+  float edge = exp(-abs(d) * 60.0) * (0.34 + 0.16 * fine);
+  float halo = exp(-abs(d) * 11.0) * 0.16;
+  float tail = step(0.0, d) * exp(-d / reach * 1.8) * (0.35 + 0.65 * rays) * fine;
+  float under = step(d, 0.0) * exp(d * 70.0) * 0.35;
+  float fold = N_TOOL * exp(-pow((p.x + 1.0 - 2.0 * fract(t * 0.28 + fi * 0.37)) * 6.0, 2.0));
+  float spread = fi > 0.5 ? 0.6 * smoothstep(0.5, -0.2, p.x) : 1.0;
+  return strength * (edge + 0.72 * tail + under + halo) * (1.0 + 1.1 * fold) * spread;
+}
+float aurora(vec2 p, float t) {
+  float a = curtain(p, t, 0.0) + curtain(p, t, 1.0);
+  return 0.82 * a * (1.0 + 0.35 * N_THINK) * (1.0 + 0.6 * N_DONE);
 }
 float sky(vec2 p, float t) {
-  float v = 0.05 + 0.1 * smoothstep(0.5, -0.2, p.y);
-  v += 0.75 * stars(p, 28.0, t, 5.0, 0.35) * smoothstep(-0.12, 0.35, p.y);
-  return v + curtains(p, t);
+  float dark = darkness();
+  float v = mix(0.2 + 0.1 * smoothstep(-0.2, 0.5, p.y), 0.03 + 0.07 * smoothstep(0.55, -0.2, p.y), dark);
+  float band = exp(-pow((p.y + 0.35 * p.x - 0.22) * 3.0, 2.0));
+  v += dark * 0.045 * band * (0.5 + 0.5 * fbm(p * 8.0));
+  v += 0.85 * stars(p, 34.0, t, 5.0, 0.26 + 0.24 * band) * smoothstep(-0.12, 0.2, p.y) * dark;
+  return v + aurora(p, t) * mix(0.4, 1.0, dark);
 }
-float range(float x) { return -0.1 + 0.11 * ridge(x * 1.5 + 2.0, 11.0); }
+float massif(float x, float c, float h, float w) { return h * pow(max(0.0, 1.0 - abs(x - c) / w), 1.15); }
+float farRange(float x) { return -0.3 + 0.06 * ridge(x * 1.3 + 5.0, 4.0) + massif(x, 0.1, 0.08, 0.45); }
+float nearRange(float x) {
+  float m = max(max(massif(x, 0.42, 0.27, 0.4), massif(x, 0.9, 0.21, 0.34)), max(massif(x, -0.6, 0.22, 0.46), massif(x, 0.64, 0.15, 0.2)));
+  return -0.36 + m + 0.04 * ridge(x * 3.4 + 2.0, 11.0) * (0.3 + m * 2.4) + 0.016 * ridge(x * 9.0 + 1.3, 5.0) * (0.2 + m * 3.0) - 0.01 * ridge(x * 23.0, 3.0);
+}
+float land(vec2 p, float t, float glow) {
+  float n = nearRange(p.x);
+  if (p.y < n) {
+    float slope = nearRange(p.x + 0.003) - nearRange(p.x - 0.003);
+    float gully = smoothstep(0.45, 0.75, noise(vec2(p.x * 52.0 + (n - p.y) * 30.0 * sign(slope), (n - p.y) * 5.0)));
+    float line = 0.035 + 0.07 * fbm(vec2(p.x * 9.0, 4.0)) * smoothstep(-0.25, -0.1, n) + 0.025 * noise(vec2(p.x * 70.0, p.y * 30.0)) + 0.07 * gully * smoothstep(-0.27, -0.15, n);
+    float lit = mix(0.35, 1.0, smoothstep(-0.002, 0.002, slope));
+    float rock = smoothstep(0.62, 0.7, fbm(vec2(p.x * 28.0 + p.y * 10.0, p.y * 22.0)));
+    float snow = smoothstep(-0.28, -0.21, n) * smoothstep(n - line - 0.012, n - line + 0.012, p.y) * (1.0 - 0.75 * rock);
+    float rim = smoothstep(n - 0.12, n, p.y) * 0.05 * (0.5 + glow);
+    float tree = -0.335 + 0.01 * noise(vec2(p.x * 30.0, 2.0));
+    float tx = p.x * 110.0;
+    float th = 0.02 * (0.5 + 0.5 * hash(vec2(floor(tx), 7.0)));
+    if (p.y < tree + th * (1.0 - 2.0 * abs(fract(tx) - 0.5)) * step(0.25, hash(vec2(floor(tx), 8.0)))) return 0.03 + 0.03 * glow;
+    return 0.075 + 0.025 * fbm(p * 12.0) + rim + snow * (0.12 + lit * 0.36 + 0.22 * glow);
+  }
+  float f = farRange(p.x);
+  if (p.y < f) {
+    float cap = smoothstep(f - 0.05, f - 0.003, p.y) * smoothstep(-0.27, -0.23, f);
+    return 0.13 + 0.025 * fbm(p * 7.0) + cap * (0.12 + 0.14 * glow) + 0.05 * glow * smoothstep(f - 0.1, f, p.y);
+  }
+  return -1.0;
+}
 float engine(vec2 p, float t) {
-  float lake = -0.13;
+  float lake = -0.37;
+  float glow = smoothstep(0.0, 0.7, aurora(vec2(p.x, ribbonY(p.x, t, 0.0) + 0.03), t)) * darkness();
   if (p.y >= lake) {
-    float top = range(p.x);
-    if (p.y < top) return 0.04 + 0.03 * fbm(p * 7.0) + 0.16 * smoothstep(0.012, 0.0, top - p.y);
+    float l = land(p, t, glow);
+    if (l >= 0.0) return clamp(l, 0.0, 1.0);
     return clamp(sky(p, t), 0.0, 1.0);
   }
-  float depth = lake - p.y;
-  vec2 q = vec2(p.x + 0.004 * sin(p.y * 150.0 + t * 1.4) * (0.5 + depth * 4.0), 2.0 * lake - p.y);
-  float r = q.y < range(q.x) ? 0.02 : sky(q, t);
-  float ripple = 0.8 + 0.2 * sin(p.y * 280.0 + t * 1.8);
-  return clamp(r * 0.72 * ripple * (1.0 - depth * 0.8), 0.0, 1.0);
+  float depth = (lake - p.y) * 1.6;
+  float wob = 0.0025 * sin(p.y * 170.0 + t * 1.2) * (0.3 + depth * 5.0);
+  vec2 q = vec2(p.x + wob, 2.0 * lake - p.y);
+  float l = land(q, t, glow);
+  float r = l >= 0.0 ? l * 0.75 : sky(q, t);
+  float streak = 0.85 + 0.15 * sin(p.y * 320.0 + noise(vec2(p.x * 5.0, p.y * 30.0)) * 5.0 + t * 1.4);
+  float rings = N_SEND * 0.3 * exp(-abs(length((p - vec2(0.2, lake - 0.05)) * vec2(1.0, 3.2)) - (1.0 - N_SEND) * 0.8) * 45.0);
+  return clamp(r * 0.7 * streak * (1.0 - depth * 0.7) + 0.025 + rings, 0.0, 1.0);
 }`,
   tides: `
 float engine(vec2 p, float t) {
@@ -942,6 +1121,462 @@ float engine(vec2 p, float t) {
           + sin(length(q + vec2(sin(t * 0.21), cos(t * 0.27))) * 2.4 - t * 0.55);
   return 0.5 + 0.125 * v;
 }`,
+  hearth: `
+#define SNOW_V 0.82
+float engine(vec2 p, float t) {
+  float X = (p.x - 0.42) / 0.85;
+  float fy = (p.y + 0.5) / 0.85;
+  float ax = abs(X);
+  float heat = 1.0 + 0.55 * N_THINK + 0.45 * N_DONE + 0.15 * L_STREAM;
+  float fl = 0.75 + 0.25 * noise(vec2(t * 3.0, 1.3));
+  float gd = length(vec2(X, (fy - 0.18) * 1.2));
+  float glow = exp(-gd * 2.6) * fl * heat;
+  float row = floor(fy / 0.05);
+  float bx = X / 0.13 + mod(row, 2.0) * 0.5;
+  float my = fy / 0.05 - row;
+  float v = (fract(bx) < 0.05 || my < 0.12) ? 0.05 : 0.11 + 0.04 * hash(vec2(floor(bx), row));
+  v += 0.4 * glow;
+  if (fy < 0.05) v = 0.12 + 0.36 * glow * (1.0 - fy * 6.0);
+  if (fy > 0.58 && fy < 0.63 && ax < 0.52) v = fy > 0.62 ? 0.32 + 0.2 * glow : 0.2 + 0.25 * glow;
+  float arch = 0.48 - pow(X / 0.34, 2.0) * 0.09;
+  if (ax < 0.43 && fy < arch + 0.07 && fy > 0.05 && fy < 0.58) {
+    if (ax >= 0.34 || fy >= arch) {
+      float ang = (atan(fy - 0.2, X) + 3.2) * 5.0;
+      v = 0.18 + 0.06 * hash(vec2(floor(ang), 2.0)) + 0.28 * glow;
+      if (abs(fract(ang) - 0.5) > 0.46) v -= 0.06;
+    } else {
+      v = 0.05 + 0.14 * exp(-gd * 3.0) * fl * heat;
+      float lean = L_GUST * 0.22 * (fy - 0.12) + 0.02 * sin(t * 1.7);
+      float bx2 = X - lean - 0.03 * (noise(vec2(X * 5.0, fy * 3.0 - t * 2.2)) - 0.5);
+      if (fy > 0.09 && fy < 0.13 && ax < 0.2) v = max(v, 0.55 + 0.2 * noise(vec2(X * 20.0, t * 3.0)));
+      float fire = -1.0;
+      for (int k = 0; k < 5; k++) {
+        float fk = float(k);
+        float cx = (fk - 2.0) * 0.07 + 0.012 * sin(t * (1.3 + fk * 0.37) + fk * 2.0);
+        float hk = (0.14 + 0.15 * (1.0 - abs(fk - 2.0) * 0.5) + 0.07 * noise(vec2(fk * 7.0, t * 1.6))) * heat;
+        float yy = (fy - 0.1) / hk;
+        if (yy < 0.0 || yy > 1.0) continue;
+        float wob = 0.05 * (noise(vec2(fk * 3.0 + yy * 2.0, yy * 3.0 - t * 2.8)) - 0.5) * (0.2 + yy);
+        float w = 0.075 * pow(1.0 - yy, 0.55) + 0.004;
+        fire = max(fire, (1.0 - abs(bx2 - cx - wob) / w) * (1.0 - 0.55 * yy));
+      }
+      fire += 0.3 * (fbm(vec2(X * 9.0, fy * 6.0 - t * 3.6)) - 0.5) * smoothstep(0.1, 0.3, fy);
+      if (fire > 0.0) v = max(v, clamp(0.42 + 0.9 * fire, 0.0, 1.0));
+      float l1 = abs(fy - 0.1 - 0.12 * X);
+      float l2 = abs(fy - 0.1 + 0.12 * X);
+      if ((l1 < 0.019 && ax < 0.19) || (l2 < 0.017 && ax < 0.17)) {
+        float up = l1 < 0.019 && ax < 0.19 ? fy - 0.1 - 0.12 * X : fy - 0.1 + 0.12 * X;
+        v = up > 0.011 ? 0.5 + 0.25 * noise(vec2(X * 30.0, t * 2.0)) * fl : 0.08;
+      }
+    }
+  }
+  float ember = flakeLayer(vec2(X, -fy), t, 24.0, 0.09, -0.15 * t - 0.4 * G_DRIFT, 0.03 + 0.3 * N_DONE + 0.22 * N_TOOL, 3.0, 0.8);
+  if (ember > 0.5 && fy > 0.12 && fy < 0.75 && ax < 0.38) v = max(v, 0.82 + 0.15 * hash(floor(vec2(X, fy) * 24.0)));
+  return clamp(v, 0.0, 1.0);
+}`,
+  drift: `
+#define NO_WEATHER_LAYER
+float range(float x, float scale, float shift, float seed) { return ridge(x * scale + shift, seed); }
+float engine(vec2 p, float t) {
+  float v = 0.05 + 0.07 * noise(vec2(p.x * 3.0 + t * 0.1, p.y * 4.0)) - 0.04 * N_DONE;
+  float h0 = 0.12 + 0.2 * range(p.x, 0.65, 2.0, 2.0);
+  float h1 = 0.0 + 0.2 * range(p.x, 1.05, 5.0, 5.0);
+  float h2 = -0.14 + 0.2 * range(p.x, 1.6, 9.0, 9.0);
+  if (p.y < h0) v = 0.3 - 0.45 * smoothstep(h0 - 0.05, h0 - 0.012, p.y) * 0.4 * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  if (p.y < h1) v = 0.55 - 0.45 * smoothstep(h1 - 0.05, h1 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  else if (p.y < h1 + 0.07 && N_THINK > 0.05 && noise(vec2(p.x * 10.0 - t * 1.8, p.y * 22.0)) > 0.62) v = max(v, 0.24 * N_THINK * (1.0 - (p.y - h1) / 0.07));
+  if (p.y < h2) v = 0.82 - 0.45 * smoothstep(h2 - 0.05, h2 - 0.012, p.y) * (1.0 + 0.5 * N_DONE) + 0.04 * noise(p * 20.0);
+  float w = 1.2 * t + 1.6 * G_DRIFT + W_DRIFT;
+  float squall = 1.0 + 1.4 * N_TOOL * exp(-pow((p.x - (1.0 - N_TOOL) * 2.0 + 1.0) * 3.0, 2.0));
+  float sn = max(flakeLayer(p, t, 60.0, 0.1, w, 0.16 * squall, 0.0, 1.0), flakeLayer(p, t, 34.0, 0.16, w * 1.2, 0.1 * squall, 4.0, 1.0));
+  if (sn > 0.5) v = v > 0.4 ? 0.02 : 0.28;
+  return clamp(v, 0.0, 1.0);
+}`,
+  pines: `
+#define SNOW_V 0.85
+float curtainLine(float x, float t, float i) {
+  float X = x * (0.9 + 0.25 * i) + i * 1.7;
+  return 0.17 - 0.06 * i + 0.09 * sin(X * 1.3 + t * 0.2 + i) + 0.12 * (fbm(vec2(X * 0.8, t * 0.05 + i * 3.0)) - 0.5);
+}
+float curtains(vec2 p, float t, float amp) {
+  float v = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float i = float(k);
+    float d = p.y - curtainLine(p.x, t, i);
+    if (d < -0.012) {
+      v += exp(d * 40.0) * 0.55 * (0.85 - 0.2 * i);
+      continue;
+    }
+    float X = p.x * (0.9 + 0.25 * i) + i * 1.7;
+    float cur = smoothstep(-0.012, 0.0, d) * exp(-max(d, 0.0) * (3.4 + i * 1.2) / (0.8 + 0.25 * amp));
+    float rays = 0.45 + 0.55 * noise(vec2(X * 18.0 + i * 7.0, t * 0.3));
+    v += (cur * rays + exp(-abs(d) * 40.0) * 0.42) * (0.85 - 0.2 * i);
+  }
+  return v * amp * 0.58;
+}
+float pinesGround(float x, float aurora) {
+  return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4));
+}
+float steadyHash(vec2 p) {
+  vec2 q = fract(p * vec2(0.6180339, 0.7548776) + vec2(0.31, 0.17));
+  q += dot(q, q.yx + 3.71);
+  return fract(q.x * q.y * 2.3);
+}
+float firWidth(float y, float ht) {
+  float u = clamp(y / ht, 0.0, 1.0);
+  return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
+}
+float fir(vec2 p, float n, float seed, float aurora) {
+  float c0 = floor(p.x * n);
+  float res = -1.0;
+  for (int k = -1; k <= 1; k++) {
+    float cell = c0 + float(k);
+    float cx = (cell + 0.5) / n + (steadyHash(vec2(cell, seed)) - 0.5) * 0.45 / n;
+    float ht = 0.08 + 0.1 * steadyHash(vec2(cell, seed + 2.0));
+    float y = p.y - pinesGround(cx, aurora);
+    float dx = abs(p.x - cx);
+    if (y < -0.012 || y > ht) continue;
+    if (y < 0.012) {
+      if (dx < max(0.005, ht * 0.045)) res = max(res, 0.0);
+      continue;
+    }
+    float yy = y - 0.012;
+    float hh = ht - 0.012;
+    if (dx > firWidth(yy, hh)) continue;
+    float band = max(0.011, hh * 0.07);
+    res = max(res, yy + band > hh || dx > firWidth(yy + band, hh) ? 1.0 : 0.0);
+  }
+  return res;
+}
+float engine(vec2 p, float t) {
+  float aurora = step(0.35, u_density);
+  float v = 0.05 + 0.08 * smoothstep(0.5, -0.2, p.y) + 0.7 * stars(p, 30.0, t, 3.0, 0.3) * smoothstep(-0.1, 0.35, p.y);
+  float ribbon = 1.0 + N_TOOL * 0.75 * exp(-pow((p.x - L_TOOLX * 0.6) * 5.0, 2.0));
+  float sweep = 1.0 + 0.8 * N_SEND * (0.5 + 0.5 * sin(p.x * 7.0 - t * 5.0));
+  float amp = (1.0 + 0.7 * N_THINK + 0.3 * L_STREAM + 0.6 * N_DONE) * ribbon * sweep;
+  float ground = pinesGround(p.x, aurora);
+  if (aurora > 0.5) {
+    vec2 m = vec2(p.x, 2.0 * ground - p.y);
+    float sky = smoothstep(ground + 0.2, ground + 0.34, p.y > ground ? p.y : m.y);
+    if (p.y > ground) {
+      if (sky > 0.0) v += curtains(p, t, amp) * sky;
+    } else {
+      v = 0.32 + 0.06 * noise(p * 16.0);
+      if (sky > 0.0) v += 0.3 * curtains(m, t, amp) * sky * (0.5 + 0.9 * N_DONE);
+    }
+  } else {
+    v = 0.33;
+    float md = length(p - vec2(0.42, 0.24));
+    if (md < 0.07) v = 1.0;
+    else if (md < 0.1 + 0.04 * N_THINK + 0.05 * N_SEND) v = 0.6;
+    if (N_TOOL > 0.1 && length(p - vec2(-0.3, 0.3)) < 0.02 * N_TOOL) v = 1.0;
+    if (p.y < ground) {
+      v = 0.7;
+      if (N_DONE > 0.05 && p.y < ground - 0.04 && hash(floor(p * 40.0) + floor(t * 6.0)) > 1.0 - 0.12 * N_DONE) v = 1.0;
+    }
+  }
+  float tree = fir(p, 9.0 - 2.0 * (1.0 - aurora), 1.0 + 3.0 * (1.0 - aurora), aurora);
+  if (tree >= 0.0) v = tree > 0.5 ? mix(0.62, 0.7, 1.0 - aurora) : mix(0.03, 0.0, 1.0 - aurora);
+  return clamp(v, 0.0, 1.0);
+}`,
+  lanterns: `
+#define SNOW_V 0.6
+float engine(vec2 p, float t) {
+  float v = 0.1 + 0.12 * exp(-(p.y + 0.5) * 2.0) + 0.05 * noise(vec2(p.x * 6.0, p.y * 6.0 + t * 0.04));
+  float hill = -0.27 + 0.04 * sin(p.x * 3.0) + 0.02 * sin(p.x * 9.0);
+  if (p.y < hill) {
+    v = 0.04;
+    vec2 cell = floor(p * 110.0);
+    float h = hash(cell);
+    if (h > 0.965 || (N_TOOL > 0.1 && h > 0.9 && hash(vec2(cell.x, 3.0)) < N_TOOL)) v = 0.72;
+  }
+  float gy = p.y - t * 0.03 * (1.0 + 0.8 * N_THINK);
+  float cx = p.x + (0.015 + 0.03 * N_SEND) * sin(t * 0.7 + p.y * 8.0);
+  vec2 g = vec2(cx, gy) * 7.0;
+  if (hash(floor(g)) < 0.13 + 0.25 * N_DONE && p.y > hill + 0.03) {
+    vec2 d = fract(g) - 0.5;
+    if (abs(d.x) < 0.09 && abs(d.y) < 0.13) v = 0.96;
+    else v = max(v, 0.5 * exp(-dot(d, d) * 24.0));
+  }
+  float yg = 0.36 - 0.09 * (1.0 - pow(p.x / 0.9, 2.0));
+  if (abs(p.y - yg) < 0.004) v = 0.3;
+  float bx = p.x / 0.07;
+  float i = floor(bx);
+  if (length(vec2((fract(bx) - 0.5) * 0.07, p.y - (yg - 0.012))) < 0.011) {
+    float chase = mod(i + floor(t * 8.0), 4.0) < 0.5 ? 1.0 : 0.0;
+    float idle = hash(vec2(i, floor(t * 1.5))) > 0.3 ? 1.0 : 0.0;
+    v = mix(idle, chase, step(0.25, N_THINK)) > 0.5 ? 0.98 : 0.5;
+  }
+  return clamp(v, 0.0, 1.0);
+}`,
+  yule: `
+#define SNOW_V 0.97
+float yuleFront(float x) { return -0.29 + 0.03 * sin(x * 2.2 + 0.4) + 0.012 * sin(x * 6.1); }
+float yuleBack(float x) { return -0.17 + 0.04 * sin(x * 1.9 + 1.0) + 0.015 * sin(x * 5.3); }
+float yuleTree(vec2 p, vec2 base, float h, float w, float t, float seed) {
+  vec2 q = p - base;
+  if (q.y < -0.03 || q.y > h) return -1.0;
+  if (q.y < 0.0) return abs(q.x) < w * 0.1 ? 0.05 : -1.0;
+  float u = q.y / h;
+  float f = fract(u * 3.0);
+  float hw = w * (1.0 - u) * (0.6 + 0.4 * (1.0 - f)) + 0.003 * sin(q.y * 170.0 + seed);
+  if (abs(q.x) > hw) return -1.0;
+  float side = q.x / max(hw, 0.001);
+  float v = 0.25 - 0.07 * smoothstep(0.1, 0.9, side) + 0.03 * (noise(q * 90.0 + seed) - 0.5);
+  if (f < 0.08 && abs(side) > 0.5) v = 0.97;
+  if (abs(f - (0.58 - 0.3 * side * side)) < 0.035 && f > 0.12) v = 0.75;
+  vec2 bs = vec2(w * 0.3, h * 0.12);
+  vec2 bc = q / bs;
+  vec2 bi = floor(bc);
+  float bh = hash(bi + seed);
+  vec2 bd = (fract(bc) - 0.5 - (vec2(hash(bi + seed + 1.7), hash(bi + seed + 3.3)) - 0.5) * 0.4) * bs;
+  if (bh > 0.42 && abs(side) < 0.82 && length(bd) < max(0.007, w * 0.071)) {
+    float flash = N_TOOL * step(fract(bh * 7.0 + N_TOOL * 2.5), 0.45);
+    v = length(bd - vec2(-0.0035, 0.0035)) < 0.0035 || flash > 0.3 ? 1.0 : (bh > 0.8 ? 0.75 : 0.5);
+  }
+  vec2 ls = vec2(w * 0.17, h * 0.075);
+  vec2 li = floor(q / ls);
+  float lh = hash(li + seed + 9.0);
+  if (lh > 0.45 && abs(side) < 0.94 && length((fract(q / ls) - 0.5) * ls) < 0.0062) {
+    float on = step(0.3, fract(lh * 13.0 + t * (0.25 + 0.5 * lh)));
+    on = mix(on, step(mod(li.y - floor(t * 7.0), 4.0), 0.5), step(0.2, N_THINK));
+    on = max(on, step(0.05, N_DONE));
+    float tint = mod(floor(lh * 31.0), 3.0);
+    v = on > 0.5 ? (tint < 0.5 ? 0.5 : tint < 1.5 ? 0.75 : 1.0) : 0.16;
+  }
+  return v;
+}
+float yuleStar(vec2 p, vec2 at, float t) {
+  vec2 q = p - at;
+  float r = length(q);
+  float a = atan(q.x, q.y);
+  float glow = 0.85 + 0.15 * sin(t * 2.0) + 0.5 * N_DONE + 0.3 * N_SEND;
+  if (r < 0.024 * glow * (0.45 + 0.55 * pow(0.5 + 0.5 * cos(a * 5.0), 3.0))) return 1.0;
+  float v = -1.0;
+  if ((abs(q.x) < 0.0016 || abs(q.y) < 0.0016) && r < 0.045 * glow + 0.12 * N_DONE) v = 0.75;
+  if (r < 0.05 + 0.3 * N_DONE && hash(floor(q * 260.0) + floor(t * 8.0)) > 0.992 - 0.04 * N_DONE) v = 0.97;
+  return v;
+}
+float yuleHouse(vec2 p, float t) {
+  float cell = floor(p.x * 5.0);
+  if (hash(vec2(cell, 21.0)) < 0.4) return -1.0;
+  float cx = (cell + 0.5) / 5.0 + (hash(vec2(cell, 22.0)) - 0.5) * 0.08;
+  float w = 0.032 + 0.018 * hash(vec2(cell, 23.0));
+  float h = 0.032 + 0.014 * hash(vec2(cell, 24.0));
+  vec2 q = vec2(p.x - cx, p.y - yuleBack(cx) + 0.006);
+  if (q.y < 0.0) return -1.0;
+  if (q.y < h && abs(q.x) < w) {
+    if (abs(q.x) < w * 0.16 && q.y < h * 0.6) return 0.5;
+    vec2 wq = vec2(abs(abs(q.x) - w * 0.55), q.y - h * 0.55);
+    float lit = step(0.25, hash(vec2(cell, floor(t * 0.15)))) + step(0.2, N_TOOL);
+    if (wq.x < w * 0.17 && abs(wq.y) < h * 0.17) return lit > 0.5 ? 0.75 : 0.08;
+    return 0.04;
+  }
+  if (q.y >= h && q.y - h < (w * 1.15 - abs(q.x)) * 0.75) return 0.97;
+  return -1.0;
+}
+float yuleSleigh(vec2 p, float t) {
+  float a = 1.0 - N_SEND;
+  float hx = mix(-1.1, 1.1, a);
+  float path = 0.283 + 0.025 * sin(p.x * 3.0);
+  float v = -1.0;
+  float behind = hx - p.x;
+  if (behind > 0.0 && behind < 0.7 && abs(p.y - path - 0.004) < 0.006 + 0.02 * behind) {
+    if (hash(floor(p * 220.0) + floor(t * 12.0)) > 0.9 + 0.12 * behind) v = behind < 0.25 ? 0.97 : 0.75;
+  }
+  vec2 s = (p - vec2(hx, 0.283 + 0.025 * sin(hx * 3.0))) / 0.019;
+  if (s.x > -2.4 && s.x < 0.6 && s.y > 0.0 && s.y < 1.3 - 0.4 * smoothstep(-0.4, 0.6, s.x)) v = s.y > 1.05 - 0.4 * smoothstep(-0.4, 0.6, s.x) ? 0.75 : 0.5;
+  if (s.y > -0.5 && s.y < -0.2 && s.x > -2.6 && s.x < 0.9) v = 0.75;
+  for (int k = 0; k < 2; k++) {
+    vec2 d = s - vec2(2.2 + 2.2 * float(k), 0.9);
+    if (length(d * vec2(0.6, 1.4)) < 0.6) v = 0.75;
+    if (length(d - vec2(0.95, 0.5)) < 0.3) v = 0.75;
+    if (abs(d.x + 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 0.3) < 0.12 && d.y < -0.2 && d.y > -1.4) v = 0.75;
+    if (abs(d.x - 1.0 - 0.3 * (d.y - 0.7)) < 0.1 && d.y > 0.7 && d.y < 1.6) v = 0.75;
+    if (k == 1 && length(d - vec2(1.28, 0.45)) < 0.2) v = 0.5;
+  }
+  if (abs(s.y - 0.6 - 0.1 * s.x) < 0.06 && s.x > 0.5 && s.x < 4.6) v = 0.75;
+  return v;
+}
+float engine(vec2 p, float t) {
+  float v = 0.03 + 0.1 * exp(-(p.y + 0.18) * 3.0);
+  if (stars(p, 38.0, t, 4.0, 0.22) > 0.6) v = 0.97;
+  vec2 m = p - vec2(-0.5, 0.27);
+  if (length(m) < 0.05 && length(m - vec2(0.022, 0.012)) > 0.045) v = 1.0;
+  if (N_SEND > 0.0) {
+    float s = yuleSleigh(p, t);
+    if (s >= 0.0) v = s;
+  }
+  if (p.y < yuleBack(p.x)) {
+    v = 0.12 + 0.05 * noise(p * vec2(10.0, 30.0));
+    float cell = floor(p.x * 16.0);
+    float cx = (cell + 0.5) / 16.0;
+    float ph = 0.03 + 0.03 * hash(vec2(cell, 31.0));
+    float py = p.y - yuleBack(cx) + 0.02;
+    if (hash(vec2(cell, 32.0)) > 0.35 && py > 0.0 && py < ph && abs(p.x - cx) < (ph - py) * 0.35) v = py > ph * 0.7 ? 0.97 : 0.22;
+  }
+  float house = yuleHouse(p, t);
+  if (house >= 0.0) v = house;
+  float g = yuleFront(p.x);
+  if (p.y < g) {
+    v = 0.955 + 0.045 * noise(p * vec2(8.0, 30.0));
+    if (p.y > g - 0.012) v = 1.0;
+  }
+  vec2 tb = vec2(0.42, yuleFront(0.42) - 0.012);
+  for (int k = 0; k < 5; k++) {
+    float fk = float(k);
+    float bx = tb.x + (fk - 2.0) * 0.062 + (hash(vec2(fk, 41.0)) - 0.5) * 0.015;
+    float bw = 0.017 + 0.009 * hash(vec2(fk, 42.0));
+    vec2 q = vec2(p.x - bx, p.y - (yuleFront(bx) - 0.006));
+    if (k != 2 && abs(q.x) < bw && q.y > 0.0 && q.y < bw * 1.4) {
+      float red = step(0.45, hash(vec2(fk, 43.0)));
+      v = abs(q.x) < 0.003 || abs(q.y - bw * 0.7) < 0.003 ? mix(0.5, 0.75, red) : mix(0.75, 0.5, red);
+    }
+  }
+  float tree = yuleTree(p, tb, 0.46, 0.155, t, 0.0);
+  if (tree >= 0.0) v = tree;
+  float small = yuleTree(p, vec2(-0.6, yuleFront(-0.6) - 0.01), 0.24, 0.08, t, 5.0);
+  if (small >= 0.0) v = small;
+  float star = yuleStar(p, tb + vec2(0.0, 0.475), t);
+  if (star >= 0.0) v = max(v, star);
+  return clamp(v, 0.0, 1.0);
+}`,
+  fireworks: `
+#define SNOW_V 0.55
+float shell(vec2 p, vec2 at, float age, float size, float n, float kind, float tint, float seed) {
+  if (age < 0.0 || age > 3.0) return 0.0;
+  float life = age / 3.0;
+  float r = size * 0.3 * (1.0 - exp(-age * 2.4));
+  vec2 d = p - at;
+  d.y += (kind > 0.5 && kind < 1.5 ? 0.075 : 0.045) * age * age;
+  float k = floor(atan(d.y, d.x) / 6.2831853 * n + 0.5);
+  float j = hash(vec2(k, seed));
+  float sa = (k + (j - 0.5) * (kind > 1.5 ? 0.0 : 0.35)) * 6.2831853 / n;
+  vec2 dir = vec2(cos(sa), sin(sa));
+  float reach = r * (kind > 1.5 ? 1.0 : 0.8 + 0.2 * j);
+  float along = dot(d, dir);
+  float perp = abs(d.x * dir.y - d.y * dir.x);
+  float v = 0.0;
+  if (length(d - dir * reach) < 0.0075 * (1.0 - 0.6 * life)) v = age < 0.25 ? 1.0 : tint;
+  bool willow = kind > 0.5 && kind < 1.5;
+  if (perp < 0.0028 && along > reach * (willow ? 0.15 : 0.62) && along < reach) {
+    if (hash(vec2(floor(along * 300.0), k + floor(age * 14.0))) > 0.3 + 0.5 * life) v = max(v, willow ? 0.75 : tint * (0.75 + 0.25 * along / reach));
+  }
+  if (life > 0.5) {
+    vec2 g = (d - dir * reach) * 140.0;
+    if (length(g) < 4.0 && hash(floor(g) + vec2(k, floor(age * 18.0))) > 0.9) v = max(v, 1.0);
+  }
+  return v;
+}
+float rocket(vec2 p, vec2 at, float a, float t, float seed) {
+  vec2 rk = vec2(at.x + 0.01 * sin(a * 12.0 + seed), -0.36 + (at.y + 0.36) * a);
+  if (length(p - rk) < 0.004) return 0.9;
+  if (abs(p.x - rk.x) < 0.0025 && p.y < rk.y && p.y > rk.y - 0.08 && hash(floor(p * 260.0) + floor(t * 20.0)) > 0.4) return 0.75 * (1.0 - (rk.y - p.y) / 0.08);
+  return 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.07 + 0.2 * exp(-(p.y + 0.5) * 2.2) + 0.04 * noise(p * 4.0);
+  float flash = 0.0;
+  float fx = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float per = 15.0 + 8.0 * fk;
+    float ph = t / per + fk * 0.43;
+    float cyc = floor(ph);
+    float age = fract(ph) * per - 0.8;
+    if (hash(vec2(cyc, fk + 23.0)) < 0.3) continue;
+    vec2 at = vec2((hash(vec2(cyc, fk)) - 0.5) * 1.3, 0.08 + 0.22 * hash(vec2(cyc, fk + 5.0)));
+    float kind = floor(hash(vec2(cyc, fk + 11.0)) * 3.0);
+    float tint = hash(vec2(cyc, fk + 13.0)) < 0.5 ? 0.75 : (hash(vec2(cyc, fk + 17.0)) < 0.5 ? 0.5 : 1.0);
+    if (age < 0.0) fx = max(fx, rocket(p, at, (age + 0.8) / 0.8, t, fk));
+    else {
+      fx = max(fx, shell(p, at, age, 0.6 + 0.5 * hash(vec2(cyc, 9.0 + fk)), kind > 1.5 ? 36.0 : 22.0, kind, tint, cyc + fk));
+      flash = max(flash, 1.0 - age / 0.35);
+    }
+  }
+  if (N_SEND > 0.0) {
+    float a = (1.0 - N_SEND) * 1.5;
+    vec2 at = vec2(L_TOOLX * 0.2, 0.22);
+    if (a < 0.6) fx = max(fx, rocket(p, at, a / 0.6, t, 3.0));
+    else {
+      fx = max(fx, shell(p, at, a - 0.6, 1.05, 30.0, 0.0, 1.0, 51.0));
+      flash = max(flash, 1.0 - (a - 0.6) / 0.35);
+    }
+    vec2 at2 = vec2(at.x + 0.32, 0.12);
+    float a2 = a - 0.35;
+    if (a2 > 0.0 && a2 < 0.6) fx = max(fx, rocket(p, at2, a2 / 0.6, t, 4.0));
+    if (a2 >= 0.6) fx = max(fx, shell(p, at2, a2 - 0.6, 0.6, 22.0, 1.0, 0.75, 53.0));
+  }
+  if (N_TOOL > 0.0) fx = max(fx, shell(p, vec2(L_TOOLX * 0.5, 0.2), (1.0 - N_TOOL) * 1.3, 0.4, 28.0, 2.0, 0.5, 61.0));
+  if (N_DONE > 0.0) {
+    float a = (1.0 - N_DONE) * 2.6;
+    for (int k = 0; k < 3; k++) {
+      float fk = float(k);
+      fx = max(fx, shell(p, vec2(-L_TOOLX * 0.3 + (fk - 1.0) * 0.42, 0.16 + 0.06 * fk), a - 0.18 * fk, 1.1 - 0.15 * fk, 32.0, fk == 1.0 ? 2.0 : 1.0, 0.75, 71.0 + fk));
+    }
+    flash = max(flash, 1.0 - a / 0.4);
+  }
+  v += 0.08 * clamp(flash, 0.0, 1.0);
+  v = max(v + 0.6 * stars(p, 34.0, t, 2.0, 0.25) * (1.0 - step(0.01, fx)), fx);
+  float col = floor(p.x * 14.0 + 40.0);
+  float roof = -0.36 + 0.09 * hash(vec2(col, 4.0)) + (hash(vec2(col, 9.0)) > 0.7 ? 0.06 : 0.0);
+  if (p.y < roof) {
+    v = 0.03 + 0.05 * clamp(flash, 0.0, 1.0);
+    if (hash(floor(p * 70.0)) > 0.92) v = 0.6;
+    if (p.y > roof - 0.004) v = max(v, 0.25 + 0.5 * clamp(flash, 0.0, 1.0));
+  }
+  if (p.y < -0.36) v = 0.02;
+  return clamp(v, 0.0, 1.0);
+}`,
+  cabin: `
+#define SNOW_V 0.3
+float pine(vec2 p, float base, float n, float seed) {
+  float cell = floor(p.x * n);
+  float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.4 / n;
+  float ht = 0.07 + 0.1 * hash(vec2(cell, seed + 2.0));
+  if (p.y < base || p.y > base + ht) return -1.0;
+  float w = (base + ht - p.y) * 0.36;
+  float dx = abs(p.x - cx);
+  if (dx > w) return -1.0;
+  return fract((p.y - base) / ht * 5.0) < 0.14 && dx > w * 0.35 ? 1.0 : 0.0;
+}
+float engine(vec2 p, float t) {
+  float v = 0.04 + 0.05 * noise(vec2(p.x * 3.0, p.y * 4.0)) + 0.06 * smoothstep(0.1, 0.5, p.y);
+  float ridgeLine = -0.03 + 0.12 * ridge(p.x * 1.2 + 3.0, 3.0);
+  if (p.y < ridgeLine) v = 0.22 + 0.04 * noise(p * 20.0);
+  float ground = -0.2 + 0.025 * sin(p.x * 3.0);
+  if (p.y < ground) v = 0.06 + 0.04 * noise(p * 12.0);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float tree = pine(p, mix(-0.08, -0.21, fk), mix(6.0, 9.0, fk), mix(2.0, 7.0, fk));
+    if (tree >= 0.0) {
+      v = tree > 0.5 ? 0.08 : mix(0.55, 0.85, fk);
+      if (N_SEND > 0.05 && noise(vec2(p.x * 45.0, p.y * 45.0 - t * 5.0)) > 1.0 - 0.3 * N_SEND) v = 0.04;
+    }
+  }
+  float cx = 0.38;
+  float cb = -0.205;
+  float hw = 0.1;
+  float ax = abs(p.x - cx);
+  if (ax < hw && p.y > cb && p.y < cb + 0.085) {
+    v = 0.86;
+    if (abs(p.x - cx + 0.035) < 0.02 && p.y > cb + 0.03 && p.y < cb + 0.06) {
+      float lit = clamp(N_THINK * 1.2 + 0.1, 0.0, 1.0) * (N_TOOL > 0.2 ? 0.55 + 0.45 * sin(t * 40.0) : 1.0);
+      v = lit > 0.4 ? 0.02 : 0.55;
+    }
+    if (abs(p.x - cx - 0.045) < 0.016 && p.y < cb + 0.055) v = 0.7;
+  }
+  float roof = cb + 0.085 + (hw + 0.02 - ax) * 0.55;
+  if (ax < hw + 0.02 && p.y >= cb + 0.085 && p.y < roof) v = p.y > roof - 0.013 ? 0.03 : 0.72;
+  if (p.x > cx + 0.04 && p.x < cx + 0.065 && p.y > cb + 0.1 && p.y < cb + 0.17) v = 0.85;
+  if (N_DONE > 0.03 && p.y > cb + 0.17) {
+    float sy = p.y - (cb + 0.17);
+    float sx = p.x - (cx + 0.052) - 0.035 * sin(sy * 16.0 - t * 2.0) * min(1.0, sy * 6.0);
+    if (abs(sx) < 0.01 + sy * 0.08 && sy < 0.32 * N_DONE + 0.04 && noise(vec2(p.x * 26.0, p.y * 26.0 - t * 2.5)) > 0.35) v = max(v, 0.5 * N_DONE);
+  }
+  return clamp(v, 0.0, 1.0);
+}`,
   svg: `
 float engine(vec2 p, float t) {
   vec2 uv = gl_FragCoord.xy / u_res;
@@ -951,6 +1586,74 @@ float engine(vec2 p, float t) {
 }
 
 const FIELD = `
+#ifndef SNOW_V
+#define SNOW_V 0.9
+#endif
+
+#ifndef RAIN_V
+#define RAIN_V 0.5
+#endif
+
+float rainfall(vec2 p, float t, float heavy) {
+  float slant = 0.18 + 0.25 * u_weather.z + 0.6 * L_GUST;
+  float rx = p.x + p.y * slant;
+  float v = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float fl = float(i);
+    float gx = rx * mix(44.0, 72.0, fl);
+    float ix = floor(gx);
+    float r = hash(vec2(ix, fl * 9.0 + 1.0));
+    float yy = fract(p.y * mix(1.7, 2.4, fl) + t * mix(1.4, 2.1, fl) + r * 7.0);
+    float len = 0.1 + 0.12 * hash(vec2(ix, 5.0));
+    float on = step(r, 0.3 * heavy) * step(abs(fract(gx) - 0.5), mix(0.07, 0.05, fl)) * step(yy, len);
+    v = max(v, on * mix(1.0, 0.7, fl) * (1.0 - yy / len * 0.6));
+  }
+  return v;
+}
+
+float snowfall(vec2 p, float t, float dens) {
+  float w = W_DRIFT + 1.6 * G_DRIFT;
+  float a = flakeLayer(p, t, 26.0, 0.1, w * 1.4, dens * 0.35, 5.0, 1.0);
+  float b = flakeLayer(p, t, 44.0, 0.06, w, dens * 0.35, 0.0, 0.9) * 0.85;
+  float c = flakeLayer(p, t, 70.0, 0.035, w * 0.6, dens * 0.25, 11.0, 0.75) * 0.6;
+  return max(a, max(b, c));
+}
+
+float weatherLayer(float v, vec2 p, float t) {
+#ifdef NO_WEATHER_LAYER
+  return v;
+#endif
+  float k = u_weather.x;
+  if (k < 0.5) return v;
+  if (k < 1.5) return max(v, SNOW_V * snowfall(p, t, u_weather.y));
+  v = max(v, RAIN_V * rainfall(p, t, k > 2.5 ? 1.7 : 1.0));
+  return k > 2.5 ? v + 0.38 * L_FLASH : v;
+}
+
+vec2 reactWarp(float id, float s, vec2 p, float t) {
+  if (s < 0.001) return p;
+  if (abs(id - 1.0) < 0.5) return p - vec2(s * 0.05 * (0.4 + noise(p * 3.0 + t)), 0.0);
+  if (abs(id - 3.0) < 0.5) {
+    vec2 d = p - vec2(0.0, -0.5);
+    float r = length(d) + 0.0001;
+    return p + d / r * sin(r * 40.0 - (1.0 - s) * 30.0) * 0.006 * s;
+  }
+  if (abs(id - 8.0) < 0.5) return p * (1.0 - 0.025 * s * (0.5 + 0.5 * sin(t * 1.6)));
+  return p;
+}
+
+float reactLight(float id, float s, vec2 p, float v, float t) {
+  if (s < 0.001) return v;
+  if (abs(id - 2.0) < 0.5) return v * (1.0 + 0.25 * s);
+  if (abs(id - 4.0) < 0.5) return v + s * 0.35 * exp(-length(p - vec2(0.0, 0.3)) * 4.0);
+  if (abs(id - 5.0) < 0.5) return v + s * 0.35 * exp(-pow((p.x + p.y * 0.4 + 1.2 - (1.0 - s) * 2.6) * 14.0, 2.0));
+  if (abs(id - 6.0) < 0.5) return max(v, step(0.985, hash(floor(p * 90.0) + floor(t * 12.0))) * s);
+  if (abs(id - 7.0) < 0.5) return v + 0.2 * s * (1.0 - v);
+  if (abs(id - 9.0) < 0.5) return v * (1.0 - 0.12 * s * noise(vec2(t * 9.0, 0.0)));
+  if (abs(id - 10.0) < 0.5) return v + s * 0.25 * exp(-pow((p.y + 0.5 - (1.0 - s) * 1.2) * 12.0, 2.0));
+  return v;
+}
+
 // One click ring: x, y and z = age in seconds. Returns the wave at p; dir is the outward direction.
 float clickRing(vec2 p, vec3 c, out vec2 dir) {
   vec2 d = p - c.xy;
@@ -1016,7 +1719,16 @@ float field(vec2 sp) {
   interact(p, lift);
   p /= u_scale;
   float t = u_time + u_seed * 7.31;
-  float v = clamp(engine(p, t) + lift, 0.0, 1.0);
+  vec2 q = reactWarp(u_react.x, L_SEND, p, t);
+  q = reactWarp(u_react.y, L_THINK, q, t);
+  q = reactWarp(u_react.z, L_TOOL, q, t);
+  q = reactWarp(u_react.w, L_DONE, q, t);
+  float v = engine(q, t);
+  v = reactLight(u_react.x, L_SEND, p, v, t);
+  v = reactLight(u_react.y, L_THINK, p, v, t);
+  v = reactLight(u_react.z, L_TOOL, p, v, t);
+  v = reactLight(u_react.w, L_DONE, p, v, t);
+  v = clamp(weatherLayer(v, p, t) + lift, 0.0, 1.0);
   return (u_invert > 0.5 ? 1.0 - v : v) * u_intensity;
 }
 `

@@ -32,12 +32,12 @@ PRESET_SPECS: List[Dict[str, Any]] = [
     },
     {
         "name": "Aether",
-        "description": "Northern lights pouring over a mountain lake, mirrored in still water",
+        "description": "An aurora arcing over snowy peaks, mirrored in a still mountain lake",
         "background": "#03060f", "accent": "#5ef0b4", "secondary": "#7c8cff",
         "scene": {"engine": "aurora", "colors": ["#03060f", "#0b2340", "#1f7a6e", "#5ef0b4", "#d8fff0"],
                   "speed": 0.7, "intensity": 1.0},
         "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
-        "glass": {"tint": 0.58, "focus": 0.18},
+        "glass": {"tint": 0.58, "focus": 0.2},
     },
     {
         "name": "Alpenglow",
@@ -184,14 +184,116 @@ PRESET_SPECS: List[Dict[str, Any]] = [
 ]
 
 
+WINTER_SPECS: List[Dict[str, Any]] = [
+    {
+        "name": "Solstice",
+        "description": "The longest night on Olympus in Hermes navy: snow on the temple, the sun's first gold coming back",
+        "background": "#0b0b24", "accent": "#ffcd42", "foreground": "#f2f2f2",
+        "scene": {"engine": "temple", "colors": ["#07071a", "#12144a", "#3a3fa8", "#dfe2ff", "#ffcd42"],
+                  "speed": 0.5, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.1},
+        "touches": {"chatbox_snow": True, "frost": True, "icicles": True, "snow_color": "#eef0ff"},
+        "living": {"send": "gust"},
+        "schedule_hint": "night",
+    },
+    {
+        "name": "Hestia",
+        "description": "The hearth goddess's fire in a stone hearth, warm light on the brick, frost on the panes",
+        "background": "#140907", "accent": "#f2a04a",
+        "scene": {"engine": "hearth", "colors": ["#0d0605", "#3a160b", "#8a3414", "#e07a2a", "#ffd79a"],
+                  "speed": 0.8, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 3, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.2},
+        "weather": {"default": "clear"},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#fff4ea"},
+        "schedule_hint": "evening",
+    },
+    {
+        "name": "Boreas",
+        "description": "The north wind over the ranges: a blizzard in ink and pale blue on paper",
+        "background": "#eef1f8", "accent": "#2b49c8", "foreground": "#0e1533",
+        "scene": {"engine": "drift", "colors": ["#f4f6fb", "#d5dcec", "#8e9cc0", "#3a4570", "#0e1533"],
+                  "speed": 0.7, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.25},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#ffffff"},
+        "schedule_hint": "morning",
+    },
+    {
+        "name": "Hyperborea",
+        "description": "The land beyond the north wind: an aurora in three curtains over a snowfield and a ridge of pines",
+        "background": "#04101c", "accent": "#5ef0b4",
+        "scene": {"engine": "pines", "colors": ["#030a14", "#0a2a3a", "#1f7a6e", "#7ef0c4", "#f0fff8"],
+                  "speed": 0.7, "intensity": 1.0, "density": 0.6},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.61, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.08},
+        "touches": {"chatbox_snow": True, "frost": True, "icicles": True, "snow_color": "#f0fff8"},
+        "schedule_hint": "night",
+    },
+    {
+        "name": "Saturnalia",
+        "description": "Christmas Eve: a lit tree with a star and presents, snowy rooftops, and a sleigh across the moon when you send",
+        "background": "#08160f", "accent": "#e3b24a",
+        "scene": {"engine": "yule", "colors": ["#07130e", "#174a2c", "#c4252f", "#eab54a", "#fff4dc"],
+                  "speed": 0.7, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.2},
+        "weather": {"default": "snow", "density": 0.05},
+        "touches": {"chatbox_snow": True, "frost": True, "garland": True, "snow_color": "#fffaf0"},
+        "schedule_hint": "evening",
+    },
+    {
+        "name": "Kairos",
+        "description": "Midnight over the temple city, fireworks for the right moment, for New Year's Eve",
+        "background": "#05052a", "accent": "#ffcd42", "foreground": "#f2f2f2",
+        "scene": {"engine": "fireworks", "colors": ["#02021a", "#0a0a5a", "#0000f2", "#ffcd42", "#ffffff"],
+                  "speed": 0.8, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.6, "focus": 0.2},
+        "weather": {"default": "clear"},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#ffffff"},
+        "schedule_hint": "night",
+    },
+    {
+        "name": "Pocket Winter",
+        "description": "Snow in four shades of handheld green, pines and a low moon",
+        "background": "#0f380f", "accent": "#9bbc0f",
+        "scene": {"engine": "pines", "colors": ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"],
+                  "speed": 0.6, "intensity": 1.0, "density": 0.1},
+        "finish": {"style": "pixel", "pixel": 5},
+        "glass": {"tint": 0.55, "focus": 0.18},
+        "weather": {"default": "snow", "density": 0.1},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#f2f8e4"},
+        "font": "jetbrains-mono",
+    },
+    {
+        "name": "Evergreen Folio",
+        "description": "A pine grove in soft green ink on warm paper, a cabin at its edge, like a winter field journal",
+        "background": "#efe9dc", "accent": "#4f6b58", "foreground": "#23302a",
+        "scene": {"engine": "cabin", "colors": ["#efe9dc", "#d6cfbd", "#9ba08b", "#5d6e5f", "#2f3a33"],
+                  "speed": 0.6, "intensity": 1.0},
+        "finish": {"style": "dither", "pixel": 2, "pattern": "bayer8"},
+        "glass": {"tint": 0.55, "focus": 0.25},
+        "weather": {"default": "snow", "density": 0.08},
+        "touches": {"chatbox_snow": True, "frost": True, "snow_color": "#fffdf8"},
+        "schedule_hint": "morning",
+    },
+]
+
+
 def preset_records() -> List[Dict[str, Any]]:
     """Every preset normalized into the record shape the Desktop registers (stable timestamps, so the
     generated file only changes when a preset does)."""
     from ._spec import normalize
 
     out = []
-    for order, spec in enumerate(PRESET_SPECS):
+    for order, spec in enumerate(PRESET_SPECS + WINTER_SPECS):
         record = normalize(spec, source="preset", now=0.0)
         record["order"] = order
+        if order >= len(PRESET_SPECS):
+            record["collection"] = "winter"
         out.append(record)
     return out

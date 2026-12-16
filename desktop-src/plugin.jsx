@@ -21,18 +21,23 @@ import {
   $themeList,
   $themeName,
   bindStorage,
+  rememberColours,
   updateSettings
 } from './state.js'
 import { refreshFromBase, wireCommunity } from './community.js'
-import { applyRecord, bindSync, registerThemes, sync, turnOff, wireSync } from './sync.js'
+import { applyRecord, bindSync, openSettings, registerThemes, sync, turnOff, wireSync } from './sync.js'
+import { wireLife } from './life.js'
+import { resumeSchedule, setSchedule, wireSchedule } from './schedule.js'
 import { ThemeCardDirective } from './ui/card.jsx'
 import { StatusChip } from './ui/chip.jsx'
 import { EditorHost } from './ui/editor.jsx'
+import { ComposerLedge } from './ui/ledge.jsx'
 import { Gallery } from './ui/gallery.jsx'
 import { ScenePreview } from './ui/preview.jsx'
 import { RecolourHost } from './ui/recolour.jsx'
 import { MotionControl, SettingsPage } from './ui/settings.jsx'
 import { Styles } from './ui/styles.js'
+import { bindI18n, onLocaleChange, t, useT } from './i18n.js'
 
 const ROUTE = '/aether'
 
@@ -64,6 +69,10 @@ function BackdropHost() {
   }, [theme, painted])
 
   useEffect(() => {
+    if (theme && painted) rememberColours(painted, theme.colors)
+  }, [theme, painted])
+
+  useEffect(() => {
     if (active) backdrop.show(active, settings)
     else backdrop.hide()
   }, [active, settings])
@@ -79,6 +88,7 @@ function BackdropHost() {
 }
 
 function AppearanceCard() {
+  const tr = useT()
   const active = sdk.useValue($active)
   const picks = PRESETS.slice(0, 4)
   return (
@@ -86,13 +96,13 @@ function AppearanceCard() {
       <Styles />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <div>
-          <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>Living themes</div>
+          <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{tr('appearance.title')}</div>
           <div style={{ fontSize: '0.75rem', color: 'var(--ui-text-secondary)' }}>
-            {active ? `${active.label} is on. ` : ''}Animated scenes from Aether, or ask Hermes to paint your own.
+            {active ? `${tr('appearance.isOn', { name: active.label })} ` : ''}{tr('appearance.desc')}
           </div>
         </div>
         <sdk.Button onClick={() => sdk.host.navigate(ROUTE)} size="sm" variant="secondary">
-          Open gallery
+          {tr('appearance.open')}
         </sdk.Button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
@@ -114,7 +124,7 @@ function AppearanceCard() {
       </div>
       {active ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>Motion</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ui-text-tertiary)' }}>{tr('appearance.motion')}</span>
           <MotionControl compact />
         </div>
       ) : null}
@@ -124,24 +134,39 @@ function AppearanceCard() {
 
 function paletteCommands() {
   const commands = [
-    { id: 'aether.gallery', label: 'Aether: Open theme gallery', keywords: ['theme', 'background', 'wallpaper', 'backdrop'], run: () => sdk.host.navigate(ROUTE) },
-    { id: 'aether.off', label: 'Aether: Turn the backdrop off', keywords: ['theme', 'background'], run: () => turnOff() },
+    { id: 'aether.gallery', label: t('palette.gallery'), keywords: ['theme', 'background', 'wallpaper', 'backdrop'], run: () => sdk.host.navigate(ROUTE) },
+    { id: 'aether.off', label: t('palette.off'), keywords: ['theme', 'background'], run: () => turnOff() },
     {
       id: 'aether.motion',
-      label: 'Aether: Cycle motion (full, calm, still)',
+      label: t('palette.motion'),
       keywords: ['animation', 'pause', 'reduce'],
       run: () => {
         const order = ['full', 'calm', 'still']
         const next = order[(order.indexOf($settings.get().motion) + 1) % order.length]
         updateSettings({ motion: next })
-        sdk.host.notify({ kind: 'info', title: 'Aether', message: `Motion: ${next}`, durationMs: 2500 })
+        sdk.host.notify({ kind: 'info', title: 'Aether', message: t('notice.motion', { mode: t(`settings.motion.${next}`) }), durationMs: 2500 })
       }
     },
     {
+      id: 'aether.schedule',
+      label: t('palette.schedule'),
+      keywords: ['time', 'day', 'night', 'morning', 'evening', 'auto', 'switch'],
+      run: () => {
+        setSchedule({ on: true })
+        openSettings()
+      }
+    },
+    {
+      id: 'aether.schedule-resume',
+      label: t('palette.resume'),
+      keywords: ['time', 'schedule', 'resume'],
+      run: () => resumeSchedule()
+    },
+    {
       id: 'aether.describe',
-      label: 'Aether: Describe a new theme...',
+      label: t('palette.describe'),
       keywords: ['make', 'create', 'theme', 'ask'],
-      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, 'Make me an Aether theme for Hermes Desktop: ')
+      run: () => sdk.host.composer.setDraft && sdk.host.composer.setDraft(null, t('prompt.draft'))
     }
   ]
   return commands.map(data => ({ id: data.id, area: sdk.PALETTE_AREA, data }))
@@ -151,6 +176,7 @@ export default {
   id: 'aether',
   name: 'Aether',
   register(ctx) {
+    bindI18n(ctx)
     bindStorage(ctx.storage)
     bindSync(ctx)
     backdrop.attach(ctx)
@@ -162,8 +188,18 @@ export default {
 
     ctx.register({ id: 'backdrop-host', area: sdk.TITLEBAR_AREAS.center, render: () => <BackdropHost /> })
     ctx.register({ id: 'page', area: sdk.ROUTES_AREA, data: { path: ROUTE }, render: () => <Gallery /> })
-    ctx.registerMany(paletteCommands())
+    if (typeof sdk.SIDEBAR_NAV_AREA === 'string') {
+      ctx.register({ id: 'nav', area: sdk.SIDEBAR_NAV_AREA, data: { codicon: 'paintcan', label: 'Aether', path: ROUTE } })
+    }
+    let unPalette = ctx.registerMany(paletteCommands())
+    ctx.onDispose(onLocaleChange(() => {
+      if (typeof unPalette === 'function') unPalette()
+      unPalette = ctx.registerMany(paletteCommands())
+    }))
     ctx.register({ id: 'chip', area: sdk.STATUSBAR_AREAS.right, order: 140, render: () => <StatusChip /> })
+    if (sdk.COMPOSER_AREAS && sdk.COMPOSER_AREAS.top) {
+      ctx.register({ id: 'ledge', area: sdk.COMPOSER_AREAS.top, render: () => <ComposerLedge /> })
+    }
 
     if (sdk.APPEARANCE_AREAS && sdk.APPEARANCE_AREAS.extra) {
       ctx.register({ id: 'appearance', area: sdk.APPEARANCE_AREAS.extra, render: () => <AppearanceCard /> })
@@ -181,6 +217,8 @@ export default {
 
     wireSync(ctx)
     wireCommunity(ctx)
+    wireLife(ctx, sdk)
+    wireSchedule(ctx, sdk)
     sync()
   }
 }
