@@ -186,7 +186,6 @@ const CSS = `
   --aether-lamp-colour: var(--aether-film-b);
   --aether-lamp: 14%;
   --aether-lamp-rim: 80%;
-  --aether-sheen: 26%;
   --aether-film-a: #fff;
   --aether-film-b: #fff;
   --aether-film-c: #fff;
@@ -215,7 +214,6 @@ const CSS = `
   --aether-lamp-colour: #fff;
   --aether-lamp: 40%;
   --aether-lamp-rim: 100%;
-  --aether-sheen: 40%;
   --aether-keep-base: 14%;
   --aether-blur-base: 6px;
   --aether-glass-lift: 1.4;
@@ -236,8 +234,7 @@ const CSS = `
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-glint,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp,
-:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-sheen { display: none; }
+:root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost > .aether-lamp { display: none; }
 #${LAYER_ID} > .aether-frost[data-side='left'] { left: 0; width: var(--workspace-left, 0px); }
 #${LAYER_ID} > .aether-frost[data-side='right'] { right: 0; width: var(--workspace-right, 0px); }
 /* The lit edge: a hairline of the shimmer where the glass meets the conversation, and its glow
@@ -276,44 +273,16 @@ const CSS = `
 }
 #${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-glint,
 #${LAYER_ID}[data-glass-motion] > .aether-frost[data-lit] > .aether-lamp > i { opacity: 1; }
-/* The drifting light: a broad glow with no edge to it, wider than the pane, that rolls down the glass
-   and rests out of sight; its copy inside the rim lights the edge where it crosses. */
-#${LAYER_ID} > .aether-frost > .aether-sheen,
-#${LAYER_ID} > .aether-frost > .aether-lamp > b {
-  position: absolute; left: -35%; top: -50%; width: 170%; height: 44%; opacity: 0; pointer-events: none;
-  transform: translate3d(0, 0, 0); will-change: transform, opacity;
-}
-#${LAYER_ID} > .aether-frost > .aether-sheen {
-  background: radial-gradient(closest-side,
-    color-mix(in oklab, var(--aether-film-b) min(100%, calc(var(--aether-sheen) * var(--aether-shine-k, 1))), transparent),
-    color-mix(in oklab, var(--aether-film-a) min(100%, calc(var(--aether-sheen) * 0.4 * var(--aether-shine-k, 1))), transparent) 55%,
-    transparent);
-}
-#${LAYER_ID} > .aether-frost > .aether-lamp > b {
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--aether-lamp-colour) min(100%, calc(var(--aether-lamp-rim) * var(--aether-shine-k, 1))), transparent), transparent);
-}
-@keyframes aether-sheen {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  4% { opacity: 1; }
-  15% { opacity: 1; }
-  18%, 100% { transform: translate3d(0, 380%, 0); opacity: 0; }
-}
 @keyframes aether-edge-flow {
   from { transform: translate3d(0, -640px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
-#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; --aether-sheen-time: 17s; }
-#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; --aether-sheen-time: 34s; }
+#${LAYER_ID}[data-glass-motion] { --aether-edge-time: 16s; }
+#${LAYER_ID}[data-glass-motion='calm'] { --aether-edge-time: 32s; }
 #${LAYER_ID}[data-glass-motion] > .aether-frost::after {
   animation: aether-edge-flow var(--aether-edge-time) linear infinite;
 }
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-sheen,
-#${LAYER_ID}[data-glass-motion] > .aether-frost > .aether-lamp > b {
-  animation: aether-sheen var(--aether-sheen-time) cubic-bezier(0.45, 0, 0.35, 1) 4s infinite;
-}
-#${LAYER_ID}[data-paused] > .aether-frost::after,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-sheen,
-#${LAYER_ID}[data-paused] > .aether-frost > .aether-lamp > b { animation-play-state: paused; }
+#${LAYER_ID}[data-paused] > .aether-frost::after { animation-play-state: paused; }
 /* In the redesign the panels paint the tint and the grain themselves (its sidebar, a page's nav, the
    side tool panes all read one panel token), and the frost under the chat sidebar is only the blur,
    fitted to its panel: between the destination rail and the main pane, under the title band, with
@@ -329,7 +298,6 @@ const CSS = `
   --aether-blur-base: 24px;
   --aether-glass-lift: 1.3;
   --aether-pane-bright: 1;
-  --aether-sheen: 38%;
   --aether-rim-hi: color-mix(in oklab, var(--aether-film-b) min(100%, calc(30% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-mid: color-mix(in oklab, var(--aether-film-b) min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-lo: color-mix(in oklab, var(--aether-film-c) min(100%, calc(12% * var(--aether-shine-k, 1))), transparent);
@@ -342,7 +310,6 @@ const CSS = `
   --aether-blur-base: 20px;
   --aether-glass-lift: 1.3;
   --aether-pane-bright: 1.02;
-  --aether-sheen: 42%;
   --aether-rim-hi: color-mix(in oklab, #fff min(100%, calc(85% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-mid: color-mix(in oklab, #fff min(100%, calc(40% * var(--aether-shine-k, 1))), transparent);
   --aether-rim-lo: color-mix(in oklab, #000 min(100%, calc(8% * var(--aether-shine-k, 1))), transparent);
@@ -538,10 +505,8 @@ class Backdrop {
         const lamp = document.createElement('div')
         lamp.className = 'aether-lamp'
         const dot = document.createElement('i')
-        lamp.append(dot, document.createElement('b'))
-        const sheen = document.createElement('div')
-        sheen.className = 'aether-sheen'
-        frost.append(sheen, glint, lamp)
+        lamp.append(dot)
+        frost.append(glint, lamp)
         this.layer.append(frost)
         this.lamps.push({ frost, glint, dot })
         if (side === 'left') this.frostLeft = frost
