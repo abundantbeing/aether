@@ -99,7 +99,7 @@
     },
     "glassShine": {
       "label": "Éclat de la vitre",
-      "desc": "La lumière sur la vitre : son bord, son reflet et la lueur qui la traverse de temps en temps."
+      "desc": "La lumière sur la vitre : son bord, son reflet et la lueur qui suit le pointeur."
     },
     "reduced": {
       "label": "Suivre la réduction des animations du système",

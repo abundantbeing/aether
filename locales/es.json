@@ -99,7 +99,7 @@
     },
     "glassShine": {
       "label": "Brillo del cristal",
-      "desc": "La luz sobre el cristal: su borde, su reflejo y el destello que lo cruza de vez en cuando."
+      "desc": "La luz sobre el cristal: su borde, su reflejo y el brillo que sigue al puntero."
     },
     "reduced": {
       "label": "Seguir la reducción de movimiento del sistema",
