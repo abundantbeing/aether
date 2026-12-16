@@ -6744,6 +6744,7 @@ var Surface = class {
     this.reactive = settings.living === "reactive";
     if (this.canvas) this.canvas.style.display = touches ? "" : "none";
     if (this.layer) this.layer.toggleAttribute("data-frost", Boolean(touches && touches.frost));
+    document.documentElement.toggleAttribute("data-aether-frost", Boolean(this.layer && touches && touches.frost));
     if (changed) {
       this.particles = [];
       this.frost = null;
@@ -7421,6 +7422,7 @@ var Surface = class {
     if (this.wipeFrame) cancelAnimationFrame(this.wipeFrame);
     this.wipeFrame = 0;
     if (this.canvas) this.canvas.remove();
+    document.documentElement.removeAttribute("data-aether-frost");
     this.canvas = null;
     this.g = null;
     this.frost = null;
@@ -7698,7 +7700,7 @@ var CSS = `
 }
 #${LAYER_ID}[data-battery] > .aether-frost { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[${GLASS_ATTR}] #${LAYER_ID} > .aether-frost, #${LAYER_ID}[data-frost] > .aether-frost { display: block; }
-:root:has(#${LAYER_ID}[data-frost]) .portal-sidebar-head { -webkit-app-region: no-drag; }
+:root[data-aether-frost] .portal-sidebar-head { -webkit-app-region: no-drag !important; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::before,
 :root:not([${GLASS_ATTR}]) #${LAYER_ID} > .aether-frost::after,
