@@ -614,6 +614,11 @@ class Surface {
       else fern(Math.random() * w, 0, Math.PI / 2 + (Math.random() - 0.5) * 1.4, 18 + Math.random() * 30, 0)
     }
     tc.globalAlpha = 1
+    tc.globalCompositeOperation = 'copy'
+    tc.filter = 'blur(0.6px)'
+    tc.drawImage(f.tex, 0, 0)
+    tc.filter = 'none'
+    tc.globalCompositeOperation = 'source-over'
     return f
   }
 
@@ -814,13 +819,34 @@ class Surface {
     g.globalAlpha = 1
   }
 
+  softFrost(f) {
+    const { cols, rows } = f
+    const a = f.soft || (f.soft = new Float32Array(cols * rows))
+    const b = f.blur || (f.blur = new Float32Array(cols * rows))
+    for (let i = 0; i < a.length; i++) a[i] = Math.min(1, Math.max(0, f.v[i]))
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < rows; j++) {
+        const r = j * cols
+        for (let i = 0; i < cols; i++) b[r + i] = (a[r + Math.max(0, i - 1)] + a[r + i] + a[r + Math.min(cols - 1, i + 1)]) / 3
+      }
+      for (let j = 0; j < rows; j++) {
+        const up = Math.max(0, j - 1) * cols
+        const r = j * cols
+        const dn = Math.min(rows - 1, j + 1) * cols
+        for (let i = 0; i < cols; i++) a[r + i] = (b[up + i] + b[r + i] + b[dn + i]) / 3
+      }
+    }
+    return a
+  }
+
   drawFrost() {
     const f = this.frost
     if (!f) return
     const d = f.image.data
+    const soft = this.softFrost(f)
     let any = 0
-    for (let i = 0; i < f.v.length; i++) {
-      const a = Math.round(Math.min(1, Math.max(0, f.v[i])) * 255)
+    for (let i = 0; i < soft.length; i++) {
+      const a = Math.round(soft[i] * 255)
       d[i * 4] = f.tint[0]
       d[i * 4 + 1] = f.tint[1]
       d[i * 4 + 2] = f.tint[2]
