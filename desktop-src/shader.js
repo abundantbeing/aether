@@ -1217,6 +1217,11 @@ float curtains(vec2 p, float t, float amp) {
 float pinesGround(float x, float aurora) {
   return -0.2 + (1.0 - aurora) * (0.03 + 0.05 * sin(x * 2.4));
 }
+float steadyHash(vec2 p) {
+  vec2 q = fract(p * vec2(0.6180339, 0.7548776) + vec2(0.31, 0.17));
+  q += dot(q, q.yx + 3.71);
+  return fract(q.x * q.y * 2.3);
+}
 float firWidth(float y, float ht) {
   float u = clamp(y / ht, 0.0, 1.0);
   return ht * 0.4 * (1.0 - u) * (0.5 + 0.5 * (1.0 - fract(u * 3.0))) + 0.003;
@@ -1226,8 +1231,8 @@ float fir(vec2 p, float n, float seed, float aurora) {
   float res = -1.0;
   for (int k = -1; k <= 1; k++) {
     float cell = c0 + float(k);
-    float cx = (cell + 0.5) / n + (hash(vec2(cell, seed)) - 0.5) * 0.45 / n;
-    float ht = 0.08 + 0.1 * hash(vec2(cell, seed + 2.0));
+    float cx = (cell + 0.5) / n + (steadyHash(vec2(cell, seed)) - 0.5) * 0.45 / n;
+    float ht = 0.08 + 0.1 * steadyHash(vec2(cell, seed + 2.0));
     float y = p.y - pinesGround(cx, aurora);
     float dx = abs(p.x - cx);
     if (y < -0.012 || y > ht) continue;
