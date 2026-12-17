@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readClock } from '../desktop-src/clock.js'
 import { allowedWeather, pickWeather, reactionIds } from '../desktop-src/weather.js'
 import { activeIndex, cleanSchedule, formatMinutes, minutesOf, slotKey, slotWindow } from '../desktop-src/timetable.js'
+import { surface } from '../desktop-src/surface.js'
 
 let count = 0
 const check = (name, fn) => {
@@ -81,6 +82,30 @@ check('weather holds for the day and respects the theme', () => {
 check('reactions map to shader ids with auto as zero', () => {
   assert.deepEqual(reactionIds({}), [0, 0, 0, 0])
   assert.deepEqual(reactionIds({ living: { send: 'gust', done: 'flare', tool: 'nonsense' } }), [1, 0, 0, 4])
+})
+
+check('a send in split view blows snow only off the pane it came from', () => {
+  const pane = session => {
+    const input = { nodeType: 1 }
+    return { input, ledge: { session, el: { contains: node => node === input } } }
+  }
+  const saved = pane('saved')
+  const fresh = pane(null)
+  const blown = () => [saved.ledge, fresh.ledge].map(ledge => surface.blowsOn(ledge, performance.now()))
+  surface.touches = { chatbox: true }
+  surface.canvas = {}
+  surface.ledges = new Map([['saved', saved.ledge], ['fresh', fresh.ledge]])
+  surface.react('send', 'saved')
+  assert.deepEqual(blown(), [true, false])
+  surface.typed(fresh.input)
+  surface.react('send', 'new')
+  assert.deepEqual(blown(), [false, true])
+  surface.lastInput = null
+  surface.react('send', 'elsewhere')
+  assert.deepEqual(blown(), [false, false])
+  surface.ledges = new Map([['saved', saved.ledge]])
+  surface.react('send', 'saved')
+  assert.equal(surface.blowsOn(saved.ledge, performance.now()), true)
 })
 
 console.log(`living: ok (${count} checks)`)
