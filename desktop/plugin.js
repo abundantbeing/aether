@@ -6796,18 +6796,33 @@ var Surface = class {
   active() {
     return Boolean(this.touches && this.canvas);
   }
-  typed() {
+  typed(target) {
     this.typedAt = performance.now();
+    this.touch(target);
+  }
+  touch(target) {
+    if (!target || target.nodeType !== 1) return;
+    for (const ledge of this.ledges.values()) {
+      if (!(ledge.frame || ledge.el).contains(target)) continue;
+      this.lastInput = { ledge, at: performance.now() };
+      return;
+    }
   }
   react(name, session) {
     if (!this.active() || name !== "send" || !this.touches.chatbox) return;
-    this.blowAt = performance.now();
+    const now = performance.now();
+    const input = this.lastInput;
+    this.blowAt = now;
     this.blowSession = session;
+    this.blowLedge = input && now - input.at < 6e3 ? input.ledge : null;
   }
   blowsOn(ledge, now) {
     if (!this.blowAt || now - this.blowAt > 1600 || ledge.blowAt === this.blowAt) return false;
+    const all = [...this.ledges.values()];
     const session = this.blowSession;
-    return !(session && ledge.session && ledge.session !== session && this.ledges.size > 1);
+    if (session && all.some((other) => other.session === session)) return ledge.session === session;
+    if (all.includes(this.blowLedge)) return ledge === this.blowLedge;
+    return all.length === 1;
   }
   stepBlow(ledge, dt) {
     if (!(ledge.blow >= 0)) return;
@@ -7860,7 +7875,7 @@ var Backdrop = class {
       this.resize();
       surface.resize();
     };
-    this.onKey = () => surface.typed();
+    this.onKey = (event) => surface.typed(event.target);
     this.pointerTarget = { x: -1, y: -1, at: 0 };
     this.pointerNow = { x: -1, y: -1, s: 0, vx: 0, vy: 0 };
     this.clickX = new Float32Array(CLICK_SLOTS);
@@ -7868,6 +7883,7 @@ var Backdrop = class {
     this.clickAt = new Float64Array(CLICK_SLOTS);
     this.clickNext = 0;
     this.onClick = (event) => {
+      surface.touch(event.target);
       if (surface.click(event.clientX, event.clientY) && this.settings && effectiveMotion(this.settings) === "still") surface.draw();
       if (!this.clicksOn) return;
       const i = this.clickNext;

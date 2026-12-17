@@ -329,20 +329,36 @@ class Surface {
     return Boolean(this.touches && this.canvas)
   }
 
-  typed() {
+  typed(target) {
     this.typedAt = performance.now()
+    this.touch(target)
+  }
+
+  touch(target) {
+    if (!target || target.nodeType !== 1) return
+    for (const ledge of this.ledges.values()) {
+      if (!(ledge.frame || ledge.el).contains(target)) continue
+      this.lastInput = { ledge, at: performance.now() }
+      return
+    }
   }
 
   react(name, session) {
     if (!this.active() || name !== 'send' || !this.touches.chatbox) return
-    this.blowAt = performance.now()
+    const now = performance.now()
+    const input = this.lastInput
+    this.blowAt = now
     this.blowSession = session
+    this.blowLedge = input && now - input.at < 6000 ? input.ledge : null
   }
 
   blowsOn(ledge, now) {
     if (!this.blowAt || now - this.blowAt > 1600 || ledge.blowAt === this.blowAt) return false
+    const all = [...this.ledges.values()]
     const session = this.blowSession
-    return !(session && ledge.session && ledge.session !== session && this.ledges.size > 1)
+    if (session && all.some(other => other.session === session)) return ledge.session === session
+    if (all.includes(this.blowLedge)) return ledge === this.blowLedge
+    return all.length === 1
   }
 
   stepBlow(ledge, dt) {
