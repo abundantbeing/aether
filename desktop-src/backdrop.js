@@ -385,7 +385,7 @@ class Backdrop {
       this.resize()
       surface.resize()
     }
-    this.onKey = () => surface.typed()
+    this.onKey = event => surface.typed(event.target)
     // Pointer reaction: the target follows the mouse; the drawn point eases toward it each frame, and
     // its strength fades out after a short rest so a reader's still cursor never warps the page. The
     // velocity is the eased point's own, so it dies as the point settles. Clicks go in a small ring
@@ -397,6 +397,7 @@ class Backdrop {
     this.clickAt = new Float64Array(CLICK_SLOTS)
     this.clickNext = 0
     this.onClick = event => {
+      surface.touch(event.target)
       if (surface.click(event.clientX, event.clientY) && this.settings && effectiveMotion(this.settings) === 'still') surface.draw()
       if (!this.clicksOn) return
       const i = this.clickNext

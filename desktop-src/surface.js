@@ -329,8 +329,18 @@ class Surface {
     return Boolean(this.touches && this.canvas)
   }
 
-  typed() {
+  typed(target) {
     this.typedAt = performance.now()
+    this.touch(target)
+  }
+
+  touch(target) {
+    if (!target || target.nodeType !== 1) return
+    for (const ledge of this.ledges.values()) {
+      if (!(ledge.frame || ledge.el).contains(target)) continue
+      this.lastInput = { ledge, at: performance.now() }
+      return
+    }
   }
 
   react(name, session) {
